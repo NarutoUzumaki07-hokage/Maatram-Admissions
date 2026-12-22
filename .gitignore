@@ -1,0 +1,38 @@
+# Excluded by request
+first_copy/
+system-design/
+
+# Dependencies & build outputs
+node_modules/
+.next/
+out/
+build/
+.wrangler/
+.localpg/
+.vercel/
+__pycache__/
+.venv/
+*.pyc
+*.tsbuildinfo
+next-env.d.ts
+eng.traineddata
+
+# Environment & secrets (keep templates only)
+.env
+.env.*
+!.env.example
+intake.local.ps1
+*.pem
+*.key
+
+# Runtime data & logs
+var/
+.chrome-profile/
+.fetcher-tmp/
+downloads/
+preprocessed/
+ocr_results/
+parsed_results/
+reports/
+*.log
+.DS_Store

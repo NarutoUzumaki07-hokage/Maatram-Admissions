@@ -1,0 +1,8 @@
+var/
+__pycache__/
+.venv/
+.env*
+intake.local.ps1
+*.json
+!headers.json
+*.csv

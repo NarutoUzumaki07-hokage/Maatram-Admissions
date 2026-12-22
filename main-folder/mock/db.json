@@ -1,0 +1,3773 @@
+{
+  "applications": [
+    {
+      "id": "1001",
+      "full_name": "Kavya Ramesh",
+      "date_of_birth": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_last4": "4321",
+      "mobile": "9876543210",
+      "email": "kavya.r@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Kavya Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Kavya Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 72000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Chennai",
+      "district": "Chennai",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Chennai, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "all_clear",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 564,
+      "total_source": "matched_marksheet",
+      "eligibility": "meets_cutoff",
+      "stage": "tele_verification_ready",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": "2026-12-20T10:30:00.000Z",
+      "approved_by": "super_admin",
+      "reported_total": 564,
+      "maximum_marks": 600,
+      "percent": 94.0,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Chennai",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1001",
+          "subject_group": null,
+          "reported_total": 468,
+          "maximum_marks": 500,
+          "percentage": 93.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Chennai",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1001",
+          "subject_group": "Engineering",
+          "reported_total": 564,
+          "maximum_marks": 600,
+          "percentage": 94.0
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 112
+        }
+      ],
+      "checks": [
+        {
+          "id": "100191",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "564",
+          "extracted_value": "564",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100192",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "468",
+          "extracted_value": "468",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100193",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "100101",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1001-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100102",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1001-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100103",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1001-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100104",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1001-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100105",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1001-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1002",
+      "full_name": "Arjun Karthik",
+      "date_of_birth": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_last4": "4321",
+      "mobile": "9840123456",
+      "email": "arjun.k@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Arjun Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Arjun Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 68000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Madurai",
+      "district": "Madurai",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Madurai, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "all_clear",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 548,
+      "total_source": "matched_marksheet",
+      "eligibility": "meets_cutoff",
+      "stage": "tele_verification_ready",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": "2026-12-20T10:30:00.000Z",
+      "approved_by": "super_admin",
+      "reported_total": 548,
+      "maximum_marks": 600,
+      "percent": 91.33,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Madurai",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1002",
+          "subject_group": null,
+          "reported_total": 455,
+          "maximum_marks": 500,
+          "percentage": 91.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Madurai",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1002",
+          "subject_group": "Engineering",
+          "reported_total": 548,
+          "maximum_marks": 600,
+          "percentage": 91.33
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 96
+        }
+      ],
+      "checks": [
+        {
+          "id": "100291",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "548",
+          "extracted_value": "548",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100292",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "455",
+          "extracted_value": "455",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100293",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "100201",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1002-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100202",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1002-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100203",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1002-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100204",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1002-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100205",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1002-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1003",
+      "full_name": "Divya Bharathi",
+      "date_of_birth": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_last4": "4321",
+      "mobile": "9789012345",
+      "email": "divya.b@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Divya Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Divya Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 60000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Coimbatore",
+      "district": "Coimbatore",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Coimbatore, Tamil Nadu 600001",
+      "preferred_stream": "Arts",
+      "queue": "all_clear",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 536,
+      "total_source": "matched_marksheet",
+      "eligibility": "meets_cutoff",
+      "stage": "tele_verification_ready",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": "2026-12-20T10:30:00.000Z",
+      "approved_by": "super_admin",
+      "reported_total": 536,
+      "maximum_marks": 600,
+      "percent": 89.33,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Coimbatore",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1003",
+          "subject_group": null,
+          "reported_total": 442,
+          "maximum_marks": 500,
+          "percentage": 88.4
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Coimbatore",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1003",
+          "subject_group": "Arts",
+          "reported_total": 536,
+          "maximum_marks": 600,
+          "percentage": 89.33
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 84
+        }
+      ],
+      "checks": [
+        {
+          "id": "100391",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "536",
+          "extracted_value": "536",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100392",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "442",
+          "extracted_value": "442",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100393",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "100301",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1003-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100302",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1003-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100303",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1003-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100304",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1003-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100305",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1003-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1004",
+      "full_name": "Pranav Sundar",
+      "date_of_birth": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_last4": "4321",
+      "mobile": "9443210987",
+      "email": "pranav.s@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Pranav Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Pranav Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 84000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Tiruchirappalli",
+      "district": "Tiruchirappalli",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Tiruchirappalli, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "all_clear",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 572,
+      "total_source": "matched_marksheet",
+      "eligibility": "meets_cutoff",
+      "stage": "tele_verification_ready",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": "2026-12-20T10:30:00.000Z",
+      "approved_by": "super_admin",
+      "reported_total": 572,
+      "maximum_marks": 600,
+      "percent": 95.33,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Tiruchirappalli",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1004",
+          "subject_group": null,
+          "reported_total": 476,
+          "maximum_marks": 500,
+          "percentage": 95.2
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Tiruchirappalli",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1004",
+          "subject_group": "Engineering",
+          "reported_total": 572,
+          "maximum_marks": 600,
+          "percentage": 95.33
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 120
+        }
+      ],
+      "checks": [
+        {
+          "id": "100491",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "572",
+          "extracted_value": "572",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100492",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "476",
+          "extracted_value": "476",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100493",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "100401",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1004-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100402",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1004-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100403",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1004-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100404",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1004-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100405",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1004-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1005",
+      "full_name": "Nandhini Selvam",
+      "date_of_birth": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_last4": "4321",
+      "mobile": "9944556677",
+      "email": "nandhini.s@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Nandhini Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Nandhini Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 54000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Salem",
+      "district": "Salem",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Salem, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "all_clear",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 555,
+      "total_source": "matched_marksheet",
+      "eligibility": "meets_cutoff",
+      "stage": "tele_verification_ready",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": "2026-12-20T10:30:00.000Z",
+      "approved_by": "super_admin",
+      "reported_total": 555,
+      "maximum_marks": 600,
+      "percent": 92.5,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Salem",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1005",
+          "subject_group": null,
+          "reported_total": 460,
+          "maximum_marks": 500,
+          "percentage": 92.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Salem",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1005",
+          "subject_group": "Engineering",
+          "reported_total": 555,
+          "maximum_marks": 600,
+          "percentage": 92.5
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 103
+        }
+      ],
+      "checks": [
+        {
+          "id": "100591",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "555",
+          "extracted_value": "555",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100592",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "460",
+          "extracted_value": "460",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100593",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "100501",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1005-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100502",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1005-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100503",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1005-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100504",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1005-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100505",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1005-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1006",
+      "full_name": "Harish Vignesh",
+      "date_of_birth": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_last4": "4321",
+      "mobile": "9677889900",
+      "email": "harish.v@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Harish Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Harish Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 78000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Tirunelveli",
+      "district": "Tirunelveli",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Tirunelveli, Tamil Nadu 600001",
+      "preferred_stream": "Arts",
+      "queue": "all_clear",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 524,
+      "total_source": "matched_marksheet",
+      "eligibility": "meets_cutoff",
+      "stage": "tele_verification_ready",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": "2026-12-20T10:30:00.000Z",
+      "approved_by": "super_admin",
+      "reported_total": 524,
+      "maximum_marks": 600,
+      "percent": 87.33,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Tirunelveli",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1006",
+          "subject_group": null,
+          "reported_total": 435,
+          "maximum_marks": 500,
+          "percentage": 87.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Tirunelveli",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1006",
+          "subject_group": "Arts",
+          "reported_total": 524,
+          "maximum_marks": 600,
+          "percentage": 87.33
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 72
+        }
+      ],
+      "checks": [
+        {
+          "id": "100691",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "524",
+          "extracted_value": "524",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100692",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "435",
+          "extracted_value": "435",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100693",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "100601",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1006-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100602",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1006-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100603",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1006-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100604",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1006-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100605",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1006-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1007",
+      "full_name": "Deepika Natarajan",
+      "date_of_birth": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_last4": "4321",
+      "mobile": "9865432109",
+      "email": "deepika.n@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Deepika Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Deepika Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 70000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Erode",
+      "district": "Erode",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Erode, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "manual_verification",
+      "ocr_state": "flagged",
+      "on_hold": false,
+      "confirmed_total": null,
+      "total_source": null,
+      "eligibility": "unresolved",
+      "stage": "verification",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": null,
+      "approved_by": null,
+      "reported_total": 532,
+      "maximum_marks": 600,
+      "percent": 88.67,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [
+        "marks12.total \u00b7 mismatch"
+      ],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Erode",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1007",
+          "subject_group": null,
+          "reported_total": 440,
+          "maximum_marks": 500,
+          "percentage": 88.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Erode",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1007",
+          "subject_group": "Engineering",
+          "reported_total": 532,
+          "maximum_marks": 600,
+          "percentage": 88.67
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 80
+        }
+      ],
+      "checks": [
+        {
+          "id": "100791",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "532",
+          "extracted_value": "532",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100792",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "440",
+          "extracted_value": "440",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100793",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100794",
+          "field_path": "marks12.total",
+          "result": "mismatch",
+          "form_value": "532",
+          "extracted_value": "523",
+          "confidence": 0.94,
+          "severity": "high",
+          "resolved_at": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "100701",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1007-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100702",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1007-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100703",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1007-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100704",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1007-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100705",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1007-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1008",
+      "full_name": "Sanjay Murugan",
+      "date_of_birth": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_last4": "4321",
+      "mobile": "9750112233",
+      "email": "sanjay.m@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Sanjay Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Sanjay Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 65000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Vellore",
+      "district": "Vellore",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Vellore, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "manual_verification",
+      "ocr_state": "flagged",
+      "on_hold": false,
+      "confirmed_total": null,
+      "total_source": null,
+      "eligibility": "unresolved",
+      "stage": "verification",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": null,
+      "approved_by": null,
+      "reported_total": 518,
+      "maximum_marks": 600,
+      "percent": 86.33,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [
+        "income_certificate \u00b7 missing"
+      ],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Vellore",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1008",
+          "subject_group": null,
+          "reported_total": 428,
+          "maximum_marks": 500,
+          "percentage": 85.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Vellore",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1008",
+          "subject_group": "Engineering",
+          "reported_total": 518,
+          "maximum_marks": 600,
+          "percentage": 86.33
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 66
+        }
+      ],
+      "checks": [
+        {
+          "id": "100891",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "518",
+          "extracted_value": "518",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100892",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "428",
+          "extracted_value": "428",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100893",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100894",
+          "field_path": "income_certificate.income",
+          "result": "missing",
+          "form_value": "65000",
+          "extracted_value": null,
+          "confidence": 0.94,
+          "severity": "medium",
+          "resolved_at": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "100801",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1008-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100802",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1008-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100803",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1008-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100804",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1008-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100805",
+          "kind": "income_certificate",
+          "availability": "missing",
+          "drive_file_id": null,
+          "state": null,
+          "confidence": null,
+          "ocr_pages": []
+        }
+      ]
+    },
+    {
+      "id": "1009",
+      "full_name": "Aishwarya Mani",
+      "date_of_birth": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_last4": "4321",
+      "mobile": "9488776655",
+      "email": "aishwarya.m@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Aishwarya Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Aishwarya Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 82000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Thanjavur",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Thanjavur, Tamil Nadu 600001",
+      "preferred_stream": "Arts",
+      "queue": "manual_verification",
+      "ocr_state": "flagged",
+      "on_hold": false,
+      "confirmed_total": null,
+      "total_source": null,
+      "eligibility": "unresolved",
+      "stage": "verification",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": null,
+      "approved_by": null,
+      "reported_total": 506,
+      "maximum_marks": 600,
+      "percent": 84.33,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [
+        "aadhaar.last4 \u00b7 mismatch"
+      ],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Thanjavur",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1009",
+          "subject_group": null,
+          "reported_total": 418,
+          "maximum_marks": 500,
+          "percentage": 83.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Thanjavur",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1009",
+          "subject_group": "Arts",
+          "reported_total": 506,
+          "maximum_marks": 600,
+          "percentage": 84.33
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 60
+        }
+      ],
+      "checks": [
+        {
+          "id": "100991",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "506",
+          "extracted_value": "506",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100992",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "418",
+          "extracted_value": "418",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100993",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "100994",
+          "field_path": "aadhaar.last4",
+          "result": "mismatch",
+          "form_value": "4321",
+          "extracted_value": "4329",
+          "confidence": 0.94,
+          "severity": "medium",
+          "resolved_at": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "100901",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1009-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100902",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1009-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100903",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1009-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100904",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1009-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "100905",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1009-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1010",
+      "full_name": "Karthik Rajan",
+      "date_of_birth": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_last4": "4321",
+      "mobile": "9500112244",
+      "email": "karthik.r@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Karthik Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Karthik Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 90000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Dindigul",
+      "district": "Dindigul",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Dindigul, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "globally_rejected",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 462,
+      "total_source": "matched_marksheet",
+      "eligibility": "globally_rejected",
+      "stage": "verification",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": null,
+      "approved_by": null,
+      "reported_total": 462,
+      "maximum_marks": 600,
+      "percent": 77.0,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [
+        "Confirmed marks below 490"
+      ],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Dindigul",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1010",
+          "subject_group": null,
+          "reported_total": 390,
+          "maximum_marks": 500,
+          "percentage": 78.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Dindigul",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1010",
+          "subject_group": "Engineering",
+          "reported_total": 462,
+          "maximum_marks": 600,
+          "percentage": 77.0
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 60
+        }
+      ],
+      "checks": [
+        {
+          "id": "101091",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "462",
+          "extracted_value": "462",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "101092",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "390",
+          "extracted_value": "390",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "101093",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "101001",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1010-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101002",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1010-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101003",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1010-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101004",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1010-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101005",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1010-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1011",
+      "full_name": "Meena Kumari",
+      "date_of_birth": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_last4": "4321",
+      "mobile": "9345678901",
+      "email": "meena.k@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Meena Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Meena Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 75000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Namakkal",
+      "district": "Namakkal",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Namakkal, Tamil Nadu 600001",
+      "preferred_stream": "Arts",
+      "queue": "globally_rejected",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 474,
+      "total_source": "matched_marksheet",
+      "eligibility": "globally_rejected",
+      "stage": "verification",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": null,
+      "approved_by": null,
+      "reported_total": 474,
+      "maximum_marks": 600,
+      "percent": 79.0,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [
+        "Confirmed marks below 490"
+      ],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Namakkal",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1011",
+          "subject_group": null,
+          "reported_total": 402,
+          "maximum_marks": 500,
+          "percentage": 80.4
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Namakkal",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1011",
+          "subject_group": "Arts",
+          "reported_total": 474,
+          "maximum_marks": 600,
+          "percentage": 79.0
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 60
+        }
+      ],
+      "checks": [
+        {
+          "id": "101191",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "474",
+          "extracted_value": "474",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "101192",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "402",
+          "extracted_value": "402",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "101193",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "101101",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1011-10th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101102",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1011-12th_marksheet",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101103",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1011-aadhaar_card",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101104",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1011-community_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101105",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1011-income_certificate",
+          "state": "completed",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1012",
+      "full_name": "Vigneshwaran K",
+      "date_of_birth": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_last4": "4321",
+      "mobile": "9894561230",
+      "email": "vignesh.k@example.test",
+      "community": "BC",
+      "nationality": "Indian",
+      "blood_group": "O+",
+      "father_name": "Vigneshwaran Father",
+      "father_occupation": "Tailor",
+      "mother_name": "Vigneshwaran Mother",
+      "mother_occupation": "Homemaker",
+      "guardian_details": null,
+      "annual_family_income": 62000,
+      "sibling_count": 1,
+      "sibling_details": "1 younger sister",
+      "street": "14 Gandhi Nagar",
+      "village_town": "Kanchipuram",
+      "district": "Kanchipuram",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "permanent_address": "14 Gandhi Nagar, Kanchipuram, Tamil Nadu 600001",
+      "preferred_stream": "Engineering",
+      "queue": "processing",
+      "ocr_state": "processing",
+      "on_hold": false,
+      "confirmed_total": null,
+      "total_source": null,
+      "eligibility": "unresolved",
+      "stage": "verification",
+      "version": "1",
+      "ocr_engine": "llama-3.2-vision",
+      "approved_at": null,
+      "approved_by": null,
+      "reported_total": 540,
+      "maximum_marks": 600,
+      "percent": 90.0,
+      "imported_at": "2026-12-19T08:15:00.000Z",
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Kanchipuram",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1012",
+          "subject_group": null,
+          "reported_total": 448,
+          "maximum_marks": 500,
+          "percentage": 89.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Kanchipuram",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1012",
+          "subject_group": "Engineering",
+          "reported_total": 540,
+          "maximum_marks": 600,
+          "percentage": 90.0
+        }
+      ],
+      "subjects": [
+        {
+          "grade": 12,
+          "subject_slot": "tamil",
+          "reported_mark": 91
+        },
+        {
+          "grade": 12,
+          "subject_slot": "english",
+          "reported_mark": 88
+        },
+        {
+          "grade": 12,
+          "subject_slot": "mathematics",
+          "reported_mark": 94
+        },
+        {
+          "grade": 12,
+          "subject_slot": "physics",
+          "reported_mark": 90
+        },
+        {
+          "grade": 12,
+          "subject_slot": "chemistry",
+          "reported_mark": 89
+        },
+        {
+          "grade": 12,
+          "subject_slot": "computer_science",
+          "reported_mark": 88
+        }
+      ],
+      "checks": [
+        {
+          "id": "101291",
+          "field_path": "12",
+          "result": "match",
+          "form_value": "540",
+          "extracted_value": "540",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "101292",
+          "field_path": "10",
+          "result": "match",
+          "form_value": "448",
+          "extracted_value": "448",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "101293",
+          "field_path": "aadhaar.last4",
+          "result": "match",
+          "form_value": "4321",
+          "extracted_value": "4321",
+          "confidence": 0.94,
+          "severity": "none",
+          "resolved_at": "2026-12-20T09:00:00.000Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "101201",
+          "kind": "10th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1012-10th_marksheet",
+          "state": "running",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "10th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101202",
+          "kind": "12th_marksheet",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1012-12th_marksheet",
+          "state": "running",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "12th_marksheet",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101203",
+          "kind": "aadhaar_card",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1012-aadhaar_card",
+          "state": "running",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "aadhaar_card",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101204",
+          "kind": "community_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1012-community_certificate",
+          "state": "running",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "community_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        },
+        {
+          "id": "101205",
+          "kind": "income_certificate",
+          "availability": "available",
+          "drive_file_id": "mock-drive-1012-income_certificate",
+          "state": "running",
+          "confidence": 0.96,
+          "ocr_pages": [
+            {
+              "page": 1,
+              "layout": "income_certificate",
+              "confidence": 0.96,
+              "extracted_fields": {
+                "status": "verified"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "health": {
+    "checked_at": "2026-12-22T07:20:00.000Z",
+    "workers": 2,
+    "healthy": 2,
+    "last_heartbeat": "2026-12-22T07:19:45.000Z",
+    "running": 1,
+    "queued": 1,
+    "failed": 0,
+    "vision_worker": {
+      "configured": true,
+      "status": "ok",
+      "model": "Llama 3.2 Vision"
+    }
+  },
+  "applicants": [
+    {
+      "id": "1001",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1001",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Kavya Ramesh",
+      "dob": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9876543210",
+      "email": "kavya.r@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "approved",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Kavya Father",
+        "mother_name": "Kavya Mother",
+        "annual_family_income": 72000
+      },
+      "applicant_addresses": {
+        "district": "Chennai",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Chennai, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Chennai",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1001",
+          "subject_group": null,
+          "reported_total": 468,
+          "maximum_marks": 500,
+          "percentage": 93.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Chennai",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1001",
+          "subject_group": "Engineering",
+          "reported_total": 564,
+          "maximum_marks": 600,
+          "percentage": 94.0
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100101",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1001-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100102",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1001-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100103",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1001-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100104",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1001-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100105",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1001-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1002",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1002",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Arjun Karthik",
+      "dob": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9840123456",
+      "email": "arjun.k@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "approved",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Arjun Father",
+        "mother_name": "Arjun Mother",
+        "annual_family_income": 68000
+      },
+      "applicant_addresses": {
+        "district": "Madurai",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Madurai, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Madurai",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1002",
+          "subject_group": null,
+          "reported_total": 455,
+          "maximum_marks": 500,
+          "percentage": 91.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Madurai",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1002",
+          "subject_group": "Engineering",
+          "reported_total": 548,
+          "maximum_marks": 600,
+          "percentage": 91.33
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100201",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1002-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100202",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1002-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100203",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1002-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100204",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1002-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100205",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1002-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1003",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1003",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Divya Bharathi",
+      "dob": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9789012345",
+      "email": "divya.b@example.test",
+      "community": "BC",
+      "interested_stream": "Arts",
+      "status": "approved",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Divya Father",
+        "mother_name": "Divya Mother",
+        "annual_family_income": 60000
+      },
+      "applicant_addresses": {
+        "district": "Coimbatore",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Coimbatore, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Coimbatore",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1003",
+          "subject_group": null,
+          "reported_total": 442,
+          "maximum_marks": 500,
+          "percentage": 88.4
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Coimbatore",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1003",
+          "subject_group": "Arts",
+          "reported_total": 536,
+          "maximum_marks": 600,
+          "percentage": 89.33
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100301",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1003-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100302",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1003-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100303",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1003-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100304",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1003-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100305",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1003-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1004",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1004",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Pranav Sundar",
+      "dob": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9443210987",
+      "email": "pranav.s@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "approved",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Pranav Father",
+        "mother_name": "Pranav Mother",
+        "annual_family_income": 84000
+      },
+      "applicant_addresses": {
+        "district": "Tiruchirappalli",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Tiruchirappalli, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Tiruchirappalli",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1004",
+          "subject_group": null,
+          "reported_total": 476,
+          "maximum_marks": 500,
+          "percentage": 95.2
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Tiruchirappalli",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1004",
+          "subject_group": "Engineering",
+          "reported_total": 572,
+          "maximum_marks": 600,
+          "percentage": 95.33
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100401",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1004-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100402",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1004-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100403",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1004-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100404",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1004-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100405",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1004-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1005",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1005",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Nandhini Selvam",
+      "dob": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9944556677",
+      "email": "nandhini.s@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "approved",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Nandhini Father",
+        "mother_name": "Nandhini Mother",
+        "annual_family_income": 54000
+      },
+      "applicant_addresses": {
+        "district": "Salem",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Salem, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Salem",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1005",
+          "subject_group": null,
+          "reported_total": 460,
+          "maximum_marks": 500,
+          "percentage": 92.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Salem",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1005",
+          "subject_group": "Engineering",
+          "reported_total": 555,
+          "maximum_marks": 600,
+          "percentage": 92.5
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100501",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1005-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100502",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1005-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100503",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1005-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100504",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1005-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100505",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1005-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1006",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1006",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Harish Vignesh",
+      "dob": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9677889900",
+      "email": "harish.v@example.test",
+      "community": "BC",
+      "interested_stream": "Arts",
+      "status": "approved",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Harish Father",
+        "mother_name": "Harish Mother",
+        "annual_family_income": 78000
+      },
+      "applicant_addresses": {
+        "district": "Tirunelveli",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Tirunelveli, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Tirunelveli",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1006",
+          "subject_group": null,
+          "reported_total": 435,
+          "maximum_marks": 500,
+          "percentage": 87.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Tirunelveli",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1006",
+          "subject_group": "Arts",
+          "reported_total": 524,
+          "maximum_marks": 600,
+          "percentage": 87.33
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100601",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1006-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100602",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1006-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100603",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1006-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100604",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1006-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100605",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1006-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1007",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1007",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Deepika Natarajan",
+      "dob": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9865432109",
+      "email": "deepika.n@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "pending",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Deepika Father",
+        "mother_name": "Deepika Mother",
+        "annual_family_income": 70000
+      },
+      "applicant_addresses": {
+        "district": "Erode",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Erode, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Erode",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1007",
+          "subject_group": null,
+          "reported_total": 440,
+          "maximum_marks": 500,
+          "percentage": 88.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Erode",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1007",
+          "subject_group": "Engineering",
+          "reported_total": 532,
+          "maximum_marks": 600,
+          "percentage": 88.67
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100701",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1007-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100702",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1007-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100703",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1007-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100704",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1007-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100705",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1007-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1008",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1008",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Sanjay Murugan",
+      "dob": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9750112233",
+      "email": "sanjay.m@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "pending",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Sanjay Father",
+        "mother_name": "Sanjay Mother",
+        "annual_family_income": 65000
+      },
+      "applicant_addresses": {
+        "district": "Vellore",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Vellore, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Vellore",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1008",
+          "subject_group": null,
+          "reported_total": 428,
+          "maximum_marks": 500,
+          "percentage": 85.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Vellore",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1008",
+          "subject_group": "Engineering",
+          "reported_total": 518,
+          "maximum_marks": 600,
+          "percentage": 86.33
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100801",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1008-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100802",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1008-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100803",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1008-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100804",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1008-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1009",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1009",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Aishwarya Mani",
+      "dob": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9488776655",
+      "email": "aishwarya.m@example.test",
+      "community": "BC",
+      "interested_stream": "Arts",
+      "status": "pending",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Aishwarya Father",
+        "mother_name": "Aishwarya Mother",
+        "annual_family_income": 82000
+      },
+      "applicant_addresses": {
+        "district": "Thanjavur",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Thanjavur, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Thanjavur",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1009",
+          "subject_group": null,
+          "reported_total": 418,
+          "maximum_marks": 500,
+          "percentage": 83.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Thanjavur",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1009",
+          "subject_group": "Arts",
+          "reported_total": 506,
+          "maximum_marks": 600,
+          "percentage": 84.33
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "100901",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1009-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "100902",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1009-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "100903",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1009-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "100904",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1009-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "100905",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1009-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1010",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1010",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Karthik Rajan",
+      "dob": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9500112244",
+      "email": "karthik.r@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "pending",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Karthik Father",
+        "mother_name": "Karthik Mother",
+        "annual_family_income": 90000
+      },
+      "applicant_addresses": {
+        "district": "Dindigul",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Dindigul, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Dindigul",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1010",
+          "subject_group": null,
+          "reported_total": 390,
+          "maximum_marks": 500,
+          "percentage": 78.0
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Dindigul",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1010",
+          "subject_group": "Engineering",
+          "reported_total": 462,
+          "maximum_marks": 600,
+          "percentage": 77.0
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "101001",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1010-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "101002",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1010-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "101003",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1010-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "101004",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1010-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "101005",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1010-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1011",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1011",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Meena Kumari",
+      "dob": "2008-05-14",
+      "gender": "Female",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9345678901",
+      "email": "meena.k@example.test",
+      "community": "BC",
+      "interested_stream": "Arts",
+      "status": "pending",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Meena Father",
+        "mother_name": "Meena Mother",
+        "annual_family_income": 75000
+      },
+      "applicant_addresses": {
+        "district": "Namakkal",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Namakkal, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Namakkal",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1011",
+          "subject_group": null,
+          "reported_total": 402,
+          "maximum_marks": 500,
+          "percentage": 80.4
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Namakkal",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1011",
+          "subject_group": "Arts",
+          "reported_total": 474,
+          "maximum_marks": 600,
+          "percentage": 79.0
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "101101",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1011-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "101102",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1011-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "101103",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1011-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "101104",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1011-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "101105",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1011-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    },
+    {
+      "id": "1012",
+      "import_batch_id": "mock-batch-01",
+      "source_submission_id": "SUB-1012",
+      "source_timestamp": "2026-12-19T08:15:00.000Z",
+      "full_name": "Vigneshwaran K",
+      "dob": "2008-05-14",
+      "gender": "Male",
+      "aadhaar_masked": "XXXX-XXXX-4321",
+      "mobile": "9894561230",
+      "email": "vignesh.k@example.test",
+      "community": "BC",
+      "interested_stream": "Engineering",
+      "status": "pending",
+      "created_at": "2026-12-19T08:15:00.000Z",
+      "applicant_parents": {
+        "father_name": "Vigneshwaran Father",
+        "mother_name": "Vigneshwaran Mother",
+        "annual_family_income": 62000
+      },
+      "applicant_addresses": {
+        "district": "Kanchipuram",
+        "state": "Tamil Nadu",
+        "pincode": "600001",
+        "permanent_address": "14 Gandhi Nagar, Kanchipuram, Tamil Nadu 600001"
+      },
+      "applicant_academics": [
+        {
+          "grade": 10,
+          "school": "GHSS Kanchipuram",
+          "board": "TN State Board",
+          "passing_year": 2024,
+          "register_number": "10TN1012",
+          "subject_group": null,
+          "reported_total": 448,
+          "maximum_marks": 500,
+          "percentage": 89.6
+        },
+        {
+          "grade": 12,
+          "school": "GHSS Kanchipuram",
+          "board": "TN State Board",
+          "passing_year": 2026,
+          "register_number": "12TN1012",
+          "subject_group": "Engineering",
+          "reported_total": 540,
+          "maximum_marks": 600,
+          "percentage": 90.0
+        }
+      ],
+      "applicant_documents": [
+        {
+          "id": "101201",
+          "category": "10th_marksheet",
+          "drive_reference": "mock-drive-1012-10th_marksheet",
+          "original_filename": "10th_marksheet.pdf"
+        },
+        {
+          "id": "101202",
+          "category": "12th_marksheet",
+          "drive_reference": "mock-drive-1012-12th_marksheet",
+          "original_filename": "12th_marksheet.pdf"
+        },
+        {
+          "id": "101203",
+          "category": "aadhaar_card",
+          "drive_reference": "mock-drive-1012-aadhaar_card",
+          "original_filename": "aadhaar_card.pdf"
+        },
+        {
+          "id": "101204",
+          "category": "community_certificate",
+          "drive_reference": "mock-drive-1012-community_certificate",
+          "original_filename": "community_certificate.pdf"
+        },
+        {
+          "id": "101205",
+          "category": "income_certificate",
+          "drive_reference": "mock-drive-1012-income_certificate",
+          "original_filename": "income_certificate.pdf"
+        }
+      ]
+    }
+  ],
+  "review": [
+    {
+      "applicant_id": "1007",
+      "applicant_name": "Deepika Natarajan",
+      "trust_score": 74,
+      "verdict": "Flagged",
+      "severity": "HIGH",
+      "rules_version": "v2.1",
+      "review_status": "pending",
+      "caller_note": "12th total mismatch: form 532 vs OCR 523",
+      "disputed_field": "12th Total Marks",
+      "entered_value": "532",
+      "uploaded_value": "523",
+      "disputed_image_path": null,
+      "reasons": [
+        "12th Total Marks entered as 532, OCR read 523"
+      ],
+      "decision_record": null
+    },
+    {
+      "applicant_id": "1008",
+      "applicant_name": "Sanjay Murugan",
+      "trust_score": 78,
+      "verdict": "Needs Review",
+      "severity": "MEDIUM",
+      "rules_version": "v2.1",
+      "review_status": "pending",
+      "caller_note": "Income certificate not uploaded",
+      "disputed_field": "Income Certificate",
+      "entered_value": "Rs. 65,000",
+      "uploaded_value": null,
+      "disputed_image_path": null,
+      "reasons": [
+        "Income certificate missing in uploaded documents"
+      ],
+      "decision_record": null
+    },
+    {
+      "applicant_id": "1009",
+      "applicant_name": "Aishwarya Mani",
+      "trust_score": 82,
+      "verdict": "Needs Review",
+      "severity": "MEDIUM",
+      "rules_version": "v2.1",
+      "review_status": "pending",
+      "caller_note": "Aadhaar last 4 digits mismatch (4321 vs 4329)",
+      "disputed_field": "Aadhaar Last 4 Digits",
+      "entered_value": "4321",
+      "uploaded_value": "4329",
+      "disputed_image_path": null,
+      "reasons": [
+        "Aadhaar last 4 digits mismatch between form and card"
+      ],
+      "decision_record": null
+    }
+  ]
+}

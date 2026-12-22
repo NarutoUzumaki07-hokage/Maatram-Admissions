@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "applicant-ocr-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "ALLOWED_ORIGIN": "*",
+    "PRIMARY_MODEL": "@cf/meta/llama-3.2-11b-vision-instruct",
+    "MAX_IMAGES_PER_REQUEST": "5"
+  }
+}
