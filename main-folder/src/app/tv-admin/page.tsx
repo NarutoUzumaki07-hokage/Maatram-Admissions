@@ -5,10 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   Check,
   Clock3,
-  Copy,
-  MapPin,
-  Phone,
-  PhoneCall,
   RefreshCw,
   UserCheck,
   Users,
@@ -18,7 +14,8 @@ import DashboardLogin from "@/components/DashboardLogin";
 import { MeadowBanner, SurfacePanel, VesselGauge, type MeadowItem } from "@/components/ui";
 import { clearAdminSession, readAdminSession, saveAdminSession } from "@/lib/auth/session";
 import type { Application, DashboardData } from "@/app/dashboard/data";
-import { StudentAvatar } from "./StudentAvatar";
+import { TV_NAV } from "./nav";
+import ApplicantCard, { classifyGender } from "@/components/ApplicantCard";
 import { VerificationActivity } from "./VerificationActivity";
 
 type TvStatus = "pending" | "assigned" | "completed";
@@ -31,17 +28,6 @@ interface TvAssignment {
 
 const VOLUNTEERS = ["Priya R.", "Arjun K.", "Divya S.", "Karthik M.", "Sneha P."] as const;
 const ASSIGNMENTS_KEY = "maatram_tv_assignments";
-
-const TV_NAV = [
-  { href: "/tv-admin", label: "Tele-Verify", icon: PhoneCall },
-];
-
-function classifyGender(gender?: string | null): "boy" | "girl" | "neutral" {
-  const g = (gender ?? "").trim().toLowerCase();
-  if (g === "female" || g === "f" || g === "girl") return "girl";
-  if (g === "male" || g === "m" || g === "boy") return "boy";
-  return "neutral";
-}
 
 function loadSavedAssignments(): Record<string, TvAssignment> {
   if (typeof window === "undefined") return {};
@@ -60,7 +46,6 @@ export default function TvAdminPage() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState<FilterTab>("all");
   const [selectedId, setSelectedId] = useState<string>("");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [assignments, setAssignments] = useState<Record<string, TvAssignment>>({});
   const codeRef = useRef("");
   const emailRef = useRef("");
@@ -204,13 +189,6 @@ export default function TvAdminPage() {
     setSelectedId(appId);
   }
 
-  function copyContact(appId: string, mobile?: string | null) {
-    if (!mobile) return;
-    void navigator.clipboard.writeText(mobile);
-    setCopiedId(appId);
-    setTimeout(() => setCopiedId((prev) => (prev === appId ? null : prev)), 1500);
-  }
-
   function handleLogout() {
     clearAdminSession();
     codeRef.current = "";
@@ -294,7 +272,7 @@ export default function TvAdminPage() {
                         className={`rounded-full px-3 py-1.5 text-xs font-medium cursor-pointer motion-safe:transition-colors ${
                           active
                             ? "bg-[#24211D] text-[#FFC20E]"
-                            : "text-[#5C564E] hover:bg-[#F3EFE9] hover:text-[#24211D]"
+                            : "text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D]"
                         }`}
                       >
                         {item.label}{" "}
@@ -320,21 +298,7 @@ export default function TvAdminPage() {
                   {filtered.map((app) => {
                     const gender = classifyGender(app.gender);
                     const assign = getStatus(app.id);
-                    const isBoy = gender === "boy";
                     const isGirl = gender === "girl";
-                    const isSelected = activeSelected?.id === app.id;
-
-                    // Blue for boys, Pink for girls, warm sand fallback
-                    const cardStyle = isGirl
-                      ? assign.status === "completed"
-                        ? { background: "linear-gradient(155deg, #FBEFF3 0%, #F1C9D8 100%)", borderColor: "#E4B2C5", color: "#5E1F3A" }
-                        : { background: "#F9ECF1", borderColor: "#E7C5D3", color: "#5E1F3A" }
-                      : isBoy
-                        ? assign.status === "completed"
-                          ? { background: "linear-gradient(155deg, #EEF3FA 0%, #CEDFF2 100%)", borderColor: "#B3C9E3", color: "#1E3A5F" }
-                          : { background: "#EEF3FA", borderColor: "#C8D8EB", color: "#1E3A5F" }
-                        : { background: "#F3EFE9", borderColor: "#D8CEBE", color: "#4A3F31" };
-
                     const badgeBg =
                       assign.status === "completed"
                         ? isGirl
@@ -345,31 +309,18 @@ export default function TvAdminPage() {
                           : "bg-white/85 text-[#5C564E] border border-[rgba(38,33,27,0.14)]";
 
                     return (
-                      <div
+                      <ApplicantCard
                         key={app.id}
-                        style={{
-                          background: cardStyle.background,
-                          borderColor: cardStyle.borderColor,
-                          color: cardStyle.color,
+                        app={app}
+                        completed={assign.status === "completed"}
+                        isSelected={activeSelected?.id === app.id}
+                        detail={assign.volunteer}
+                        onOpen={() => {
+                          setSelectedId(app.id);
+                          router.push(`/applications/${encodeURIComponent(app.id)}?from=tv-admin`);
                         }}
-                        className={`group relative overflow-hidden rounded-[20px] border p-4 min-h-[178px] flex flex-col justify-between motion-safe:transition-all ${
-                          isSelected ? "ring-2 ring-[#24211D]/25" : ""
-                        }`}
-                      >
-                        {/* Full-card sibling click target to open dedicated application page */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedId(app.id);
-                            router.push(`/applications/${encodeURIComponent(app.id)}?from=tv-admin`);
-                          }}
-                          aria-label={`Open full details for ${app.full_name || "applicant"}`}
-                          className="absolute inset-0 z-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2C4768] rounded-[20px]"
-                        />
-
-                        {/* Top row: status toggle + pill on left, avatar tucked top-right */}
-                        <div className="relative z-10 flex items-start justify-between gap-2 pointer-events-none">
-                          <div className="flex items-center gap-2">
+                        status={
+                          <>
                             <button
                               type="button"
                               onClick={(e) => {
@@ -392,52 +343,9 @@ export default function TvAdminPage() {
                             <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold capitalize text-[#24211D]">
                               {assign.status}
                             </span>
-                          </div>
-
-                          <StudentAvatar gender={gender} className="h-14 w-12 shrink-0 -mt-1 -mr-1" />
-                        </div>
-
-                        {/* Bottom full-width content: Name, all 10 phone digits, and district/volunteer */}
-                        <div className="relative z-10 w-full min-w-0 space-y-1.5 pt-2.5 pointer-events-none">
-                          <div className="font-serif text-[17px] font-semibold leading-snug line-clamp-2 text-[#24211D]">
-                            {app.full_name || "Unnamed applicant"}
-                          </div>
-                          <div className="flex items-center gap-1.5 whitespace-nowrap">
-                            <Phone size={12} aria-hidden="true" className="shrink-0 opacity-80" />
-                            <span className="font-mono text-[13px] font-semibold tabular-nums whitespace-nowrap text-[#24211D]">
-                              {app.mobile || "No contact"}
-                            </span>
-                            {app.mobile && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  copyContact(app.id, app.mobile);
-                                }}
-                                aria-label={`Copy contact number for ${app.full_name || "applicant"}`}
-                                className="pointer-events-auto grid size-6 shrink-0 place-items-center rounded-full bg-white/70 hover:bg-white cursor-pointer"
-                              >
-                                {copiedId === app.id ? (
-                                  <Check size={11} className="text-[#244B34]" />
-                                ) : (
-                                  <Copy size={11} />
-                                )}
-                              </button>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] font-medium opacity-85">
-                            <span className="inline-flex items-center gap-0.5 min-w-0 truncate max-w-[160px]">
-                              <MapPin size={11} aria-hidden="true" className="shrink-0" />
-                              <span className="truncate">{app.district}</span>
-                            </span>
-                            {assign.volunteer && (
-                              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#24211D]">
-                                {assign.volunteer}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                          </>
+                        }
+                      />
                     );
                   })}
                 </div>
@@ -542,7 +450,7 @@ export default function TvAdminPage() {
                     { bg: "#EEF2F7", ink: "#2C4768", bar: "#5B86B8" },
                     { bg: "#F0EEF8", ink: "#433A6E", bar: "#8B7EC8" },
                     { bg: "#FAF4DF", ink: "#4A3500", bar: "#E5B422" },
-                    { bg: "#F9ECF1", ink: "#5E1F3A", bar: "#C96C94" },
+                    { bg: "#FCF1F5", ink: "#5E1F3A", bar: "#C96C94" },
                   ];
                   const tone = chipTones[idx % chipTones.length];
                   const initials = vol
@@ -576,7 +484,7 @@ export default function TvAdminPage() {
                           {count}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3EFE9]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F7F4EE]">
                         <div
                           className="h-full rounded-full motion-safe:transition-all"
                           style={{ width: `${pct}%`, backgroundColor: tone.bar }}

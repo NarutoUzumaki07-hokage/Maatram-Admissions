@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint",
-    "test": "node --no-warnings --experimental-strip-types --test src/lib/importer/importer.test.ts src/lib/fetcher/fetcher.test.ts src/lib/preprocessor/preprocessor.test.ts src/lib/ocr/ocr.test.ts src/lib/parser/parser.test.ts src/lib/scorer/scorer.test.ts src/lib/applicants/state.test.ts src/app/dashboard/data.test.ts src/lib/server/confirmedTotal.test.ts src/lib/server/dashboardAuth.test.ts"
+    "test": "node --no-warnings --experimental-strip-types --test src/lib/importer/importer.test.ts src/lib/fetcher/fetcher.test.ts src/lib/preprocessor/preprocessor.test.ts src/lib/ocr/ocr.test.ts src/lib/parser/parser.test.ts src/lib/scorer/scorer.test.ts src/lib/applicants/state.test.ts src/app/dashboard/data.test.ts src/lib/server/confirmedTotal.test.ts src/lib/server/dashboardAuth.test.ts src/lib/tv/schedule.test.ts src/lib/tv/volunteers.test.ts src/lib/tv/checklist.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

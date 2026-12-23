@@ -2,13 +2,14 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Check, PhoneCall, Users } from "lucide-react";
+import { Check, Users } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import ApplicantResumeModal from "@/components/ApplicantResumeModal";
 import DashboardLogin from "@/components/DashboardLogin";
 import { getRoleMeta, type DashboardRole } from "@/lib/auth/roles";
 import { clearAdminSession, readAdminSession, saveAdminSession } from "@/lib/auth/session";
 import { buildDashboardModalData } from "@/app/dashboard/toResumeModalData";
+import { TV_NAV } from "@/app/tv-admin/nav";
 import type { DashboardData } from "@/app/dashboard/data";
 
 type TvStatus = "pending" | "assigned" | "completed";
@@ -20,7 +21,6 @@ interface TvAssignment {
 
 const VOLUNTEERS = ["Priya R.", "Arjun K.", "Divya S.", "Karthik M.", "Sneha P."] as const;
 const ASSIGNMENTS_KEY = "maatram_tv_assignments";
-const TV_NAV = [{ href: "/tv-admin", label: "Tele-Verify", icon: PhoneCall }];
 
 function safeDecodeId(raw: string): string {
   try {
@@ -127,9 +127,10 @@ function ApplicationDetail() {
   }
 
   const isTv = fromParam === "tv-admin" || role === "tv_admin";
-  const backHref = isTv ? "/tv-admin" : "/dashboard";
+  const sourceView = fromParam === "ocr" || fromParam === "history" ? fromParam : null;
+  const backHref = isTv ? "/tv-admin" : sourceView ? `/dashboard?view=${sourceView}` : "/dashboard";
   const backLabel = isTv ? "Back to Admissions" : "Back to Dashboard";
-  const fromQuery = isTv ? "tv-admin" : "dashboard";
+  const fromQuery = isTv ? "tv-admin" : sourceView ?? "dashboard";
 
   const visibleList = useMemo(() => {
     if (!data) return [];

@@ -50,7 +50,7 @@ const BLOOM_COLORS: Record<
   sprout: {
     petal: "#86AD82",
     petalAlt: "#A9C8A5",
-    center: "#FAF8F4",
+    center: "#FDFCF9",
     glow: "#F7FCF6",
     leaf: "#6B9868",
     stem: "#537A50",
@@ -371,10 +371,10 @@ export function TinyBloomDot({ color, filled }: { color: string; filled: boolean
               fill={color}
             />
           ))}
-          <circle cx="8" cy="8" r="1.9" fill="#FAF8F4" />
+          <circle cx="8" cy="8" r="1.9" fill="#FDFCF9" />
         </>
       ) : (
-        <circle cx="8" cy="8" r="4.2" fill="#FAF8F4" stroke="#C7C0B4" strokeWidth="1.4" />
+        <circle cx="8" cy="8" r="4.2" fill="#FDFCF9" stroke="#C7C0B4" strokeWidth="1.4" />
       )}
     </svg>
   );
@@ -563,7 +563,7 @@ export function MeadowBanner({
                       fill={palette.dot}
                     />
                   ))}
-                  <circle r="3" fill={item.tone === "sun" ? "#5C3D18" : "#FAF8F4"} />
+                  <circle r="3" fill={item.tone === "sun" ? "#5C3D18" : "#FDFCF9"} />
                 </g>
               ) : (
                 <g transform="translate(0 -17)">

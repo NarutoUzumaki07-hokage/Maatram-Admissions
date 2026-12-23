@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Hook",
+    "start": 0,
+    "end": 150,
+    "action": "Punch in each word, follow the red point"
+  },
+  {
+    "name": "Clutter",
+    "start": 150,
+    "end": 300,
+    "action": "Layer project windows, contract toward center"
+  },
+  {
+    "name": "Reveal",
+    "start": 300,
+    "end": 480,
+    "action": "Expand the point and level the dashboard"
+  },
+  {
+    "name": "Organize",
+    "start": 480,
+    "end": 720,
+    "action": "Push in, click, reorder and settle"
+  },
+  {
+    "name": "Signature",
+    "start": 720,
+    "end": 900,
+    "action": "Draw the mark, hold CTA, return to opening"
+  }
+]

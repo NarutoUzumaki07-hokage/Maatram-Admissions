@@ -100,7 +100,7 @@ export default function TestCompPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#FAF8F4] text-[#24211D] px-3 py-3 sm:px-5 sm:py-4">
+    <main className="min-h-dvh bg-[#FDFCF9] text-[#24211D] px-3 py-3 sm:px-5 sm:py-4">
       <div className="mx-auto max-w-[1440px] space-y-4">
         <MaatramMeadowBanner tiles={tiles} />
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_316px] gap-4 items-start">

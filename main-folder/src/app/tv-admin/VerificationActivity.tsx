@@ -142,7 +142,7 @@ export function VerificationActivity({
                       aria-pressed={isSelected}
                       style={{ backgroundColor: LEVEL_COLORS[day.level] }}
                       className={`size-3.5 rounded-[4px] border border-[rgba(38,33,27,0.08)] cursor-pointer motion-safe:transition-transform hover:scale-110 ${
-                        isSelected ? "ring-2 ring-[#24211D] ring-offset-1 ring-offset-[#F6F3EC]" : ""
+                        isSelected ? "ring-2 ring-[#24211D] ring-offset-1 ring-offset-[#FAF8F3]" : ""
                       }`}
                     />
                   );
@@ -168,7 +168,7 @@ export function VerificationActivity({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div className="rounded-xl bg-[#FAF8F4] px-3 py-2">
+            <div className="rounded-xl bg-[#FDFCF9] px-3 py-2">
               <div className="flex items-center gap-1 text-[11px] text-[#6B655D]">
                 <PhoneCall size={11} />
                 Calls

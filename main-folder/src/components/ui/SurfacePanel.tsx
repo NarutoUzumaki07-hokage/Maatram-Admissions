@@ -17,7 +17,7 @@ export function SurfacePanel({
 }) {
   return (
     <section
-      className={`rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#F6F3EC] p-5 sm:p-6 ${className}`.trim()}
+      className={`rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] p-5 sm:p-6 ${className}`.trim()}
     >
       {(title || subtitle || headerRight) && (
         <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -62,7 +62,7 @@ export function BloomProgressStrip({
         {items.map((item) => (
           <span
             key={item.id}
-            className="relative z-10 flex shrink-0 rounded-full bg-[#F6F3EC]"
+            className="relative z-10 flex shrink-0 rounded-full bg-[#FAF8F3]"
           >
             <TinyBloomDot color={item.color} filled={item.filled} />
           </span>

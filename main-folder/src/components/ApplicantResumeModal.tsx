@@ -5,21 +5,20 @@ import type { MappedApplicant } from "@/lib/importer/types";
 import type { PreprocessorItem } from "@/lib/preprocessor/preprocessorService";
 import type { ParsedDocumentResult } from "@/lib/parser/parserValidator";
 import type { ApplicantScoreReport } from "@/lib/scorer/scorerService";
-import { StudentAvatar } from "@/app/tv-admin/StudentAvatar";
 import ApplicantAllDetailsView from "@/components/ApplicantAllDetailsView";
+import { documentResult } from "./documentResult";
+import DocumentPreviewDrawer from "./DocumentPreviewDrawer";
 import {
   ArrowLeft,
-  ArrowRight,
   Award,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
-  ExternalLink,
   FileText,
   IdCard,
   Mail,
-  RefreshCw,
+  Phone,
   Users,
   Wallet,
   X,
@@ -61,31 +60,9 @@ function matchByCategory<T extends { layout_type?: string; original_filename?: s
   );
 }
 
-function resolveGender(raw: string | null | undefined): "boy" | "girl" | "neutral" {
-  const value = (raw ?? "").trim().toLowerCase();
-  if (value === "male" || value === "boy" || value === "m") return "boy";
-  if (value === "female" || value === "girl" || value === "f") return "girl";
-  return "neutral";
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "MA";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-function buildSparklinePoints(ratios: number[]): string {
-  if (ratios.length === 0) return "0,44 220,44";
-  const step = ratios.length > 1 ? 204 / (ratios.length - 1) : 0;
-  return ratios
-    .map((r, idx) => {
-      const x = 8 + idx * step;
-      const clamped = Math.min(1, Math.max(0, r));
-      const y = 46 - clamped * 34;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
+function formatIncome(amount: number | null | undefined): string {
+  if (amount == null || Number.isNaN(amount)) return "Not reported";
+  return `Rs. ${amount.toLocaleString("en-IN")}`;
 }
 
 export default function ApplicantResumeModal({
@@ -186,11 +163,11 @@ export default function ApplicantResumeModal({
     return map;
   }, [parsedDocs, prepItems]);
 
-  const hasDoc = (cat: string) => mapped.documents.some((d) => d.category === cat);
   const activeDocMeta = mapped.documents.find((d) => d.category === selectedCategory);
   const activeDocLabel =
     DOC_ORDER.find((d) => d.key === selectedCategory)?.label ?? selectedCategory;
-  const activePrep = matchByCategory(prepItems, selectedCategory);
+  const activePrep = prepItems.find(item => item.doc_id === docIdByCategory?.[selectedCategory])
+    ?? matchByCategory(prepItems, selectedCategory);
   const activePrepPage = activePrep?.pages[0] ?? null;
   const activeParsed = byCat[selectedCategory] ?? null;
   const activeDocumentId = docIdByCategory?.[selectedCategory];
@@ -388,66 +365,33 @@ export default function ApplicantResumeModal({
   }
 
   const isPage = layout === "page";
-  const avatarGender = resolveGender(mapped.personal.gender);
   const fullName = mapped.personal.full_name || "Applicant";
+  const tenthTotal = mapped.academic_10th.total_marks ?? null;
+  const tenthMax = mapped.academic_10th.max_marks ?? 500;
   const confirmedOrReported =
     applicationMeta?.confirmedTotal ?? mapped.academic_12th.total_marks ?? null;
-  const maxMarks =
+  const twelfthMax =
     applicationMeta?.confirmedTotal != null ? 600 : (mapped.academic_12th.max_marks ?? 600);
-  const pct =
-    confirmedOrReported != null && maxMarks > 0
-      ? ((confirmedOrReported / maxMarks) * 100).toFixed(1)
-      : mapped.academic_12th.percentage != null
-        ? mapped.academic_12th.percentage.toFixed(1)
-        : null;
-  const incomeText =
-    mapped.parents.annual_family_income != null
-      ? `Rs. ${mapped.parents.annual_family_income.toLocaleString("en-IN")}`
-      : "not reported";
   const isGloballyRejected =
     applicationMeta?.eligibility === "globally_rejected" ||
     applicationMeta?.queue === "globally_rejected";
 
-  const { matchedChecks, totalChecks, issueCount, sparkPoints, areaPath } = useMemo(() => {
-    let matched = 0;
-    let total = 0;
-    let issues = 0;
-    const ratios: number[] = [];
-
-    for (const doc of DOC_ORDER) {
-      const parsed = byCat[doc.key];
-      if (!parsed) {
-        ratios.push(mapped.documents.some((d) => d.category === doc.key) ? 0.35 : 0.08);
-        continue;
-      }
-      const fieldTotal = parsed.fields.length + parsed.subjects.length;
-      const fieldMatched =
-        parsed.fields.filter((f) => f.verdict === "match").length +
-        parsed.subjects.filter((s) => s.verdict === "match").length;
-      matched += fieldMatched;
-      total += fieldTotal;
-      issues += parsed.mismatch_count + parsed.conflict_count;
-      ratios.push(fieldTotal > 0 ? fieldMatched / fieldTotal : 0.75);
-    }
-
-    const pts = buildSparklinePoints(ratios);
-    return {
-      matchedChecks: matched,
-      totalChecks: total,
-      issueCount: issues,
-      sparkPoints: pts,
-      areaPath: `M 8,52 L ${pts.replaceAll(" ", " L ")} L 212,52 Z`,
-    };
-  }, [byCat, mapped.documents]);
-
-  const verdictLabel =
-    scoreReport?.verdict ?? (issueCount > 0 ? "Flagged" : totalChecks > 0 ? "Verified" : "Pending");
-  const verdictToneClass =
-    verdictLabel === "Verified"
-      ? "bg-[#ECF3EE] text-[#244B34] border-[#B2CCB9]"
-      : verdictLabel === "Flagged"
-        ? "bg-[#F7ECE9] text-[#7A2E1D] border-[#DCB5A9]"
-        : "bg-white text-[#433A6E] border-[#BCB5DA]";
+  const family = mapped.parents;
+  const documents = DOC_ORDER.map((doc) => {
+    const metadata = mapped.documents.find(d => d.category === doc.key)?.upload_metadata;
+    const parsed = byCat[doc.key];
+    const prep = prepItems.find(item => item.doc_id === docIdByCategory?.[doc.key])
+      ?? matchByCategory(prepItems, doc.key);
+    const result = documentResult(doc.key, metadata, parsed, prep?.processing_status);
+    const tone = result === "Matched"
+      ? "bg-[#EEF7F1] border-[#B2CCB9] text-[#1F4430]"
+      : result === "Pending OCR" || result === "No comparisons"
+        ? "bg-[#F2F7FD] border-[#C8D8EB] text-[#1E3A5F]"
+        : result.includes("issue")
+          ? "bg-[#FDF7E3] border-[#E8D28C] text-[#624500]"
+          : "bg-[#FCF1F5] border-[#E7C5D3] text-[#722D48]";
+    return { ...doc, parsed, result, tone };
+  });
 
   const shell = (
     <div
@@ -457,18 +401,18 @@ export default function ApplicantResumeModal({
       onClick={(e) => e.stopPropagation()}
       className={
         isPage
-          ? "bg-[#FAF8F4] border border-[rgba(38,33,27,0.09)] rounded-[24px] w-full min-h-[calc(100dvh-140px)] flex flex-col overflow-hidden text-xs text-[#24211D]"
-          : "bg-[#FAF8F4] border border-[rgba(38,33,27,0.09)] rounded-[24px] w-full max-w-[96vw] h-[92vh] flex flex-col overflow-hidden overflow-x-hidden text-xs text-[#24211D]"
+          ? "bg-[#FDFCF9] border border-[rgba(38,33,27,0.08)] rounded-[24px] w-full min-h-[calc(100dvh-140px)] flex flex-col overflow-hidden text-xs text-[#24211D]"
+          : "bg-[#FDFCF9] border border-[rgba(38,33,27,0.08)] rounded-[24px] w-full max-w-[96vw] h-[92vh] flex flex-col overflow-hidden overflow-x-hidden text-xs text-[#24211D]"
       }
     >
       {/* Top utility bar */}
-      <div className="bg-[#F5F2EB] border-b border-[rgba(38,33,27,0.09)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="bg-[#F8F6F0] border-b border-[rgba(38,33,27,0.08)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
           {isPage && (
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(38,33,27,0.12)] bg-white px-3 py-1.5 text-xs font-medium text-[#24211D] hover:bg-[#F3EFE9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(38,33,27,0.12)] bg-white px-3 py-1.5 text-xs font-medium text-[#24211D] hover:bg-[#F7F4EE] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               {backLabel}
@@ -480,7 +424,7 @@ export default function ApplicantResumeModal({
               onClick={() => setActiveTab("ocr_results")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2C4768] motion-safe:transition-colors ${
                 activeTab === "ocr_results"
-                  ? "bg-[#FAF4DF] text-[#4A3500]"
+                  ? "bg-[#FDF7E3] text-[#4F3700]"
                   : "text-[#5C564E] hover:text-[#24211D]"
               }`}
             >
@@ -491,7 +435,7 @@ export default function ApplicantResumeModal({
               onClick={() => setActiveTab("all_details")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2C4768] motion-safe:transition-colors ${
                 activeTab === "all_details"
-                  ? "bg-[#FAF4DF] text-[#4A3500]"
+                  ? "bg-[#FDF7E3] text-[#4F3700]"
                   : "text-[#5C564E] hover:text-[#24211D]"
               }`}
             >
@@ -502,7 +446,9 @@ export default function ApplicantResumeModal({
 
         <span className="hidden md:inline font-serif text-base font-semibold text-[#24211D] truncate">
           {fullName}{" "}
-          <span className="font-mono text-xs font-normal text-[#6B655D]">#{applicantId}</span>
+          <span className="font-mono text-xs font-normal text-[#6B655D] tabular-nums">
+            #{applicantId}
+          </span>
         </span>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -512,7 +458,7 @@ export default function ApplicantResumeModal({
             onClick={onPrev}
             aria-label="Previous applicant"
             title="Previous applicant"
-            className="p-1.5 bg-white text-[#24211D] border border-[rgba(38,33,27,0.09)] rounded-full hover:bg-[#F3EFE9] cursor-pointer disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+            className="p-1.5 bg-white text-[#24211D] border border-[rgba(38,33,27,0.09)] rounded-full hover:bg-[#F7F4EE] cursor-pointer disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -522,7 +468,7 @@ export default function ApplicantResumeModal({
             onClick={onNext}
             aria-label="Next applicant"
             title="Next applicant"
-            className="p-1.5 bg-white text-[#24211D] border border-[rgba(38,33,27,0.09)] rounded-full hover:bg-[#F3EFE9] cursor-pointer disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+            className="p-1.5 bg-white text-[#24211D] border border-[rgba(38,33,27,0.09)] rounded-full hover:bg-[#F7F4EE] cursor-pointer disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -532,7 +478,7 @@ export default function ApplicantResumeModal({
               onClick={onClose}
               aria-label="Close modal"
               title="Close (Esc)"
-              className="p-1.5 bg-[#FAF4DF] text-[#4A3500] border border-[#E5CD84] rounded-full hover:bg-[#FFC20E] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+              className="p-1.5 bg-[#FDF7E3] text-[#4F3700] border border-[#E8D28C] rounded-full hover:bg-[#FFC20E] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -540,141 +486,199 @@ export default function ApplicantResumeModal({
         </div>
       </div>
 
-      {/* Main scrollable content: Hero Bento Row + Bottom Section */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-5">
-        {/* Hero Bento Row */}
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] gap-4">
-          {/* Left Wide Hero Card (Maatram Sun yellow) */}
-          <section className="bg-[#FAF4DF] border border-[#E5CD84] rounded-[22px] p-5 flex flex-col sm:flex-row gap-5">
-            <div className="bg-[#FFE999]/70 rounded-[18px] border border-[#E5CD84] p-3 grid place-items-center shrink-0 sm:w-[136px] min-h-[120px]">
-              {avatarGender === "neutral" ? (
-                <span className="h-16 w-16 rounded-full bg-white/85 border border-[#E5CD84] grid place-items-center font-serif text-xl font-semibold text-[#4A3500]">
-                  {getInitials(fullName)}
-                </span>
-              ) : (
-                <StudentAvatar gender={avatarGender} className="h-24 w-20" />
-              )}
+      {/* Main scrollable content */}
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
+        {activeTab === "all_details" ? (
+          <div className="rounded-[22px] border border-[rgba(38,33,27,0.08)] overflow-hidden">
+            <ApplicantAllDetailsView
+              mapped={mapped}
+              prepItems={prepItems}
+              reasons={scoreReport?.reasons ?? []}
+              onSelectDoc={(cat) => openDocumentDrawer(cat)}
+            />
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(300px,1fr)]">
+              <section className="min-w-0 space-y-4 rounded-[24px] border border-[#E3DCD0] bg-[#FAF8F3] p-4 sm:p-6">
+                <div className="space-y-2">
+                  <h2 className="font-serif text-2xl sm:text-[26px] font-semibold leading-tight text-[#24211D] break-words">
+                    {fullName}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={!mapped.personal.mobile}
+                      onClick={() => copyContact("phone", mapped.personal.mobile)}
+                      title="Copy phone number"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E8D28C] bg-white/85 px-3 py-1 text-xs font-mono font-semibold text-[#24211D] tabular-nums whitespace-nowrap hover:bg-white cursor-pointer disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#4F3700]" aria-hidden="true" />
+                      <span>{mapped.personal.mobile || "No mobile"}</span>
+                      {copiedField === "phone" ? (
+                        <Check className="w-3 h-3 text-[#1F4430]" aria-hidden="true" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-[#6B655D]" aria-hidden="true" />
+                      )}
+                    </button>
+                    {mapped.personal.email?.trim() && (
+                      <button
+                        type="button"
+                        disabled={!mapped.personal.email}
+                        onClick={() => copyContact("email", mapped.personal.email)}
+                        title="Copy email address"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#E8D28C] bg-white/85 px-3 py-1 text-xs text-[#4F3700] hover:bg-white cursor-pointer disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors max-w-full"
+                      >
+                        <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{mapped.personal.email}</span>
+                        {copiedField === "email" ? (
+                          <Check className="w-3 h-3 shrink-0 text-[#1F4430]" aria-hidden="true" />
+                        ) : (
+                          <Copy className="w-3 h-3 shrink-0 text-[#6B655D]" aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="grid gap-4 border-t border-[#E3DCD0] pt-4 sm:grid-cols-2 text-sm [overflow-wrap:anywhere]">
+                  {[
+                    ["Father", family.father_name, family.father_occupation],
+                    ["Mother", family.mother_name, family.mother_occupation],
+                  ].map(([label, name, occupation]) => (
+                    <div key={label}>
+                      <p className="mb-1 text-xs font-medium text-[#625B52]">{label}</p>
+                      <strong>{name || "Not reported"}</strong>
+                      {occupation && <span className="text-[#625B52]"> · {occupation}</span>}
+                    </div>
+                  ))}
+                  <div>
+                    <p className="mb-1 text-xs font-medium text-[#625B52]">Annual family income</p>
+                    <strong>{formatIncome(family.annual_family_income)}</strong>
+                  </div>
+                  {family.sibling_info?.trim() ? (
+                    <details>
+                      <summary className="cursor-pointer rounded-md font-semibold focus-visible:outline-2">
+                        Siblings · {family.num_siblings ?? "Details"}
+                      </summary>
+                      <p className="mt-2 whitespace-pre-line rounded-xl border border-[#E3DCD0] bg-white p-3 text-xs">{family.sibling_info}</p>
+                    </details>
+                  ) : (
+                    <div>
+                      <p className="mb-1 text-xs font-medium text-[#625B52]">Siblings</p>
+                      <strong>{family.num_siblings ?? "Not reported"}</strong>
+                    </div>
+                  )}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[
+                    { grade: "10th", academic: mapped.academic_10th, total: tenthTotal, max: tenthMax },
+                    { grade: "12th", academic: mapped.academic_12th, total: confirmedOrReported, max: twelfthMax },
+                  ].map(({ grade, academic, total, max }) => (
+                    <div key={grade} className="rounded-[18px] border border-[#DED9CF] bg-white p-3.5">
+                      <h3 className="mb-2 text-xs font-semibold text-[#625B52]">{grade}</h3>
+                      <div className="grid grid-cols-[auto_1fr] items-center gap-3">
+                        <span className="font-serif text-lg font-semibold tabular-nums">
+                          {total != null ? `${total}/${max}` : academic.percentage != null ? `${academic.percentage}%` : "—"}
+                        </span>
+                        <span className="border-l border-[#DED9CF] pl-3 text-sm font-medium [overflow-wrap:anywhere]">
+                          {academic.board || "Board unavailable"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <aside className="min-w-0 rounded-[24px] border border-[#E3DCD0] bg-[#FAF8F3] p-4 sm:p-6">
+                <h3 className="mb-2 font-serif text-xl font-semibold">Validation results</h3>
+                <div className="divide-y divide-[#E3DCD0]">
+                  {documents.map(({ key, label, result, tone, parsed }) => (
+                    <div key={key} className="space-y-1.5 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold">{label}</span>
+                        <span className={`rounded-full border px-2 py-1 text-[11px] font-semibold ${tone}`}>{result}</span>
+                      </div>
+                      {result.includes("issue") && parsed && (
+                        <div className="space-y-1 text-[#5C564E] [overflow-wrap:anywhere]">
+                          {[...parsed.fields, ...parsed.subjects].filter(row => row.verdict !== "match").map((row, i) => {
+                            const [field, form, ocr] = "field" in row
+                              ? [row.field, row.form_value, row.ocr_value]
+                              : [row.subject, row.form_marks, row.ocr_marks];
+                            return (
+                              <p key={i}>
+                                <strong>{field}</strong> · Form {form ?? "missing"} · OCR {ocr ?? "missing"}
+                                {row.verdict === "ocr_conflict" && " (conflicting readings)"}
+                                {row.verdict === "out_of_range" && " (out of range)"}
+                              </p>
+                            );
+                          })}
+                          {parsed.total_matches_sum === false && <p>Printed total differs from the subject sum.</p>}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </aside>
             </div>
 
-            <div className="flex-1 min-w-0 flex flex-col justify-between gap-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-baseline gap-2">
-                    <h2 className="font-serif text-2xl sm:text-[26px] font-semibold leading-tight text-[#24211D] break-words">
-                      {fullName}
-                    </h2>
-                    <span className="font-mono text-xs font-medium text-[#5C564E] tabular-nums">
-                      #{applicantId}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4A3500]">
-                    <span className="break-all">{mapped.personal.email || "No email"}</span>
-                    <span aria-hidden="true" className="text-[#B3943A]">
-                      ·
-                    </span>
-                    <span className="font-mono font-semibold tabular-nums whitespace-nowrap text-[#24211D]">
-                      {mapped.personal.mobile || "No mobile"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    aria-label="Copy phone number"
-                    title="Copy phone number"
-                    disabled={!mapped.personal.mobile}
-                    onClick={() => copyContact("phone", mapped.personal.mobile)}
-                    className="h-8 w-8 rounded-[10px] border border-[#E5CD84] bg-white/85 text-[#4A3500] hover:bg-white grid place-items-center cursor-pointer disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
-                  >
-                    {copiedField === "phone" ? (
-                      <Check className="w-3.5 h-3.5 text-[#244B34]" aria-hidden="true" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Copy email address"
-                    title="Copy email address"
-                    disabled={!mapped.personal.email}
-                    onClick={() => copyContact("email", mapped.personal.email)}
-                    className="h-8 w-8 rounded-[10px] border border-[#E5CD84] bg-white/85 text-[#4A3500] hover:bg-white grid place-items-center cursor-pointer disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
-                  >
-                    {copiedField === "email" ? (
-                      <Check className="w-3.5 h-3.5 text-[#244B34]" aria-hidden="true" />
-                    ) : (
-                      <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+              {documents.map(({ key, label, icon: Icon, result, tone }) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => openDocumentDrawer(key)}
+                  className={`flex min-h-32 cursor-pointer flex-col justify-between gap-3 rounded-[20px] border p-4 text-left hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-shadow ${tone}`}
+                >
+                  <span className="flex w-full items-center justify-between">
+                    <span className="grid size-9 place-items-center rounded-full bg-white/80"><Icon size={18} aria-hidden /></span>
+                    <ChevronRight size={16} aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block font-serif text-base font-semibold leading-tight text-[#24211D] [overflow-wrap:anywhere]">{label}</span>
+                    <span className="mt-2 inline-block rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold">{result}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                {isAlreadyApproved && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#B2CCB9] bg-[#EEF7F1] px-2.5 py-1 text-[11px] font-semibold text-[#1F4430]">
+                    <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                    Approved
+                  </span>
+                )}
+                {!isAlreadyApproved && isGloballyRejected && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#E4B6A4] bg-[#FDF1EB] px-2.5 py-1 text-[11px] font-semibold text-[#6E2E1C]">
+                    <X className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                    Globally Rejected
+                  </span>
+                )}
+                {!isAlreadyApproved && applicationMeta?.onHold && (
+                  <span className="inline-flex items-center rounded-full border border-[#E4C1A3] bg-[#FEF4EA] px-2.5 py-1 text-[11px] font-semibold text-[#643716]">
+                    On Hold
+                  </span>
+                )}
               </div>
-
-              {/* 4 metric tiles */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-[14px] border border-[#E5CD84]/80 bg-white/85 px-3 py-2.5">
-                  <div className="text-[11px] font-medium text-[#5C564E]">12th Total</div>
-                  <div className="mt-0.5 font-mono text-base font-semibold text-[#24211D] tabular-nums">
-                    {confirmedOrReported != null ? `${confirmedOrReported}/600` : "—/600"}
-                  </div>
-                </div>
-                <div className="rounded-[14px] border border-[#E5CD84]/80 bg-white/85 px-3 py-2.5">
-                  <div className="text-[11px] font-medium text-[#5C564E]">Percent</div>
-                  <div className="mt-0.5 font-mono text-base font-semibold text-[#24211D] tabular-nums">
-                    {pct != null ? `${pct}%` : "—"}
-                  </div>
-                </div>
-                <div className="rounded-[14px] border border-[#E5CD84]/80 bg-white/85 px-3 py-2.5">
-                  <div className="text-[11px] font-medium text-[#5C564E]">Trust Score</div>
-                  <div className="mt-0.5 font-mono text-base font-semibold text-[#24211D] tabular-nums">
-                    {scoreReport?.trust_score ?? "—"}/100
-                  </div>
-                </div>
-                <div className="rounded-[14px] border border-[#E5CD84]/80 bg-white/85 px-3 py-2.5">
-                  <div className="text-[11px] font-medium text-[#5C564E]">Docs Ready</div>
-                  <div className="mt-0.5 font-mono text-base font-semibold text-[#24211D] tabular-nums">
-                    {mapped.documents.length}/5
-                  </div>
-                </div>
-              </div>
-
-              <p className="text-[13px] leading-relaxed text-[#4A3500]">
-                {mapped.interested_stream ?? "General"} applicant from{" "}
-                {mapped.address.district ?? "Tamil Nadu"} · Community{" "}
-                {mapped.personal.community ?? "not listed"} · Annual family income {incomeText}.
-              </p>
-
-              {/* Contextual Actions */}
               {footerSlot ? (
-                <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-[#E5CD84]/70">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {footerSlot}
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5CD84]/70">
+                <div className="flex flex-wrap items-center gap-2">
                   {saveError && (
                     <span
                       role="alert"
-                      className="px-3 py-1 bg-[#F7ECE9] text-[#7A2E1D] border border-[#DCB5A9] rounded-full font-semibold text-[11px]"
+                      className="px-3 py-1 bg-[#FDF1EB] text-[#6E2E1C] border border-[#E4B6A4] rounded-full font-semibold text-[11px]"
                     >
                       {saveError}
                     </span>
                   )}
 
-                  {isAlreadyApproved ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#244B34] text-white rounded-full font-semibold text-xs">
-                      <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                      Approved Applicant
-                    </span>
-                  ) : isGloballyRejected ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#7A2E1D] text-white rounded-full font-semibold text-xs">
-                      <X className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                      Globally Rejected (&lt; 490)
-                    </span>
-                  ) : null}
-
                   <div className="flex flex-wrap items-center gap-2 ml-auto">
                     {accessCode && applicationMeta?.version && !isAlreadyApproved && (
-                      <div className="inline-flex items-center gap-1.5 bg-white border border-[rgba(38,33,27,0.14)] rounded-[10px] px-2.5 py-1">
+                      <div className="inline-flex flex-wrap items-center gap-1.5 bg-white border border-[rgba(38,33,27,0.12)] rounded-[12px] px-2.5 py-1">
                         <label className="sr-only" htmlFor="confirmed-total-input">
                           Confirmed 12th total
                         </label>
@@ -706,7 +710,7 @@ export default function ApplicantResumeModal({
                           type="button"
                           disabled={saving}
                           onClick={() => quickDecide("reopen")}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-[#24211D] border border-[rgba(38,33,27,0.14)] rounded-[12px] hover:bg-[#F3EFE9] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-[#24211D] border border-[rgba(38,33,27,0.14)] rounded-full hover:bg-[#F7F4EE] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
                         >
                           Reopen
                         </button>
@@ -719,7 +723,7 @@ export default function ApplicantResumeModal({
                             type="button"
                             disabled={saving}
                             onClick={() => quickDecide(applicationMeta.onHold ? "unhold" : "hold")}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-[#24211D] border border-[rgba(38,33,27,0.14)] rounded-[12px] hover:bg-[#F3EFE9] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-[#24211D] border border-[rgba(38,33,27,0.14)] rounded-full hover:bg-[#F7F4EE] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
                           >
                             {applicationMeta.onHold ? "Unhold" : "Hold"}
                           </button>
@@ -728,7 +732,7 @@ export default function ApplicantResumeModal({
                           type="button"
                           disabled={saving}
                           onClick={() => quickDecide("reject")}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#F7ECE9] text-[#7A2E1D] border border-[#DCB5A9] rounded-[12px] hover:bg-[#E8C9BF] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FDF1EB] text-[#6E2E1C] border border-[#E4B6A4] rounded-full hover:bg-[#F3CFC1] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
                         >
                           <X className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                           {canNext ? "Reject & Next" : "Reject"}
@@ -738,7 +742,7 @@ export default function ApplicantResumeModal({
                             type="button"
                             disabled={saving}
                             onClick={() => quickDecide("accept_entered")}
-                            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#244B34] text-white rounded-[12px] hover:bg-[#193826] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1F4430] text-white rounded-full hover:bg-[#163223] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
                           >
                             <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                             {canNext ? "Approve & Next" : "Approve"}
@@ -750,446 +754,32 @@ export default function ApplicantResumeModal({
                 </div>
               )}
             </div>
-          </section>
-
-          {/* Right Stacked Document Checks List Card */}
-          <aside className="bg-[#F5F2EB] border border-[rgba(38,33,27,0.09)] rounded-[22px] p-4 flex flex-col gap-2.5">
-            <h3 className="font-serif text-lg font-semibold text-[#24211D] px-1">
-              {activeTab === "ocr_results" ? "Document checks" : "Form overview"}
-            </h3>
-            <div className="flex flex-col gap-2">
-              {DOC_ORDER.map((doc) => {
-                const Icon = doc.icon;
-                const present = hasDoc(doc.key);
-                const parsed = byCat[doc.key];
-                const hasIssue =
-                  present && parsed != null && parsed.mismatch_count + parsed.conflict_count > 0;
-                const isVerified = present && parsed != null && !hasIssue;
-                const statusLabel = !present
-                  ? "Not uploaded"
-                  : hasIssue
-                    ? "Needs check"
-                    : isVerified
-                      ? "Verified"
-                      : "Pending OCR";
-                const badgeClass = !present
-                  ? "bg-[#F7ECE9] text-[#7A2E1D] border-[#DCB5A9]"
-                  : hasIssue
-                    ? "bg-[#FAF4DF] text-[#4A3500] border-[#E5CD84]"
-                    : isVerified
-                      ? "bg-[#ECF3EE] text-[#244B34] border-[#B2CCB9]"
-                      : "bg-[#EEF2F7] text-[#2C4768] border-[#B9CAE1]";
-                const statusColor = !present
-                  ? "text-[#7A2E1D]"
-                  : hasIssue
-                    ? "text-[#4A3500]"
-                    : isVerified
-                      ? "text-[#244B34]"
-                      : "text-[#2C4768]";
-
-                return (
-                  <button
-                    key={doc.key}
-                    type="button"
-                    onClick={() => openDocumentDrawer(doc.key)}
-                    className={`w-full text-left bg-white rounded-[16px] border px-3 py-2.5 flex items-center gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors ${
-                      drawerOpen && selectedCategory === doc.key
-                        ? "border-[#2C4768]/45 ring-1 ring-[#2C4768]/20"
-                        : "border-[rgba(38,33,27,0.08)] hover:border-[rgba(38,33,27,0.2)]"
-                    }`}
-                  >
-                    <span
-                      className={`h-9 w-9 shrink-0 rounded-[12px] border grid place-items-center ${badgeClass}`}
-                    >
-                      <Icon className="w-4 h-4" aria-hidden="true" />
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[13px] font-semibold text-[#24211D] truncate">
-                        {doc.label}
-                      </span>
-                      <span className={`block text-[11px] font-medium ${statusColor}`}>
-                        {statusLabel}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className="w-4 h-4 text-[#6B655D] shrink-0"
-                      aria-hidden="true"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          </aside>
-        </div>
-
-        {/* Bottom Section */}
-        {activeTab === "all_details" ? (
-          <div className="rounded-[22px] border border-[rgba(38,33,27,0.09)] overflow-hidden">
-            <ApplicantAllDetailsView
-              mapped={mapped}
-              prepItems={prepItems}
-              reasons={scoreReport?.reasons ?? []}
-              onSelectDoc={(cat) => openDocumentDrawer(cat)}
-            />
           </div>
-        ) : (
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-              <h3 className="font-serif text-xl font-semibold text-[#24211D]">
-                Documents &amp; OCR summary
-              </h3>
-              <button
-                type="button"
-                onClick={() => setActiveTab("all_details")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[rgba(38,33,27,0.12)] text-xs font-medium text-[#24211D] hover:bg-[#F5F2EB] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
-              >
-                View all sections
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-4">
-              {/* Left Accent Summary Card (Dusk Lavender) */}
-              <div className="bg-[#F0EEF8] border border-[#BCB5DA] rounded-[22px] p-5 flex flex-col justify-between gap-4">
-                <div className="space-y-2">
-                  <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${verdictToneClass}`}
-                  >
-                    {verdictLabel}
-                  </span>
-                  <div className="font-serif text-3xl font-semibold text-[#433A6E] leading-none tabular-nums">
-                    {scoreReport?.trust_score != null ? `${scoreReport.trust_score}%` : verdictLabel}
-                  </div>
-                  <p className="text-xs font-medium text-[#433A6E]">
-                    {totalChecks > 0
-                      ? `${matchedChecks} of ${totalChecks} checks matched`
-                      : "Waiting for parsed OCR fields"}
-                  </p>
-                </div>
-
-                {/* Minimalist sparkline curve */}
-                <div className="rounded-[14px] bg-white/65 border border-[#BCB5DA]/70 p-2.5">
-                  <svg
-                    viewBox="0 0 220 56"
-                    className="w-full h-14 block"
-                    aria-hidden="true"
-                  >
-                    <path d={areaPath} fill="#D1CCE8" opacity="0.55" />
-                    <polyline
-                      points={sparkPoints}
-                      fill="none"
-                      stroke="#433A6E"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-[#433A6E]">
-                    <span>{issueCount} flagged</span>
-                    <span className="tabular-nums">{mapped.documents.length}/5 attached</span>
-                  </div>
-                </div>
-
-                {scoreReport && scoreReport.reasons.length > 0 && (
-                  <p className="text-[11px] leading-relaxed text-[#433A6E]">
-                    {scoreReport.reasons[0]}
-                  </p>
-                )}
-              </div>
-
-              {/* Right: Pastel Document Cards (inspired by /test-comp; click any card to open single-doc side screen) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 content-start">
-                {DOC_ORDER.map((doc) => {
-                  const Icon = doc.icon;
-                  const present = hasDoc(doc.key);
-                  const parsed = byCat[doc.key];
-                  const hasIssue =
-                    present && parsed != null && parsed.mismatch_count + parsed.conflict_count > 0;
-                  const isVerified = present && parsed != null && !hasIssue;
-                  const fieldTotal = parsed ? parsed.fields.length + parsed.subjects.length : 0;
-                  const fieldMatched = parsed
-                    ? parsed.fields.filter((f) => f.verdict === "match").length +
-                      parsed.subjects.filter((s) => s.verdict === "match").length
-                    : 0;
-                  const statusLabel = !present
-                    ? "Not uploaded"
-                    : hasIssue
-                      ? `${parsed.mismatch_count + parsed.conflict_count} flagged`
-                      : isVerified
-                        ? "Verified"
-                        : "Pending OCR";
-                  const cardTone = !present
-                    ? "bg-[#F7ECE9] border-[#DCB5A9] text-[#7A2E1D]"
-                    : hasIssue
-                      ? "bg-[#FAF4DF] border-[#E5CD84] text-[#4A3500]"
-                      : isVerified
-                        ? "bg-[#ECF3EE] border-[#B2CCB9] text-[#244B34]"
-                        : "bg-[#EEF2F7] border-[#B9CAE1] text-[#2C4768]";
-                  const iconBg = !present
-                    ? "bg-[#7A2E1D] text-white"
-                    : hasIssue
-                      ? "bg-[#FFC20E] text-[#24211D]"
-                      : isVerified
-                        ? "bg-[#244B34] text-white"
-                        : "bg-[#2C4768] text-white";
-
-                  return (
-                    <button
-                      key={doc.key}
-                      type="button"
-                      onClick={() => openDocumentDrawer(doc.key)}
-                      className={`group rounded-[20px] border p-4 text-left flex flex-col justify-between gap-4 min-h-[146px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors ${cardTone} hover:border-[rgba(38,33,27,0.28)]`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className={`grid size-9 place-items-center rounded-full ${iconBg}`}>
-                          <Icon className="w-4 h-4" aria-hidden="true" />
-                        </span>
-                        <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold text-[#24211D]">
-                          {statusLabel}
-                        </span>
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="font-serif text-[16px] font-semibold text-[#24211D] leading-snug">
-                          {doc.label}
-                        </div>
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-medium opacity-85">
-                          <span className="tabular-nums">
-                            {!present
-                              ? "Missing upload"
-                              : fieldTotal > 0
-                                ? `${fieldMatched}/${fieldTotal} fields matched`
-                                : "Click to preview"}
-                          </span>
-                          <span className="inline-flex items-center gap-0.5 text-[#24211D] font-semibold">
-                            Inspect
-                            <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
         )}
       </div>
 
-      {/* Single-Document Side Screen Drawer (hidden by default; shows ONLY the clicked doc, zero doc-switch tabs) */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#24211D]/25 backdrop-blur-[2px]"
-          onClick={() => setDrawerOpen(false)}
-        >
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${activeDocLabel} preview`}
-            onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-[540px] flex-col border-l border-[rgba(38,33,27,0.12)] bg-[#FAF8F4]"
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-[rgba(38,33,27,0.09)] bg-[#F5F2EB] px-5 py-3.5 shrink-0">
-              <div className="min-w-0">
-                <h3 className="font-serif text-lg font-semibold text-[#24211D] truncate">
-                  {activeDocLabel}
-                </h3>
-                <p className="text-[11px] text-[#6B655D]">
-                  {fullName} · #{applicantId}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {accessCode && applicationMeta?.version && activeDocumentId && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={retryActiveDocument}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#FAF4DF] text-[#4A3500] border border-[#E5CD84] rounded-full text-[11px] font-semibold cursor-pointer hover:bg-[#FFC20E] disabled:opacity-50"
-                  >
-                    <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                    Retry OCR
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="Close document preview"
-                  className="grid size-8 place-items-center rounded-full border border-[rgba(38,33,27,0.12)] bg-white text-[#24211D] hover:bg-[#F3EFE9] cursor-pointer"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              {/* Scan preview */}
-              <div className="bg-white border border-[rgba(38,33,27,0.09)] rounded-[20px] p-3 flex items-center justify-center min-h-[280px] max-h-[420px] overflow-hidden">
-                {!activeDocMeta ? (
-                  <div className="text-center text-[#7A2E1D] font-semibold p-4">
-                    <FileText className="w-7 h-7 mx-auto mb-1.5 opacity-60" aria-hidden="true" />
-                    Document Not Uploaded
-                    <div className="text-[11px] font-normal text-[#5C564E] mt-1">
-                      Student did not attach this file in the application form.
-                    </div>
-                  </div>
-                ) : activePrepPage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/api/preprocessor/image?file=${encodeURIComponent(
-                      activePrepPage.relative_image_path,
-                    )}`}
-                    alt={activeDocLabel}
-                    className="max-h-full max-w-full rounded-xl object-contain"
-                  />
-                ) : docPreview && docPreview.key === activePreviewKey ? (
-                  docPreview.isPdf ? (
-                    <iframe
-                      src={docPreview.url}
-                      title={activeDocLabel}
-                      className="w-full h-[360px] rounded-xl border-0 bg-white"
-                    />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={docPreview.url}
-                      alt={activeDocLabel}
-                      className="max-h-full max-w-full rounded-xl object-contain"
-                    />
-                  )
-                ) : loadingPreview ? (
-                  <div className="text-center text-[#5C564E] p-4">Loading document preview…</div>
-                ) : (
-                  <div className="text-center text-[#5C564E] p-4 space-y-2">
-                    <div>
-                      Document uploaded ({activeDocMeta.original_filename ?? activeDocLabel})
-                    </div>
-                    {activeDocMeta.drive_reference &&
-                      /^https?:\/\//i.test(activeDocMeta.drive_reference) && (
-                        <a
-                          href={activeDocMeta.drive_reference}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[10px] bg-[#FFC20E] text-[#24211D] font-semibold text-[11px] hover:bg-[#EAB000]"
-                        >
-                          Open Source File{" "}
-                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                        </a>
-                      )}
-                  </div>
-                )}
-              </div>
-
-              {/* Preprocessor + Extracted Fields for THIS document only */}
-              <div className="bg-white border border-[rgba(38,33,27,0.09)] rounded-[20px] p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(38,33,27,0.08)] pb-2.5">
-                  <span className="font-serif text-sm font-semibold text-[#24211D]">
-                    Extracted OCR results
-                  </span>
-                  {activeDocMeta && activePrep ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-semibold ${
-                          activePrep.readability_verdict === "READABLE"
-                            ? "bg-[#ECF3EE] text-[#244B34] border-[#B2CCB9]"
-                            : "bg-[#F7ECE9] text-[#7A2E1D] border-[#DCB5A9]"
-                        }`}
-                      >
-                        {activePrep.readability_verdict}
-                      </span>
-                      {activePrepPage && (
-                        <span className="text-[11px] text-[#5C564E] tabular-nums">
-                          Sharpness: <b>{Math.round(activePrepPage.blur_variance)}</b> ·{" "}
-                          {activePrep.page_count}p
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="text-[11px] text-[#6B655D]">
-                      {activeDocMeta ? "Preprocessor pending" : "No file uploaded"}
-                    </span>
-                  )}
-                </div>
-
-                {!activeDocMeta ? (
-                  <div className="text-[11px] text-[#5C564E]">Nothing to parse.</div>
-                ) : !activeParsed ? (
-                  <div className="text-[11px] text-[#5C564E]">OCR not run yet.</div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {activeParsed.fields.map((f) => (
-                      <div
-                        key={f.field}
-                        className={`p-2.5 rounded-xl border text-[11px] ${
-                          f.verdict === "match"
-                            ? "bg-[#FAF8F4] border-[rgba(38,33,27,0.09)]"
-                            : f.verdict === "missing_in_form"
-                              ? "bg-[#EEF2F7] border-[#B9CAE1]"
-                              : "bg-[#F7ECE9] border-[#DCB5A9]"
-                        }`}
-                      >
-                        <div className="font-semibold text-[#44403C]">{f.field}</div>
-                        {f.verdict === "match" ? (
-                          <div className="flex items-center justify-between mt-0.5 font-semibold text-[#244B34]">
-                            <span>{f.ocr_value ?? f.form_value}</span>
-                            <Check className="w-3 h-3 shrink-0" aria-hidden="true" />
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 mt-0.5 font-semibold text-[#7A2E1D] flex-wrap">
-                            <span>{f.form_value ?? "Not entered"}</span>
-                            <ArrowRight className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                            <span>OCR: {f.ocr_value ?? "?"}</span>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-
-                    {activeParsed.subjects.map((sub) => (
-                      <div
-                        key={sub.subject}
-                        className={`p-2.5 rounded-xl border text-[11px] ${
-                          sub.verdict === "match"
-                            ? "bg-[#FAF8F4] border-[rgba(38,33,27,0.09)]"
-                            : sub.verdict === "missing_in_form"
-                              ? "bg-[#EEF2F7] border-[#B9CAE1]"
-                              : sub.verdict === "ocr_conflict"
-                                ? "bg-[#FAF4DF] border-[#E5CD84]"
-                                : "bg-[#F7ECE9] border-[#DCB5A9]"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between font-semibold">
-                          <span>{sub.subject}</span>
-                          {sub.verdict === "match" && (
-                            <span className="text-[#244B34] inline-flex items-center gap-0.5 tabular-nums">
-                              {sub.ocr_marks} <Check className="w-3 h-3" aria-hidden="true" />
-                            </span>
-                          )}
-                        </div>
-                        {sub.verdict === "missing_in_form" && (
-                          <div className="text-[#5C564E] mt-0.5">
-                            Not entered in form · OCR: <b>{sub.ocr_marks}</b>
-                          </div>
-                        )}
-                        {sub.verdict === "ocr_conflict" && (
-                          <div className="text-[#4A3500] mt-0.5">
-                            Digits {sub.ocr_digits ?? "?"} ≠ Words {sub.ocr_words_value ?? "?"}
-                          </div>
-                        )}
-                        {(sub.verdict === "mismatch" || sub.verdict === "out_of_range") && (
-                          <div className="text-[#7A2E1D] font-semibold mt-0.5 flex items-center gap-1 tabular-nums">
-                            <span>Form {sub.form_marks ?? "—"}</span>
-                            <ArrowRight className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                            <span>OCR {sub.ocr_marks ?? "?"}</span>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </aside>
-        </div>
-      )}
+      <DocumentPreviewDrawer
+        open={drawerOpen}
+        applicantId={applicantId}
+        applicantName={fullName}
+        docLabel={activeDocLabel}
+        summaryHeadline={documents.find(doc => doc.key === selectedCategory)?.result ?? "Pending OCR"}
+        hasFile={Boolean(activeDocMeta)}
+        originalFilename={activeDocMeta?.original_filename ?? null}
+        driveReference={activeDocMeta?.drive_reference ?? null}
+        prepItem={activePrep}
+        parsedDoc={activeParsed}
+        docPreview={
+          docPreview && docPreview.key === activePreviewKey
+            ? { url: docPreview.url, isPdf: docPreview.isPdf }
+            : null
+        }
+        loadingPreview={loadingPreview}
+        canRetry={Boolean(accessCode && applicationMeta?.version && activeDocumentId)}
+        saving={saving}
+        onRetry={retryActiveDocument}
+        onClose={() => setDrawerOpen(false)}
+      />
     </div>
   );
 

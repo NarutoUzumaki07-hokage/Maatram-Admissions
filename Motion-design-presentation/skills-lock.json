@@ -1,0 +1,45 @@
+{
+  "skills": {
+    "explainer-default": {
+      "computedHash": "7eb04a04dde98d7e4f8ec6153588671c680ad7f999f25d21ed4f1f1ecee93da8",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
+    "explainer-high-energy": {
+      "computedHash": "afa0cd2851ba07261f9a08622efd132634f4ddcf2922c1d4db6dc1cacc8ae3f4",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "motion-design": {
+      "computedHash": "be5bc38a720ec04b0c78ebf33b30e2bc8fde2d0cb3c5d4f37d383059d341802f",
+      "source": "LottieFiles/motion-design-skill",
+      "sourceType": "github"
+    },
+    "remocn": {
+      "computedHash": "e40fb0f473eb925219e8109e183264a69ebb94a8e80249fbbeb1404c30e8706c",
+      "source": "Remocn/remocn",
+      "sourceType": "github"
+    },
+    "remotion-best-practices": {
+      "computedHash": "ec90bf764e7a4235eceb114157d9fec15c030527bf9dd238c83a74e9ae04c6d9",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "sound-effects": {
+      "computedHash": "4be0b3d6d09b0d1d60edc4110e9dd845db42f4bcf8b65b21028d0f5a087ba9c7",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

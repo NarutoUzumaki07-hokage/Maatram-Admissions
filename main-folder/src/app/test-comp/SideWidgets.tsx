@@ -110,7 +110,7 @@ export default function SideWidgets({
                   }
                 : {
                     backgroundColor: palette.ink,
-                    color: "#FAF8F4",
+                    color: "#FDFCF9",
                     borderColor: "transparent",
                   }
             }
@@ -151,8 +151,8 @@ export default function SideWidgets({
                   style={{ backgroundColor: mood.color }}
                   className={`h-11 w-11 rounded-full grid place-items-center border border-[rgba(36,33,29,0.12)] motion-safe:transition-shadow ${
                     active
-                      ? "ring-2 ring-[#24211D]/55 ring-offset-2 ring-offset-[#F6F3EC]"
-                      : "hover:ring-2 hover:ring-[#24211D]/20 hover:ring-offset-1 hover:ring-offset-[#F6F3EC]"
+                      ? "ring-2 ring-[#24211D]/55 ring-offset-2 ring-offset-[#FAF8F3]"
+                      : "hover:ring-2 hover:ring-[#24211D]/20 hover:ring-offset-1 hover:ring-offset-[#FAF8F3]"
                   }`}
                 >
                   <MoodFace index={index} />

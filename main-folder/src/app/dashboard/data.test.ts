@@ -1,3 +1,4 @@
+import { documentResult } from "../../components/documentResult.ts";
 import test from "node:test";
 import { summary } from "./review.ts";
 import assert from "node:assert/strict";
@@ -90,4 +91,12 @@ test("buildDashboardModalData maps Postgres application, academics, documents, c
   assert.equal(marks12?.fields.find((f) => f.field === "12th Total Marks")?.verdict, "mismatch");
   assert.equal(marks12?.subjects.find((s) => s.subject === "English")?.verdict, "match");
   assert.equal(scoreReport.trust_score, 94);
+  assert.ok(marks12);
+  const category = "12th_marksheet";
+  assert.equal(documentResult(category, undefined, null), "Missing");
+  assert.equal(documentResult(category, {}, null), "Pending OCR");
+  assert.equal(documentResult(category, { detectedCategory: "aadhaar_card" }, marks12), "Wrong document");
+  assert.equal(documentResult(category, {}, marks12), "1 issue");
+  assert.equal(documentResult(category, {}, { ...marks12, missing_count: 1 }), "2 issues");
+  assert.equal(documentResult(category, {}, { ...marks12, mismatch_count: 0, matched_count: 0 }, "Completed"), "No comparisons");
 });

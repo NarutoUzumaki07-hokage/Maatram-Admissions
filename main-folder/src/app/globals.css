@@ -1,47 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FAF8F4;
+  --background: #FDFCF9;
   --foreground: #24211D;
   --surface: #FFFFFF;
-  --surface-paper: #F5F2EB;
-  --surface-subtle: #F3EFE9;
+  --surface-paper: #F8F6F0;
+  --surface-subtle: #F7F4EE;
   --ink-secondary: #5C564E;
   --ink-muted: #6B655D;
-  --border-hairline: rgba(38, 33, 27, 0.09);
-  --border-strong: rgba(38, 33, 27, 0.20);
+  --border-hairline: rgba(38, 33, 27, 0.08);
+  --border-strong: rgba(38, 33, 27, 0.18);
 
   /* Pastel semantic families (base + liquid-fill band + border + ink) */
   --sun: #FFC20E;
   --sun-hover: #EAB000;
-  --honey-bg: #FAF4DF;
-  --honey-fill: #F3E2A6;
-  --honey-border: #E5CD84;
+  --honey-bg: #FDF7E3;
+  --honey-fill: #F6E6AC;
+  --honey-border: #E8D28C;
   --honey-ink: #4A3500;
 
-  --sky-bg: #EEF2F7;
-  --sky-fill: #CFDCEF;
-  --sky-border: #B9CAE1;
+  --sky-bg: #F1F6FC;
+  --sky-fill: #D6E4F5;
+  --sky-border: #C2D4E8;
   --sky-ink: #2C4768;
 
-  --lavender-bg: #F0EEF8;
-  --lavender-fill: #D1CCE8;
-  --lavender-border: #BCB5DA;
+  --lavender-bg: #F4F1FB;
+  --lavender-fill: #DAD5EF;
+  --lavender-border: #C6BFE0;
   --lavender-ink: #433A6E;
 
-  --sage-bg: #ECF3EE;
-  --sage-fill: #C6DACB;
-  --sage-border: #B2CCB9;
+  --sage-bg: #EFF7F2;
+  --sage-fill: #CDE2D3;
+  --sage-border: #B9D4C0;
   --sage-ink: #244B34;
 
-  --clay-bg: #F7ECE9;
-  --clay-fill: #E8C9BF;
-  --clay-border: #DCB5A9;
+  --clay-bg: #FCF1EE;
+  --clay-fill: #F0D2C8;
+  --clay-border: #E4BFB3;
   --clay-ink: #7A2E1D;
 
-  --sand-bg: #F3EFE9;
-  --sand-fill: #E2D9CC;
-  --sand-border: #D2C7B7;
+  --sand-bg: #F7F4EE;
+  --sand-fill: #E9E0D3;
+  --sand-border: #D9CEBE;
   --sand-ink: #53473A;
 }
 
@@ -237,7 +237,7 @@ body {
   width: max-content;
   max-width: calc(100% - 20px);
   border-radius: 9999px;
-  background: rgba(250, 248, 244, 0.94);
+  background: rgba(253, 252, 249, 0.95);
   backdrop-filter: blur(10px);
   padding: 5px;
   border: 1px solid var(--border-hairline);

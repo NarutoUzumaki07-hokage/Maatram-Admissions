@@ -1,0 +1,2 @@
+# Orbit visual direction
+Ivory paper #F6F4EC, ink #151611, vermilion #FF5027 and chartreuse #D9FA76. Manrope variable in heavy display and medium UI weights. Use lowercase counters in open space, fine registration rules and offset orbital ellipses. The dot changes function from punctuation to focal point to satellite. Protect 80 px sides and 210 px vertical margins for essential information. Use synthetic audio and original vector graphics.

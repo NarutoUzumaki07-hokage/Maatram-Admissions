@@ -61,7 +61,7 @@ export default function AppShell({
   }
 
   return (
-    <div className={`admin flex min-h-dvh bg-[#FAF8F4] text-[#24211D] ${collapsed ? "compact" : ""}`}>
+    <div className={`admin flex min-h-dvh bg-[#FDFCF9] text-[#24211D] ${collapsed ? "compact" : ""}`}>
       {mobileOpen && (
         <button
           aria-label="Close menu"
@@ -148,7 +148,7 @@ export default function AppShell({
               />
             </button>
             <button
-              className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-[rgba(38,33,27,0.09)] bg-white text-[#5C564E] hover:bg-[#F3EFE9] hover:text-[#24211D] motion-safe:transition-colors"
+              className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-[rgba(38,33,27,0.09)] bg-white text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] motion-safe:transition-colors"
               onClick={back}
               aria-label="Go back"
             >

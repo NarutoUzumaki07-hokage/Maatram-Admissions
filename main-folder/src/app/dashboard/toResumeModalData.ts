@@ -376,6 +376,11 @@ export function buildDashboardModalData(
       upload_metadata: {
         id: docId,
         availability: d.availability,
+        unverifiedType: app.checks?.some(check =>
+          !check.resolved_at && check.result === "wrong_or_unknown" &&
+          normalizeCategory(check.field_path.split(".")[0]) === category
+        ),
+        detectedCategory: normalizeCategory(d.ocr_pages?.[0]?.layout ?? ""),
         state: d.state,
         confidence: d.confidence,
       },
@@ -412,8 +417,8 @@ export function buildDashboardModalData(
           blood_group: app.blood_group ?? null,
           aadhaar_masked: app.aadhaar_last4 ? `XXXX-XXXX-${app.aadhaar_last4}` : null,
           aadhaar_hash: null,
-          mobile: app.mobile || "—",
-          email: app.email || "—",
+          mobile: app.mobile ?? "",
+          email: app.email?.trim() ?? "",
           nationality: app.nationality ?? null,
           community: app.community ?? null,
         },

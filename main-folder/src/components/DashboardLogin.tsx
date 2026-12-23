@@ -18,7 +18,7 @@ export default function DashboardLogin({
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="admin min-h-dvh bg-[#FAF8F4] text-[#24211D] grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+    <div className="admin min-h-dvh bg-[#FDFCF9] text-[#24211D] grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
       {/* Left 40% — Sunlit Maatram Yellow panel with soft aura & quiet hills */}
       <aside
         className="relative overflow-hidden flex flex-col items-center justify-center gap-7 px-8 py-14 lg:py-16 text-center"
@@ -90,14 +90,14 @@ export default function DashboardLogin({
       </aside>
 
       {/* Right 60% — Calm warm paper panel with soft cream form card */}
-      <main className="flex items-center justify-center bg-[#FAF8F4] px-6 py-12 sm:px-12">
+      <main className="flex items-center justify-center bg-[#FDFCF9] px-6 py-12 sm:px-12">
         <form
           method="post"
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit(email.trim(), password);
           }}
-          className="w-full max-w-[380px] rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#F6F3EC] p-7 sm:p-8 space-y-5"
+          className="w-full max-w-[380px] rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] p-7 sm:p-8 space-y-5"
         >
           <div className="space-y-1.5">
             <label
@@ -154,7 +154,7 @@ export default function DashboardLogin({
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-[#5C564E] hover:bg-[#F3EFE9] hover:text-[#24211D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2C4768] cursor-pointer motion-safe:transition-colors"
+                className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2C4768] cursor-pointer motion-safe:transition-colors"
               >
                 {showPassword ? (
                   <EyeOff size={16} aria-hidden="true" />

@@ -3769,5 +3769,643 @@
       ],
       "decision_record": null
     }
+  ],
+  "availabilityForm": {
+    "slugToken": "maatram-tv-dec2026",
+    "title": "Maatram Tele-Verification Volunteer Availability",
+    "description": "Share the dates and times you are free to call OCR-verified scholarship applicants. Each call takes about 10 minutes.",
+    "dateFrom": "2026-12-21",
+    "dateTo": "2026-12-27",
+    "isOpen": true,
+    "avgCallMinutes": 10,
+    "updatedAt": "2026-12-22T07:00:00.000Z"
+  },
+  "volunteerSlots": [
+    {
+      "id": "slot-mon-1",
+      "volunteerName": "Priya R.",
+      "phone": "9840011223",
+      "email": "priya.r@example.test",
+      "date": "2026-12-21",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "color": "rust"
+    },
+    {
+      "id": "slot-tue-1",
+      "volunteerName": "Balaji S.",
+      "phone": "9876501234",
+      "email": "balaji.s@example.test",
+      "date": "2026-12-22",
+      "startTime": "18:00",
+      "endTime": "20:00",
+      "color": "blue"
+    },
+    {
+      "id": "slot-tue-2",
+      "volunteerName": "Arjun K.",
+      "phone": "9840556677",
+      "email": "arjun.k@example.test",
+      "date": "2026-12-22",
+      "startTime": "10:30",
+      "endTime": "12:30",
+      "color": "ochre"
+    },
+    {
+      "id": "slot-wed-1",
+      "volunteerName": "Divya S.",
+      "phone": "9789112233",
+      "email": "divya.s@example.test",
+      "date": "2026-12-23",
+      "startTime": "14:00",
+      "endTime": "16:00",
+      "color": "sage"
+    },
+    {
+      "id": "slot-wed-2",
+      "volunteerName": "Karthik M.",
+      "phone": "9443334455",
+      "email": "karthik.m@example.test",
+      "date": "2026-12-23",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "color": "plum"
+    },
+    {
+      "id": "slot-wed-3",
+      "volunteerName": "Sneha P.",
+      "phone": "9944778899",
+      "email": "sneha.p@example.test",
+      "date": "2026-12-23",
+      "startTime": "14:30",
+      "endTime": "17:00",
+      "color": "lavender"
+    },
+    {
+      "id": "slot-fri-1",
+      "volunteerName": "Priya R.",
+      "phone": "9840011223",
+      "email": "priya.r@example.test",
+      "date": "2026-12-25",
+      "startTime": "11:00",
+      "endTime": "13:00",
+      "color": "blue"
+    },
+    {
+      "id": "slot-sat-1",
+      "volunteerName": "Arjun K.",
+      "phone": "9840556677",
+      "email": "arjun.k@example.test",
+      "date": "2026-12-26",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "color": "rust"
+    },
+    {
+      "id": "slot-sun-1",
+      "volunteerName": "Balaji S.",
+      "phone": "9876501234",
+      "email": "balaji.s@example.test",
+      "date": "2026-12-27",
+      "startTime": "10:00",
+      "endTime": "13:00",
+      "color": "sage"
+    },
+    {
+      "id": "slot-sun-2",
+      "volunteerName": "Divya S.",
+      "phone": "9789112233",
+      "email": "divya.s@example.test",
+      "date": "2026-12-27",
+      "startTime": "10:30",
+      "endTime": "12:30",
+      "color": "blue"
+    },
+    {
+      "id": "slot-sun-3",
+      "volunteerName": "Sneha P.",
+      "phone": "9944778899",
+      "email": "sneha.p@example.test",
+      "date": "2026-12-27",
+      "startTime": "11:00",
+      "endTime": "14:00",
+      "color": "plum"
+    }
+  ],
+  "tvScheduleAssignments": [
+    {
+      "id": "asgn-seed-1",
+      "applicationId": "1001",
+      "slotId": "slot-tue-1",
+      "volunteerName": "Balaji S.",
+      "status": "assigned",
+      "assignedAt": "2026-12-22T07:10:00.000Z"
+    },
+    {
+      "id": "asgn-seed-2",
+      "applicationId": "1002",
+      "slotId": "slot-tue-1",
+      "volunteerName": "Balaji S.",
+      "status": "assigned",
+      "assignedAt": "2026-12-22T07:12:00.000Z"
+    },
+    {
+      "id": "asgn-seed-3",
+      "applicationId": "1003",
+      "slotId": "slot-wed-1",
+      "volunteerName": "Divya S.",
+      "status": "completed",
+      "assignedAt": "2026-12-22T07:15:00.000Z"
+    }
+  ],
+  "volunteers": [
+    {
+      "id": "vol-priya-r-1223",
+      "name": "Priya R.",
+      "phone": "9840011223",
+      "email": "priya.r@example.test",
+      "color": "rust",
+      "active": true,
+      "joinedAt": "2026-12-08T09:00:00.000Z"
+    },
+    {
+      "id": "vol-balaji-s-1234",
+      "name": "Balaji S.",
+      "phone": "9876501234",
+      "email": "balaji.s@example.test",
+      "color": "blue",
+      "active": true,
+      "joinedAt": "2026-12-09T10:30:00.000Z"
+    },
+    {
+      "id": "vol-arjun-k-6677",
+      "name": "Arjun K.",
+      "phone": "9840556677",
+      "email": "arjun.k@example.test",
+      "color": "ochre",
+      "active": true,
+      "joinedAt": "2026-12-10T11:15:00.000Z"
+    },
+    {
+      "id": "vol-divya-s-2233",
+      "name": "Divya S.",
+      "phone": "9789112233",
+      "email": "divya.s@example.test",
+      "color": "sage",
+      "active": true,
+      "joinedAt": "2026-12-11T08:45:00.000Z"
+    },
+    {
+      "id": "vol-karthik-m-4455",
+      "name": "Karthik M.",
+      "phone": "9443334455",
+      "email": "karthik.m@example.test",
+      "color": "plum",
+      "active": true,
+      "joinedAt": "2026-12-12T14:20:00.000Z"
+    },
+    {
+      "id": "vol-sneha-p-8899",
+      "name": "Sneha P.",
+      "phone": "9944778899",
+      "email": "sneha.p@example.test",
+      "color": "lavender",
+      "active": true,
+      "joinedAt": "2026-12-13T16:00:00.000Z"
+    }
+  ],
+  "volunteerComments": [
+    {
+      "id": "cmt-seed-1",
+      "volunteerId": "vol-balaji-s-1234",
+      "applicationId": "1001",
+      "tag": "follow_up",
+      "body": "Spoke briefly with Kavya; requested parent callback after 6:30 pm to confirm hostel preference.",
+      "createdBy": "Balaji S.",
+      "createdAt": "2026-12-22T06:40:00.000Z"
+    },
+    {
+      "id": "cmt-seed-2",
+      "volunteerId": "vol-balaji-s-1234",
+      "applicationId": "1002",
+      "tag": "note",
+      "body": "Phone answered on second ring. Scheduled full verification walk-through during evening slot.",
+      "createdBy": "Balaji S.",
+      "createdAt": "2026-12-22T06:55:00.000Z"
+    },
+    {
+      "id": "cmt-seed-3",
+      "volunteerId": "vol-divya-s-2233",
+      "applicationId": "1003",
+      "tag": "verified",
+      "body": "Family confirmed annual income and sibling education details. Ready for final committee review.",
+      "createdBy": "Divya S.",
+      "createdAt": "2026-12-22T07:10:00.000Z"
+    },
+    {
+      "id": "cmt-seed-4",
+      "volunteerId": "vol-divya-s-2233",
+      "applicationId": null,
+      "tag": "note",
+      "body": "Prefers Tamil-speaking applicants from southern districts when available.",
+      "createdBy": "tv_admin",
+      "createdAt": "2026-12-21T15:00:00.000Z"
+    },
+    {
+      "id": "cmt-seed-5",
+      "volunteerId": "vol-priya-r-1223",
+      "applicationId": null,
+      "tag": "note",
+      "body": "Strong at first-generation applicant counselling; available most weekday mornings.",
+      "createdBy": "tv_admin",
+      "createdAt": "2026-12-20T12:00:00.000Z"
+    }
+  ],
+  "teleVerifications": [
+    {
+      "applicationId": "1001",
+      "volunteerName": "Balaji S.",
+      "decision": "selected",
+      "schoolingType": "govt_75",
+      "housingType": "rental",
+      "hasProperties": false,
+      "propertyNote": "No land or own home; rented 1BHK near Gandhi Nagar.",
+      "monthlyRevenueText": "Rs. 6,000 / mo (tailoring)",
+      "courseChoice": "Engineering (B.E. ECE)",
+      "courseReason": "Wants to build embedded systems and support younger sister.",
+      "schoolingAnswer": "Aware of 7.5% quota; applying to Maatram as backup for private counselling fees and mentoring.",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "doubtful",
+          "quickReasons": [
+            "7.5% quota reason vague"
+          ],
+          "note": "Confirm whether she applied under 7.5% govt quota counselling too.",
+          "sendToPv": true
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [
+            "Ask for EB card on visit"
+          ],
+          "note": "Informed parent to keep EB card ready for PV.",
+          "sendToPv": true
+        }
+      ],
+      "extraPvNote": "Parent asked PV team to call after 5 pm.",
+      "decidedBy": "tv_admin",
+      "updatedAt": "2026-12-22T07:30:00.000Z",
+      "version": 1
+    },
+    {
+      "applicationId": "1002",
+      "volunteerName": "Balaji S.",
+      "decision": "selected",
+      "schoolingType": "matric",
+      "housingType": "owned",
+      "hasProperties": false,
+      "propertyNote": "Small ancestral tiled house, no agricultural land.",
+      "monthlyRevenueText": "Rs. 5,600 / mo (daily wage)",
+      "courseChoice": "Engineering (B.E. CSE)",
+      "courseReason": "Strong in Maths & CS; aims for software job.",
+      "schoolingAnswer": "Maternal uncle helped pay Matric school fees for 11th and 12th.",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "doubtful",
+          "quickReasons": [
+            "Fee sponsor unclear",
+            "Check fee receipt on visit"
+          ],
+          "note": "Verify fee concession letter or sponsor support during visit.",
+          "sendToPv": true
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "doubtful",
+          "quickReasons": [
+            "Monthly cash flow unclear"
+          ],
+          "note": "Seasonal wage varies between Rs. 4k and Rs. 9k.",
+          "sendToPv": true
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        }
+      ],
+      "extraPvNote": "",
+      "decidedBy": "tv_admin",
+      "updatedAt": "2026-12-22T08:00:00.000Z",
+      "version": 1
+    },
+    {
+      "applicationId": "1003",
+      "volunteerName": "Divya S.",
+      "decision": "selected",
+      "schoolingType": "govt_75",
+      "housingType": "owned",
+      "hasProperties": false,
+      "propertyNote": "Small concrete house allotted under state housing scheme.",
+      "monthlyRevenueText": "Rs. 5,000 / mo (weaving)",
+      "courseChoice": "Arts & Science (B.Sc Maths)",
+      "courseReason": "Plans to teach and prepare for TNPSC exams.",
+      "schoolingAnswer": "Looking for hostel & mentorship support alongside state scholarship.",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        }
+      ],
+      "extraPvNote": "Clean verification call; family cooperative.",
+      "decidedBy": "tv_admin",
+      "updatedAt": "2026-12-22T08:15:00.000Z",
+      "version": 1
+    },
+    {
+      "applicationId": "1004",
+      "volunteerName": "Priya R.",
+      "decision": "selected",
+      "schoolingType": "cbse",
+      "housingType": "rental",
+      "hasProperties": false,
+      "propertyNote": "Rented portion in Tiruchirappalli.",
+      "monthlyRevenueText": "Rs. 7,000 / mo (auto driver)",
+      "courseChoice": "Engineering (B.Tech IT)",
+      "courseReason": "Built small school science projects; eager to study IT.",
+      "schoolingAnswer": "RTE quota covered tuition until 8th; scholarship + relative loan paid 9th\u201312th.",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [
+            "Ask for EB card on visit"
+          ],
+          "note": "Keep EB card and rental receipt ready.",
+          "sendToPv": true
+        }
+      ],
+      "extraPvNote": "",
+      "decidedBy": "tv_admin",
+      "updatedAt": "2026-12-22T08:25:00.000Z",
+      "version": 1
+    },
+    {
+      "applicationId": "1005",
+      "volunteerName": "Karthik M.",
+      "decision": "rejected",
+      "schoolingType": "matric",
+      "housingType": "owned",
+      "hasProperties": true,
+      "propertyNote": "Two-storey owned house and shop front on main road.",
+      "monthlyRevenueText": "Rs. 22,000+ / mo (retail shop)",
+      "courseChoice": "Engineering (B.E. Mech)",
+      "courseReason": "General interest in mechanical engineering.",
+      "schoolingAnswer": "Family paid full Matric fees comfortably without concession.",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "mismatch",
+          "quickReasons": [
+            "Income seems higher than cert"
+          ],
+          "note": "Certificate states Rs. 54,000/yr but family runs retail shop.",
+          "sendToPv": true
+        },
+        {
+          "key": "housing",
+          "state": "mismatch",
+          "quickReasons": [
+            "Unreported land / property"
+          ],
+          "note": "Mentioned owned commercial shop not disclosed on form.",
+          "sendToPv": true
+        }
+      ],
+      "extraPvNote": "Rejected due to income/property eligibility mismatch.",
+      "decidedBy": "tv_admin",
+      "updatedAt": "2026-12-22T08:40:00.000Z",
+      "version": 1
+    },
+    {
+      "applicationId": "1006",
+      "volunteerName": "Sneha P.",
+      "decision": "rejected",
+      "schoolingType": "other",
+      "housingType": "owned",
+      "hasProperties": false,
+      "propertyNote": "Owned family house.",
+      "monthlyRevenueText": "Rs. 6,500 / mo",
+      "courseChoice": "Arts & Science",
+      "courseReason": "Unsure between B.Com and B.Sc.",
+      "schoolingAnswer": "Private aided school.",
+      "items": [
+        {
+          "key": "family",
+          "state": "doubtful",
+          "quickReasons": [
+            "Confirm sibling count"
+          ],
+          "note": "Eldest brother employment income not disclosed.",
+          "sendToPv": true
+        },
+        {
+          "key": "marks_totals",
+          "state": "mismatch",
+          "quickReasons": [
+            "12th total mismatch"
+          ],
+          "note": "Student stated 492/600 verbally while form shows 524/600.",
+          "sendToPv": true
+        },
+        {
+          "key": "schooling",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        }
+      ],
+      "extraPvNote": "Hold/reject until revised marksheet verified.",
+      "decidedBy": "tv_admin",
+      "updatedAt": "2026-12-22T08:50:00.000Z",
+      "version": 1
+    }
   ]
 }

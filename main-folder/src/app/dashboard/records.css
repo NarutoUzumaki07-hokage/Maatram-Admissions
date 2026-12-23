@@ -87,7 +87,7 @@
 .ocr-compare .ocr-paper { position: static; }
 .ocr-difference { background: var(--honey-bg); border-radius: 10px; }
 .ocr-footer {
-  position: sticky; bottom: 96px; background: rgba(250, 248, 244, 0.96); backdrop-filter: blur(8px);
+  position: sticky; bottom: 96px; background: rgba(253, 252, 249, 0.96); backdrop-filter: blur(8px);
   border-top: 1px solid var(--border-hairline); padding: 10px 0; z-index: 5;
 }
 .ocr-footer .ocr-line { margin-top: 8px; }
