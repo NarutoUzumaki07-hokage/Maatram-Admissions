@@ -1,3 +1,4 @@
+import { fieldsFor, interviewLines, steps, submissionError, submissionSchema, toVerification, type Submission } from "./interview.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -128,4 +129,43 @@ test("results combine call notes with visit reminders until an admin saves an ed
   assert.match(comments, /Check payslip/);
   assert.doesNotMatch(comments, /All six/);
   assert.equal(verificationComments({ ...record, comments: "Edited" }), "Edited");
+});
+
+test("volunteer approvals require five confirmed steps and preserve separate fee periods and flags", () => {
+  const submission: Submission = {
+    version: 0, reason: "", outcome: "approve",
+    interview: {
+      answers: { parents: "Single parent (Mother)", mother: "Devi", tenth: "490", twelfth: "540",
+        government: "No", grades: "6–12", schoolType: "ICSE", school: "Model School",
+        course: "Arts", motivation: "Teaching", annual: "108000", source: "Mother", monthly: "9000",
+        home: "Rental", loan: "No", property: "No" },
+      notes: {}, confirmed: ["mother", "tenth", "twelfth", "annual"], done: [...steps],
+      fees: [{ grades: "6–10", support: "Scholarship" }, { grades: "11–12", support: "Relative" }],
+      flags: [{ step: "schooling", field: "tenth", reason: "Confirm marksheet" }],
+    },
+  };
+  const draft = submission.interview;
+  assert.equal(submissionError(submissionSchema.parse(submission)), null);
+  assert.match(submissionError(submission, { tenth: 500, twelfth: 500 })!, /12th total/);
+  assert.ok(!fieldsFor("family", draft.answers).includes("father"));
+  const result = toVerification("1", "Test", submission);
+  assert.equal(result.decision, "selected");
+  assert.equal(result.items.length, 6);
+  assert.equal(result.items.find(i => i.key === "marks_totals")?.state, "doubtful");
+  assert.equal(result.items.find(i => i.key === "schooling")?.state, "verified");
+  assert.equal(interviewLines(draft, "schooling").filter(s => s.startsWith("Fee support")).length, 2);
+  assert.ok(interviewLines(draft, "income").includes("Annual family income — ₹1,08,000"));
+  draft.confirmed.pop();
+  assert.match(submissionError(submission)!, /Annual family income/);
+  draft.confirmed.push("annual");
+  draft.answers.government = "Yes";
+  draft.answers.eligible = "No";
+  assert.match(submissionError(submission)!, /Why not eligible/);
+  draft.answers.eligible = "Yes";
+  assert.match(submissionError(submission)!, /Why choose Maatram/);
+  draft.done = [];
+  assert.ok(submissionError(submission));
+  assert.equal(submissionError({ ...submission, outcome: "hold" }), null);
+  assert.ok(submissionError({ ...submission, outcome: "flag", reason: " " }));
+  assert.equal(toVerification("1", "Test", { ...submission, outcome: "reject" }).decision, "rejected");
 });

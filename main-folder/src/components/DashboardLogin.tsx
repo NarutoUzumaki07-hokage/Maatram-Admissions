@@ -8,7 +8,9 @@ export default function DashboardLogin({
   loading,
   error,
   onSubmit,
+  volunteer = false,
 }: {
+  volunteer?: boolean;
   loading: boolean;
   error: string;
   onSubmit: (email: string, password: string) => void;
@@ -99,6 +101,7 @@ export default function DashboardLogin({
           }}
           className="w-full max-w-[380px] rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] p-7 sm:p-8 space-y-5"
         >
+          {volunteer && <h2 className="font-serif text-2xl font-semibold">Tele-verification volunteer</h2>}
           <div className="space-y-1.5">
             <label
               htmlFor="login-email"

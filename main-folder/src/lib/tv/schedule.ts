@@ -12,6 +12,7 @@ export interface AvailabilityFormConfig {
 }
 
 export interface VolunteerSlot {
+  volunteerId?: string;
   id: string;
   volunteerName: string;
   phone: string;
@@ -173,4 +174,49 @@ export function addDaysIso(iso: string, delta: number): string {
   const [y, m, d] = iso.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + delta));
   return dt.toISOString().slice(0, 10);
+}
+
+export type SlotTimes = Pick<VolunteerSlot, "date" | "startTime" | "endTime">;
+
+export function slotError(
+  times: SlotTimes, slots: VolunteerSlot[], today: string, id?: string
+): string | null {
+  if (times.date < today) return "Choose today or a future date.";
+  if (toMinutes(times.endTime) - toMinutes(times.startTime) < 30) return "Allow at least 30 minutes.";
+  if (slots.some(s => s.id !== id && s.date === times.date &&
+    times.startTime < s.endTime && times.endTime > s.startTime)) {
+    return "This overlaps another availability slot.";
+  }
+  return null;
+}
+
+export function volunteerSchedule(
+  volunteerId: string, slots: VolunteerSlot[], assignments: TvScheduleAssignment[]
+) {
+  const mine = slots.filter(s => s.volunteerId === volunteerId);
+  const ids = new Set(mine.map(slot => slot.id));
+  return { slots: mine, assignments: assignments.filter(a => ids.has(a.slotId)) };
+}
+
+interface PersonalActivity {
+  today: string;
+  calls: { date: string; status: string }[];
+}
+
+export function volunteerActivityWeeks({ today, calls }: PersonalActivity) {
+  const end = addDaysIso(today, 6 - new Date(today).getUTCDay());
+  const start = addDaysIso(end, 1 - 18 * 7);
+  return Array.from({ length: 18 }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      const key = addDaysIso(start, week * 7 + weekday);
+      const day = calls.filter(c => c.date === key);
+      const verified = day.filter(c => c.status === "completed").length;
+      const followUp = day.filter(c => c.status === "pending").length;
+      return {
+        key, label: new Date(key).toLocaleDateString("en-IN", { timeZone: "UTC", dateStyle: "medium" }),
+        calls: verified + followUp, verified, followUp,
+        level: Math.min(4, verified + followUp),
+      };
+    })
+  );
 }

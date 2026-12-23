@@ -122,7 +122,7 @@ export async function listTvResults(params: {
   const appById = new Map(raw.applications.map((a) => [String(a.id), a]));
 
   const allRows: ResultRowSummary[] = raw.verifications
-    .filter((v) => v.decision === "selected" || v.decision === "rejected")
+    .filter((v) => v.decision === "selected" || v.decision === "rejected" || v.outcome === "flag")
     .map((v) => {
       const app = appById.get(String(v.applicationId));
       const pvFlags = buildPvHandoffItems(v);
@@ -169,6 +169,7 @@ export async function listTvResults(params: {
   return {
     rows,
     counts: {
+      pending: allRows.filter(r => r.decision === "pending").length,
       selected: selectedRows.length,
       rejected: rejectedRows.length,
       pvFlaggedSelected: selectedRows.filter((r) => r.pvFlags.length > 0).length,

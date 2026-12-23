@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const rawDecision = url.searchParams.get("decision");
   const decision: TvDecision | "all" =
-    rawDecision === "selected" || rawDecision === "rejected" ? rawDecision : "all";
+    rawDecision === "selected" || rawDecision === "rejected" || rawDecision === "pending" ? rawDecision : "all";
   const data = await listTvResults({
     decision,
     flag: url.searchParams.get("flag") ?? "",

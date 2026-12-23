@@ -63,6 +63,16 @@ function Dashboard() {
     setLoading(true);
     setError("");
     try {
+      if (process.env.NODE_ENV === "development" && email.toLowerCase() === "volunteer@example.test") {
+        const login = await fetch("/api/volunteer", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.toLowerCase(), password: secret }),
+        });
+        if (!login.ok) { setError("Could not sign in with those volunteer credentials."); return; }
+        clearAdminSession();
+        router.push("/volunteer");
+        return;
+      }
       const headers: Record<string, string> = {
         Authorization: "Bearer " + secret,
       };

@@ -22,6 +22,9 @@ export interface ChecklistItem {
 }
 
 export interface TeleVerificationRecord {
+  interview?: import("./interview.ts").Interview;
+  outcome?: import("./interview.ts").Submission["outcome"];
+  reason?: string;
   applicationId: string;
   volunteerName: string;
   decision: TvDecision;

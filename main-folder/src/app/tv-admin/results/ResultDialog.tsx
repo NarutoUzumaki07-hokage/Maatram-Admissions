@@ -1,3 +1,4 @@
+import { interviewLines, flagText } from "@/lib/tv/interview";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowUpRight, Check, ExternalLink, Flag, MapPin, MessageSquarePlus, PencilLine, Phone, X } from "lucide-react";
@@ -31,7 +32,11 @@ function SectionDetails({ detail, section }: { detail: Detail; section: Checklis
   const income = annualIncome(a.annualFamilyIncome);
   const fields: Record<ChecklistKey, [string, string | number | null, boolean?][]> = {
     family: [["Siblings", a.siblingCount], ["Annual income", income]],
-    marks_totals: [["10th total", a.tenthTotal], ["12th total", a.twelfthTotal]],
+    marks_totals: v.interview ? [
+      ["Form · 10th", a.tenthTotal], ["Form · 12th", a.twelfthTotal],
+      ["Confirmed · 10th", v.interview.confirmed.includes("tenth") ? v.interview.answers.tenth ?? null : null],
+      ["Confirmed · 12th", v.interview.confirmed.includes("twelfth") ? v.interview.answers.twelfth ?? null : null],
+    ] : [["10th total", a.tenthTotal], ["12th total", a.twelfthTotal]],
     schooling: [["School", a.schoolName, true], ["Board", a.board], ["School type", SCHOOLING_LABELS[v.schoolingType].label]],
     course: [["Applied for", a.preferredStream], ["Choice", v.courseChoice]],
     income: [["Monthly earnings", v.monthlyRevenueText], ["Annual income", income],
@@ -106,7 +111,7 @@ function ResultHeader({ detail }: { detail: Detail }) {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-serif text-2xl font-semibold leading-tight tracking-tight sm:text-[30px]">{a.fullName}</h3>
             <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${v.decision === "selected"
-              ? "border-[#B2CCB9] bg-[#EEF7F1] text-[#1F4430]" : "border-[#E4B6A4] bg-[#FDF1EB] text-[#6E2E1C]"}`}>{v.decision}</span>
+              ? "border-[#B2CCB9] bg-[#EEF7F1] text-[#1F4430]" : "border-[#E4B6A4] bg-[#FDF1EB] text-[#6E2E1C]"}`}>{v.outcome === "flag" ? "Review" : v.decision}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5C564E]">
             <span className="inline-flex items-center gap-1.5 font-mono text-[13px] font-semibold tabular-nums"><Phone size={13}/>{a.mobile || "Phone unavailable"}</span>
@@ -178,7 +183,7 @@ export default function ResultDialog({ applicationId, headers, onClose }: {
         if (!res.ok) throw new Error(data.error || "Could not load this result.");
         const result: Detail = data;
         const v = result.verification;
-        if (!v.version || v.decision === "pending") throw new Error("No completed verification is available.");
+        if (!v.version || (v.decision === "pending" && v.outcome !== "flag")) throw new Error("No completed verification is available.");
         setComments(verificationComments(v, result.volunteerComments));
         setKey(v.items.find(i => i.state === "mismatch")?.key
           ?? v.items.find(i => i.state === "doubtful")?.key
@@ -213,7 +218,7 @@ export default function ResultDialog({ applicationId, headers, onClose }: {
     schooling: a?.board || (v && SCHOOLING_LABELS[v.schoolingType].label),
     course: v?.courseChoice || a?.preferredStream,
     income: annualIncome(a?.annualFamilyIncome ?? null),
-    housing: v && HOUSING_LABELS[v.housingType],
+    housing: v?.interview ? v.interview.answers.home : v && HOUSING_LABELS[v.housingType],
   };
 
   function selectSection(id: ChecklistKey, jump = false) {
@@ -278,6 +283,9 @@ export default function ResultDialog({ applicationId, headers, onClose }: {
         ) : (
           <div className="space-y-4 p-3 sm:p-6">
             <ResultHeader detail={detail} />
+            {v.outcome === "flag" && <p className="rounded-[18px] border border-[#E4B6A4] bg-[#FDF1EB] p-4 text-[#6E2E1C]">
+              <strong>Review requested</strong> · {v.reason}
+            </p>}
 
             <section aria-label="Comments" className="rounded-[24px] border border-black/10 bg-[#FAF8F3] p-5 sm:p-6">
               <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -405,10 +413,19 @@ export default function ResultDialog({ applicationId, headers, onClose }: {
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                   <span className={`rounded-full px-3 py-1 capitalize ${item?.state === "verified"
                     ? "bg-[#DFEFE4] text-[#244B34]" : "bg-[#FBE3DB] text-[#792D1B]"}`}>{item?.state ?? "Not recorded"}</span>
-                  {item?.quickReasons.map(text => <span key={text} className="rounded-full border border-black/10 bg-white px-2 py-1">{text}</span>)}
+                  {(!v.interview || key === "marks_totals") && item?.quickReasons.map(text => <span key={text} className="rounded-full border border-black/10 bg-white px-2 py-1">{text}</span>)}
                 </div>
-                <SectionDetails detail={detail} section={key}/>
-                {item?.note && <p className="border-l-2 border-[#CC9B28] pl-3 text-sm leading-relaxed">{item.note}</p>}
+                {v.interview && key !== "marks_totals" ? (
+                  <div className="space-y-2">
+                    {interviewLines(v.interview, key).map((line, i) => (
+                      <div key={i} className="rounded-xl border border-black/10 bg-white p-3">{renderComment(line, i)}</div>
+                    ))}
+                    {v.interview.flags.filter(f => f.step === key).map((f, i) => (
+                      <p key={i}><mark className="bg-[#F8D5BD]">{flagText(f)}</mark></p>
+                    ))}
+                  </div>
+                ) : <SectionDetails detail={detail} section={key}/>}
+                {!v.interview && item?.note && <p className="border-l-2 border-[#CC9B28] pl-3 text-sm leading-relaxed">{item.note}</p>}
                 {detail.pvHandoffItems.filter(f => f.key === key || (key === "housing" && f.key === "eb_card")).map(f => (
                   <p key={f.id} className="mt-3 rounded-xl bg-[#F9EDC7] p-3 text-xs text-[#61440D]">
                     {f.pvResolved ? "Resolved" : "Physical verification"} · {f.label}

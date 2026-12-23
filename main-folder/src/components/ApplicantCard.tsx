@@ -13,7 +13,7 @@ export function classifyGender(gender?: string | null): "boy" | "girl" | "neutra
 export default function ApplicantCard({
   app, status, detail, completed, isSelected, onOpen,
 }: {
-  app: Application;
+  app: Pick<Application, "full_name" | "mobile" | "gender" | "district">;
   status: ReactNode;
   detail?: string;
   completed?: boolean;

@@ -17,6 +17,7 @@ interface ResultsPayload {
   counts: {
     selected: number;
     rejected: number;
+    pending: number;
     pvFlaggedSelected: number;
     totalPvFlagsSelected: number;
   };
@@ -46,7 +47,7 @@ export default function TvResultsPage() {
   const [loading, setLoading] = useState(false);
   const [pageError, setPageError] = useState("");
 
-  const [tab, setTab] = useState<"selected" | "rejected">("selected");
+  const [tab, setTab] = useState<"selected" | "rejected" | "pending">("selected");
   const [flagFilter, setFlagFilter] = useState<string>("");
   const [onlyFlagged, setOnlyFlagged] = useState(false);
   const [query, setQuery] = useState("");
@@ -150,6 +151,7 @@ export default function TvResultsPage() {
   const counts = data?.counts ?? {
     selected: 0,
     rejected: 0,
+    pending: 0,
     pvFlaggedSelected: 0,
     totalPvFlagsSelected: 0,
   };
@@ -159,7 +161,7 @@ export default function TvResultsPage() {
   return (
     <AppShell
       title="TV Results"
-      subtitle="Selected & rejected applicants with mandatory checklist notes for Physical Verification"
+      subtitle="Tele-verification decisions and requests for review"
       roleLabel="TV Admin"
       navItems={TV_NAV}
       onLogout={handleLogout}
@@ -213,8 +215,8 @@ export default function TvResultsPage() {
       {/* Main Content: Selected/Rejected Cards + Handoff Pulse Side Box */}
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_316px] gap-4 items-start">
         <SurfacePanel
-          title={tab === "selected" ? "Selected Students" : "Rejected Students"}
-          subtitle={`${filteredRows.length} shown · ${tab === "selected" ? `${counts.pvFlaggedSelected} with PV flags` : "archived TV checklist"}`}
+          title={tab === "selected" ? "Selected Students" : tab === "pending" ? "Needs review" : "Rejected Students"}
+          subtitle={`${filteredRows.length} shown · ${tab === "selected" ? `${counts.pvFlaggedSelected} with PV flags` : tab === "pending" ? "flagged by volunteers" : "archived TV checklist"}`}
           headerRight={
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative flex items-center">
@@ -244,13 +246,14 @@ export default function TvResultsPage() {
 
               <div
                 role="tablist"
-                aria-label="Switch between selected and rejected students"
-                className="inline-flex items-center gap-1 rounded-full border border-[rgba(38,33,27,0.09)] bg-white p-1"
+                aria-label="Filter verification results"
+                className="inline-flex flex-wrap items-center gap-1 rounded-[20px] border border-[rgba(38,33,27,0.09)] bg-white p-1"
               >
                 {(
                   [
                     { id: "selected", label: "Selected", count: counts.selected },
                     { id: "rejected", label: "Rejected", count: counts.rejected },
+                    { id: "pending", label: "Review", count: counts.pending ?? 0 },
                   ] as const
                 ).map((item) => {
                   const active = tab === item.id;
@@ -262,9 +265,10 @@ export default function TvResultsPage() {
                       aria-selected={active}
                       onClick={() => {
                         setTab(item.id);
+                        setOnlyFlagged(false);
                         setFlagFilter("");
                       }}
-                      className={`rounded-full px-3 py-1 text-xs font-medium cursor-pointer motion-safe:transition-colors ${
+                      className={`rounded-full px-2 sm:px-3 py-1 text-xs font-medium cursor-pointer motion-safe:transition-colors ${
                         active
                           ? "bg-[#24211D] text-[#FFC20E]"
                           : "text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D]"
@@ -296,7 +300,7 @@ export default function TvResultsPage() {
             <div className="blank min-h-[240px]">
               <Pin size={22} />
               <h2>No applicants in this view</h2>
-              <p>Clear filters or switch between Selected and Rejected tabs above.</p>
+              <p>Clear filters or choose another results tab.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -334,7 +338,7 @@ export default function TvResultsPage() {
                           }`}
                         >
                           <Pin size={10} aria-hidden="true" />
-                          {isSelected ? "Selected" : "Rejected"}
+                          {isSelected ? "Selected" : row.decision === "pending" ? "Review" : "Rejected"}
                         </span>
                         {flagCount > 0 && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-[#E8D28C] bg-[#FDF7E3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4F3700] tabular-nums">
