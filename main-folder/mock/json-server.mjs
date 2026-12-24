@@ -76,6 +76,7 @@ const server = createServer(async (req, res) => {
           "/tv-verifications/:id",
           "/pv-dashboard",
           "/pv-assignments",
+          "/pv-map",
         ],
       });
     }
@@ -268,6 +269,26 @@ const server = createServer(async (req, res) => {
       return sendJson(200, {
         districts: db.pvDistricts ?? [],
         volunteers: db.pvVolunteers ?? [],
+        assignments: db.pvAssignments ?? [],
+        availabilitySlots: db.pvAvailabilitySlots ?? [],
+        teleVerifications: db.teleVerifications ?? [],
+        applications,
+      });
+    }
+
+    if (req.method === "GET" && url.pathname === "/pv-map") {
+      const districtParam = (url.searchParams.get("district") || "").trim().toLowerCase();
+      const applications = (db.applications ?? []).filter(
+        (a) =>
+          (a.queue === "all_clear" || a.stage === "tele_verification_ready") &&
+          (!districtParam || String(a.district || "").trim().toLowerCase() === districtParam)
+      );
+      const volunteers = (db.pvVolunteers ?? []).filter(
+        (v) => !districtParam || String(v.district || "").trim().toLowerCase() === districtParam
+      );
+      return sendJson(200, {
+        districts: db.pvDistricts ?? [],
+        volunteers,
         assignments: db.pvAssignments ?? [],
         availabilitySlots: db.pvAvailabilitySlots ?? [],
         teleVerifications: db.teleVerifications ?? [],

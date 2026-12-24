@@ -1,19 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import {
   sortAndFilterDistricts,
   type DistrictRollup,
   type DistrictSort,
 } from "@/lib/pv/summary";
-
-const DOT_COLOR: Record<DistrictRollup["urgency"], string> = {
-  no_volunteers: "#CF7D63",
-  pending: "#CC9B28",
-  done: "#609571",
-  empty: "#C7BBA6",
-};
+import { getDistrictTheme } from "@/lib/pv/districtThemes";
 
 export default function DistrictPicker({
   rows,
@@ -44,9 +38,19 @@ export default function DistrictPicker({
   const current = rows.find(
     (r) => r.district.toLowerCase() === selectedDistrict.trim().toLowerCase(),
   );
+  const currentTheme = getDistrictTheme(current?.district ?? selectedDistrict);
+  const CurrentIcon = currentTheme.icon;
   const currentIdx = orderedAll.findIndex(
     (r) => r.district.toLowerCase() === selectedDistrict.trim().toLowerCase(),
   );
+  const prevRow =
+    orderedAll.length > 0
+      ? orderedAll[((currentIdx >= 0 ? currentIdx : 0) - 1 + orderedAll.length) % orderedAll.length]
+      : null;
+  const nextRow =
+    orderedAll.length > 0
+      ? orderedAll[((currentIdx >= 0 ? currentIdx : 0) + 1) % orderedAll.length]
+      : null;
 
   useEffect(() => {
     if (!open) return;
@@ -86,25 +90,26 @@ export default function DistrictPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Choose district"
+        title={current ? `${current.district} · ${currentTheme.label}` : "All Districts"}
         onClick={() => setOpen((v) => !v)}
+        style={
+          current
+            ? {
+                backgroundColor: currentTheme.bg,
+                borderColor: currentTheme.border,
+                color: currentTheme.ink,
+              }
+            : undefined
+        }
         className={`flex min-w-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-left cursor-pointer motion-safe:transition-colors ${
           current
-            ? "border-[#72A481] bg-[#DCEEE2] text-[#1F4430]"
+            ? ""
             : "border-[rgba(38,33,27,0.14)] bg-white text-[#24211D] hover:border-[rgba(38,33,27,0.28)]"
         }`}
       >
-        <MapPin size={14} aria-hidden="true" className="shrink-0" />
+        <CurrentIcon size={14} aria-hidden="true" className="shrink-0" />
         <span className="truncate font-serif text-[16px] font-semibold leading-tight max-w-[150px] sm:max-w-[200px]">
           {current ? current.district : "All Districts"}
-        </span>
-        {current && (
-          <span
-            aria-hidden="true"
-            className="size-2 shrink-0 rounded-full bg-[#1F4430]"
-          />
-        )}
-        <span className="hidden sm:inline shrink-0 font-mono text-[11px] opacity-85 tabular-nums">
-          {current ? `${current.total}s · ${current.volunteerCount}v` : `${rows.length}d`}
         </span>
         <ChevronDown
           size={14}
@@ -117,8 +122,8 @@ export default function DistrictPicker({
         <button
           type="button"
           onClick={() => step(-1)}
-          aria-label="Previous district"
-          title="Previous district"
+          aria-label={prevRow ? `Previous district: ${prevRow.district}` : "Previous district"}
+          title={prevRow ? `Previous: ${prevRow.district}` : "Previous district"}
           className="grid size-7 place-items-center rounded-full text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] cursor-pointer"
         >
           <ChevronLeft size={14} />
@@ -126,8 +131,8 @@ export default function DistrictPicker({
         <button
           type="button"
           onClick={() => step(1)}
-          aria-label="Next district"
-          title="Next district"
+          aria-label={nextRow ? `Next district: ${nextRow.district}` : "Next district"}
+          title={nextRow ? `Next: ${nextRow.district}` : "Next district"}
           className="grid size-7 place-items-center rounded-full text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] cursor-pointer"
         >
           <ChevronRight size={14} />
@@ -138,7 +143,7 @@ export default function DistrictPicker({
         <div
           role="dialog"
           aria-label="Select a district"
-          className="fixed left-4 right-4 top-16 z-40 mx-auto max-w-[780px] rounded-[22px] border border-[rgba(38,33,27,0.14)] bg-[#FAF8F3] p-4 shadow-md sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-[min(90vw,740px)]"
+          className="fixed left-4 right-4 top-16 z-[1300] mx-auto max-w-[780px] rounded-[22px] border border-[rgba(38,33,27,0.14)] bg-[#FAF8F3] p-4 shadow-lg sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-[min(90vw,740px)]"
         >
           {/* Top toolbar: Search + Urgent/Most/A-Z + inline counts immediately beside them */}
           <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-[rgba(38,33,27,0.08)] pb-3">
@@ -232,6 +237,8 @@ export default function DistrictPicker({
               {filtered.map((row) => {
                 const active = row.district.toLowerCase() === selectedDistrict.trim().toLowerCase();
                 const isNoVol = row.urgency === "no_volunteers";
+                const theme = getDistrictTheme(row.district);
+                const RowIcon = theme.icon;
                 return (
                   <button
                     key={row.district}
@@ -239,9 +246,14 @@ export default function DistrictPicker({
                     role="option"
                     aria-selected={active}
                     onClick={() => pick(row.district)}
+                    style={
+                      active
+                        ? { backgroundColor: theme.bg, borderColor: theme.border, color: theme.ink }
+                        : undefined
+                    }
                     className={`relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-[12px] border p-2.5 text-left cursor-pointer motion-safe:transition-colors ${
                       active
-                        ? "border-[#6FA37E] bg-[#DCEEE2] text-[#1F4430]"
+                        ? ""
                         : isNoVol
                           ? "border-[#E4B6A4] bg-[#FDF1EB]/75 hover:bg-[#FDF1EB]"
                           : "border-[rgba(38,33,27,0.08)] bg-white hover:border-[rgba(38,33,27,0.24)]"
@@ -252,10 +264,11 @@ export default function DistrictPicker({
                     )}
                     <div className="flex items-center justify-between gap-1.5">
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <span
+                        <RowIcon
+                          size={12}
                           aria-hidden="true"
-                          className="size-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: active ? "#1F4430" : DOT_COLOR[row.urgency] }}
+                          className="shrink-0"
+                          style={{ color: active ? theme.ink : theme.border }}
                         />
                         <span className="truncate font-serif text-[13px] font-semibold leading-tight text-[#24211D]">
                           {row.district}
@@ -266,13 +279,13 @@ export default function DistrictPicker({
                       )}
                     </div>
                     <div className="flex items-center justify-between gap-1 font-mono text-[10px] tabular-nums">
-                      <span className={active ? "font-semibold text-[#1F4430]" : "font-semibold text-[#24211D]"}>
+                      <span className={active ? "font-semibold" : "font-semibold text-[#24211D]"}>
                         {row.total}s
                       </span>
                       <span
                         className={`rounded-full px-1.5 py-0.5 font-semibold ${
                           active
-                            ? "bg-white/85 text-[#1F4430]"
+                            ? "bg-white/85"
                             : isNoVol
                               ? "bg-[#F3CFC1] text-[#6E2E1C]"
                               : "bg-[#F3F0FA] text-[#3A2F63]"

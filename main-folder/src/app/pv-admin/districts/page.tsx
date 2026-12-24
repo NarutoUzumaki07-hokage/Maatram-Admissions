@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -9,6 +10,7 @@ import {
   Clock3,
   Copy,
   Flag,
+  Map as MapIcon,
   MapPin,
   Phone,
   Plus,
@@ -661,12 +663,20 @@ function PvDistrictsWorkspace() {
           </span>
         </div>
 
+        <Link
+          href={`/pv-admin/map?district=${encodeURIComponent(selectedDistrict || "Chennai")}`}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#72A481] bg-[#DCEEE2] px-3.5 py-1.5 text-xs font-semibold text-[#1F4430] hover:bg-[#CDE5D4] cursor-pointer"
+        >
+          <MapIcon size={13} aria-hidden="true" />
+          <span>Map View</span>
+        </Link>
+
         <button
           type="button"
           disabled={loading}
           aria-label="Refresh district data"
           onClick={() => void load(codeRef.current)}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#FFC20E] px-3.5 py-1.5 text-xs font-semibold text-[#24211D] hover:bg-[#EAB000] cursor-pointer disabled:opacity-55"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#FFC20E] px-3.5 py-1.5 text-xs font-semibold text-[#24211D] hover:bg-[#EAB000] cursor-pointer disabled:opacity-55"
         >
           <RefreshCw size={13} className={loading ? "motion-safe:animate-spin" : ""} />
           <span className="hidden sm:inline">Refresh</span>

@@ -59,6 +59,17 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+.leaflet-tooltip.pv-clean-tooltip {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.leaflet-tooltip.pv-clean-tooltip::before {
+  display: none !important;
+}
+
 .admin {
   --yellow: var(--sun);
   --yellow-hover: var(--sun-hover);

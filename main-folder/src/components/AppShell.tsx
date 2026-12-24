@@ -27,6 +27,7 @@ export default function AppShell({
   navItems,
   onLogout,
   hideHeader = false,
+  fullBleed = false,
   actions,
   children,
 }: {
@@ -36,6 +37,7 @@ export default function AppShell({
   navItems?: { href: string; label: string; icon: React.ComponentType<{ size?: number }> }[];
   onLogout?: () => void;
   hideHeader?: boolean;
+  fullBleed?: boolean;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -130,7 +132,13 @@ export default function AppShell({
           )}
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 space-y-4 px-4 pt-4 pb-16 md:px-6 md:pt-5 xl:px-8">
+      <main
+        className={
+          fullBleed
+            ? "min-w-0 flex-1 h-dvh overflow-hidden p-2 sm:p-3"
+            : "mx-auto w-full max-w-[1440px] min-w-0 flex-1 space-y-4 px-4 pt-4 pb-16 md:px-6 md:pt-5 xl:px-8"
+        }
+      >
         {!hideHeader ? (
           <div className="flex flex-wrap items-center gap-3 border-b border-[rgba(38,33,27,0.09)] pb-4">
             <button
