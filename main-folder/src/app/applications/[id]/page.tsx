@@ -12,31 +12,23 @@ import { buildDashboardModalData } from "@/app/dashboard/toResumeModalData";
 import { TV_NAV } from "@/app/tv-admin/nav";
 import type { DashboardData } from "@/app/dashboard/data";
 
-type TvStatus = "pending" | "assigned" | "completed";
+type TvStatus = "unassigned" | "assigned" | "completed";
+
+interface TvVolunteerOption {
+  id: string;
+  name: string;
+}
 
 interface TvAssignment {
   status: TvStatus;
-  volunteer: string;
+  volunteerId: string;
 }
-
-const VOLUNTEERS = ["Priya R.", "Arjun K.", "Divya S.", "Karthik M.", "Sneha P."] as const;
-const ASSIGNMENTS_KEY = "maatram_tv_assignments";
 
 function safeDecodeId(raw: string): string {
   try {
     return decodeURIComponent(raw);
   } catch {
     return raw;
-  }
-}
-
-function loadSavedAssignments(): Record<string, TvAssignment> {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(ASSIGNMENTS_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, TvAssignment>) : {};
-  } catch {
-    return {};
   }
 }
 
@@ -61,8 +53,29 @@ function ApplicationDetail() {
   const [accessCode, setAccessCode] = useState("");
   const [role, setRole] = useState<DashboardRole>("super_admin");
   const [assignments, setAssignments] = useState<Record<string, TvAssignment>>({});
+  const [tvVolunteers, setTvVolunteers] = useState<TvVolunteerOption[]>([]);
   const codeRef = useRef("");
   const emailRef = useRef("");
+
+  async function loadTvState(secret: string, email: string) {
+    const headers: Record<string, string> = { Authorization: "Bearer " + secret };
+    if (email) headers["X-Admin-Email"] = email;
+    const res = await fetch("/api/v1/tv/dashboard", { headers, cache: "no-store" });
+    if (!res.ok) return;
+    const body = (await res.json()) as {
+      items?: Array<{ application_id: string; tv_stage: TvStatus; volunteer_id: string | null }>;
+      volunteers?: Array<{ id: string; name: string }>;
+    };
+    const nextMap: Record<string, TvAssignment> = {};
+    for (const item of body.items ?? []) {
+      nextMap[item.application_id] = {
+        status: item.tv_stage,
+        volunteerId: item.volunteer_id ?? "",
+      };
+    }
+    setAssignments(nextMap);
+    setTvVolunteers((body.volunteers ?? []).map((v) => ({ id: v.id, name: v.name })));
+  }
 
   async function load(secret: string, email = emailRef.current) {
     setLoading(true);
@@ -88,6 +101,7 @@ function ApplicationDetail() {
       setRole(resolvedRole);
       setAccessCode(secret);
       setData(result);
+      if (resolvedRole === "tv_admin") void loadTvState(secret, email);
     } catch {
       setError("Could not load this application. Check the connection and try again.");
     } finally {
@@ -96,24 +110,37 @@ function ApplicationDetail() {
   }
 
   useEffect(() => {
-    const savedAssignments = loadSavedAssignments();
     const saved = readAdminSession();
     queueMicrotask(() => {
-      setAssignments(savedAssignments);
       if (saved) void load(saved.secret, saved.email);
     });
   }, []);
 
-  function updateAssignment(appId: string, next: TvAssignment) {
-    setAssignments((prev) => {
-      const updated = { ...prev, [appId]: next };
-      try {
-        window.localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(updated));
-      } catch {
-        // ignore quota errors
-      }
-      return updated;
-    });
+  async function updateAssignment(appId: string, nextVolunteerId: string) {
+    const secret = codeRef.current;
+    if (!secret) return;
+    setError("");
+    const headers: Record<string, string> = {
+      Authorization: "Bearer " + secret,
+      "Content-Type": "application/json",
+    };
+    if (emailRef.current) headers["X-Admin-Email"] = emailRef.current;
+    const res = nextVolunteerId
+      ? await fetch("/api/v1/tv/assignments", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ applicationId: appId, volunteerId: nextVolunteerId }),
+        })
+      : await fetch(`/api/v1/tv/assignments/${encodeURIComponent(appId)}`, {
+          method: "DELETE",
+          headers,
+        });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Could not update assignment.");
+      return;
+    }
+    await loadTvState(secret, emailRef.current);
   }
 
   function handleLogout() {
@@ -170,8 +197,8 @@ function ApplicationDetail() {
   }
 
   const currentAssignment: TvAssignment = activeApp
-    ? (assignments[activeApp.id] ?? { status: "pending", volunteer: "" })
-    : { status: "pending", volunteer: "" };
+    ? (assignments[activeApp.id] ?? { status: "unassigned", volunteerId: "" })
+    : { status: "unassigned", volunteerId: "" };
 
   return (
     <AppShell
@@ -215,6 +242,7 @@ function ApplicationDetail() {
           prepItems={modalData.prepItems}
           parsedDocs={modalData.parsedDocs}
           accessCode={accessCode}
+          adminEmail={emailRef.current || undefined}
           docIdByCategory={modalData.docIdByCategory}
           canPrev={activeIndex > 0}
           canNext={activeIndex >= 0 && activeIndex < visibleList.length - 1}
@@ -227,6 +255,7 @@ function ApplicationDetail() {
             queue: activeApp.queue,
             onHold: activeApp.on_hold,
             ocrEngine: activeApp.ocr_engine,
+            checks: activeApp.checks,
           }}
           onPrev={() => {
             if (activeIndex > 0) {
@@ -237,6 +266,9 @@ function ApplicationDetail() {
             if (activeIndex >= 0 && activeIndex < visibleList.length - 1) {
               router.push(`/applications/${encodeURIComponent(visibleList[activeIndex + 1].id)}?from=${fromQuery}`);
             }
+          }}
+          onRefresh={() => {
+            if (!isTv && codeRef.current) void load(codeRef.current);
           }}
           onDecision={() => {
             if (!isTv && codeRef.current) void load(codeRef.current);
@@ -250,36 +282,28 @@ function ApplicationDetail() {
                 </label>
                 <select
                   id="app-assign-volunteer"
-                  value={currentAssignment.volunteer}
-                  onChange={(e) => {
-                    const vol = e.target.value;
-                    updateAssignment(activeApp.id, {
-                      status: vol ? (currentAssignment.status === "completed" ? "completed" : "assigned") : "pending",
-                      volunteer: vol,
-                    });
-                  }}
-                  className="rounded-[10px] border border-[rgba(38,33,27,0.14)] bg-white px-3 py-2 text-xs font-medium text-[#24211D] focus-visible:outline-2 focus-visible:outline-[#2C4768]"
+                  value={currentAssignment.volunteerId}
+                  disabled={currentAssignment.status === "completed"}
+                  onChange={(e) => void updateAssignment(activeApp.id, e.target.value)}
+                  className="rounded-[10px] border border-[rgba(38,33,27,0.14)] bg-white px-3 py-2 text-xs font-medium text-[#24211D] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#2C4768]"
                 >
                   <option value="">Unassigned</option>
-                  {VOLUNTEERS.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
+                  {tvVolunteers.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
                     </option>
                   ))}
                 </select>
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateAssignment(activeApp.id, {
-                      status: currentAssignment.status === "completed" ? "assigned" : "completed",
-                      volunteer: currentAssignment.volunteer || VOLUNTEERS[0],
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#FFC20E] px-4 py-2 text-xs font-semibold text-[#24211D] hover:bg-[#EAB000] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#FAF4DF] border border-[#E8D28C] px-3 py-2 text-xs font-semibold text-[#4F3700]"
                 >
                   <Check size={14} />
-                  {currentAssignment.status === "completed" ? "Completed" : "Mark Completed"}
-                </button>
+                  {currentAssignment.status === "completed"
+                    ? "Completed"
+                    : currentAssignment.status === "assigned"
+                      ? "Assigned"
+                      : "Unassigned"}
+                </span>
               </div>
             ) : undefined
           }

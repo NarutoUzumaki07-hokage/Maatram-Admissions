@@ -74,7 +74,7 @@ export function formatHourLabel(hour: number): string {
   return `${h12} ${suffix}`;
 }
 
-export function computeWindowBounds(slots: readonly VolunteerSlot[]): {
+export function computeWindowBounds(slots: readonly SlotTimes[]): {
   startHour: number;
   endHour: number;
 } {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   checkAdminAuth,
   conflictOrNotFound,
+  getAdminActor,
   getWritePool,
   parseVersionHeader,
   type DbPool,
@@ -63,6 +64,7 @@ export async function handlePatchApplication(
     return Response.json({ error: "At least one editable field is required." }, { status: 400 });
   }
 
+  const actor = getAdminActor(request);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -89,16 +91,16 @@ export async function handlePatchApplication(
     if (parsed.data.resolve_field_path) {
       await client.query(
         `UPDATE checks
-         SET resolved_by = 'super_admin', resolved_at = now(), resolution = $1
-         WHERE application_id = $2 AND resolved_at IS NULL AND field_path = $3`,
-        [parsed.data.reason, applicationId, parsed.data.resolve_field_path]
+         SET resolved_by = $1, resolved_at = now(), resolution = $2
+         WHERE application_id = $3 AND resolved_at IS NULL AND field_path = $4`,
+        [actor, parsed.data.reason, applicationId, parsed.data.resolve_field_path]
       );
     }
 
     await client.query(
       `INSERT INTO events (application_id, actor, action, reason, details)
-       VALUES ($1, 'super_admin', 'admin_edited', $2, $3::jsonb)`,
-      [applicationId, parsed.data.reason, JSON.stringify({ updated_fields: entries.map(([k]) => k) })]
+       VALUES ($1, $2, 'admin_edited', $3, $4::jsonb)`,
+      [applicationId, actor, parsed.data.reason, JSON.stringify({ updated_fields: entries.map(([k]) => k) })]
     );
     await client.query("COMMIT");
     return Response.json(updated.rows[0]);
@@ -111,7 +113,72 @@ export async function handlePatchApplication(
   }
 }
 
+const archiveSchema = z.object({
+  reason: z.string().trim().min(1, "Archive reason is required."),
+});
+
+export async function handleArchiveApplication(
+  request: Request,
+  applicationId: string,
+  pool: DbPool | null = getWritePool()
+): Promise<Response> {
+  const authError = checkAdminAuth(request);
+  if (authError) return authError;
+  if (!pool) return Response.json({ error: "Database configuration missing" }, { status: 503 });
+
+  const versionOrErr = parseVersionHeader(request);
+  if (versionOrErr instanceof Response) return versionOrErr;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const parsed = archiveSchema.safeParse(body);
+  if (!parsed.success) {
+    return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
+  }
+
+  const actor = getAdminActor(request);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const updated = await client.query(
+      `UPDATE applications
+       SET archived_at = now(), version = version + 1
+       WHERE id = $1 AND version = $2 AND archived_at IS NULL
+       RETURNING id::text AS id, archived_at, version::text AS version`,
+      [applicationId, versionOrErr]
+    );
+    if (!updated.rows.length) {
+      const errRes = await conflictOrNotFound(client, applicationId);
+      await client.query("ROLLBACK");
+      return errRes;
+    }
+
+    await client.query(
+      `INSERT INTO events (application_id, actor, action, reason, details)
+       VALUES ($1, $2, 'archived', $3, '{}'::jsonb)`,
+      [applicationId, actor, parsed.data.reason]
+    );
+    await client.query("COMMIT");
+    return Response.json(updated.rows[0]);
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    const message = err instanceof Error ? err.message : "Failed archiving application";
+    return Response.json({ error: message }, { status: 500 });
+  } finally {
+    client.release();
+  }
+}
+
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   return handlePatchApplication(request, id);
+}
+
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  return handleArchiveApplication(request, id);
 }

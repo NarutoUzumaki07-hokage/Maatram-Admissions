@@ -23,20 +23,15 @@ type FilterTab = "all" | "pending" | "assigned" | "completed";
 
 interface TvAssignment {
   status: TvStatus;
+  volunteerId: string;
   volunteer: string;
 }
 
-const VOLUNTEERS = ["Priya R.", "Arjun K.", "Divya S.", "Karthik M.", "Sneha P."] as const;
-const ASSIGNMENTS_KEY = "maatram_tv_assignments";
-
-function loadSavedAssignments(): Record<string, TvAssignment> {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(ASSIGNMENTS_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, TvAssignment>) : {};
-  } catch {
-    return {};
-  }
+interface TvVolunteerRow {
+  id: string;
+  name: string;
+  assigned_count: number;
+  completed_count: number;
 }
 
 export default function TvAdminPage() {
@@ -47,8 +42,35 @@ export default function TvAdminPage() {
   const [tab, setTab] = useState<FilterTab>("all");
   const [selectedId, setSelectedId] = useState<string>("");
   const [assignments, setAssignments] = useState<Record<string, TvAssignment>>({});
+  const [tvVolunteers, setTvVolunteers] = useState<TvVolunteerRow[]>([]);
   const codeRef = useRef("");
   const emailRef = useRef("");
+
+  async function loadTvState(secret: string, email: string) {
+    const headers: Record<string, string> = { Authorization: "Bearer " + secret };
+    if (email) headers["X-Admin-Email"] = email;
+    const res = await fetch("/api/v1/tv/dashboard", { headers, cache: "no-store" });
+    if (!res.ok) return;
+    const body = (await res.json()) as {
+      items?: Array<{
+        application_id: string;
+        tv_stage: "unassigned" | "assigned" | "completed";
+        volunteer_id: string | null;
+        volunteer_name: string | null;
+      }>;
+      volunteers?: TvVolunteerRow[];
+    };
+    const next: Record<string, TvAssignment> = {};
+    for (const item of body.items ?? []) {
+      next[item.application_id] = {
+        status: item.tv_stage === "unassigned" ? "pending" : item.tv_stage,
+        volunteerId: item.volunteer_id ?? "",
+        volunteer: item.volunteer_name ?? "",
+      };
+    }
+    setAssignments(next);
+    setTvVolunteers(body.volunteers ?? []);
+  }
 
   async function load(secret: string, email = emailRef.current) {
     setLoading(true);
@@ -76,6 +98,7 @@ export default function TvAdminPage() {
       emailRef.current = email;
       saveAdminSession({ email, secret, role: resolvedRole });
       setData(result);
+      void loadTvState(secret, email);
     } catch {
       setError("Could not load OCR-verified applications. Check the connection and try again.");
     } finally {
@@ -83,28 +106,41 @@ export default function TvAdminPage() {
     }
   }
 
-  // Hydrate saved volunteer assignments and restore tab session once on mount
+  // Restore tab session once on mount (assignments load live from PostgreSQL via /api/v1/tv/dashboard)
   useEffect(() => {
-    const savedAssignments = loadSavedAssignments();
     const saved = readAdminSession();
     queueMicrotask(() => {
-      setAssignments(savedAssignments);
       if (saved && (saved.role === "tv_admin" || saved.role === "super_admin")) {
         void load(saved.secret, saved.email);
       }
     });
   }, []);
 
-  function updateAssignment(appId: string, next: TvAssignment) {
-    setAssignments((prev) => {
-      const updated = { ...prev, [appId]: next };
-      try {
-        window.localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(updated));
-      } catch {
-        // ignore quota errors
-      }
-      return updated;
-    });
+  async function assignVolunteer(appId: string, volunteerId: string) {
+    const secret = codeRef.current;
+    if (!secret) return;
+    setError("");
+    const headers: Record<string, string> = {
+      Authorization: "Bearer " + secret,
+      "Content-Type": "application/json",
+    };
+    if (emailRef.current) headers["X-Admin-Email"] = emailRef.current;
+    const res = volunteerId
+      ? await fetch("/api/v1/tv/assignments", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ applicationId: appId, volunteerId }),
+        })
+      : await fetch(`/api/v1/tv/assignments/${encodeURIComponent(appId)}`, {
+          method: "DELETE",
+          headers,
+        });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Could not update assignment.");
+      return;
+    }
+    await loadTvState(secret, emailRef.current);
   }
 
   // Only show OCR-verified applications to Tele-Verification Admin
@@ -116,7 +152,7 @@ export default function TvAdminPage() {
   }, [data]);
 
   function getStatus(appId: string): TvAssignment {
-    return assignments[appId] ?? { status: "pending", volunteer: "" };
+    return assignments[appId] ?? { status: "pending", volunteerId: "", volunteer: "" };
   }
 
   const counts = useMemo(() => {
@@ -161,30 +197,12 @@ export default function TvAdminPage() {
     });
   }, [verifiedApps, assignments]);
 
-  const volunteerCounts = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const v of VOLUNTEERS) map[v] = 0;
-    for (const app of verifiedApps) {
-      const a = assignments[app.id];
-      if (a?.volunteer && a.volunteer in map) map[a.volunteer] += 1;
-    }
-    return map;
-  }, [verifiedApps, assignments]);
-
   function cycleStatus(appId: string) {
     const current = getStatus(appId);
-    if (current.status === "pending") {
-      updateAssignment(appId, {
-        status: "assigned",
-        volunteer: current.volunteer || VOLUNTEERS[0],
-      });
+    if (current.status === "pending" && tvVolunteers[0]) {
+      void assignVolunteer(appId, tvVolunteers[0].id);
     } else if (current.status === "assigned") {
-      updateAssignment(appId, {
-        status: "completed",
-        volunteer: current.volunteer || VOLUNTEERS[0],
-      });
-    } else {
-      updateAssignment(appId, { status: "pending", volunteer: "" });
+      router.push(`/applications/${encodeURIComponent(appId)}?from=tv-admin`);
     }
     setSelectedId(appId);
   }
@@ -395,21 +413,15 @@ export default function TvAdminPage() {
                     <label className="block text-[11px] font-medium text-[#6B655D]">
                       Assign volunteer
                       <select
-                        value={getStatus(activeSelected.id).volunteer}
-                        onChange={(e) => {
-                          const vol = e.target.value;
-                          const prev = getStatus(activeSelected.id);
-                          updateAssignment(activeSelected.id, {
-                            status: vol ? (prev.status === "completed" ? "completed" : "assigned") : "pending",
-                            volunteer: vol,
-                          });
-                        }}
-                        className="mt-1 w-full rounded-[10px] border border-[rgba(38,33,27,0.12)] bg-white px-3 py-2 text-xs font-medium text-[#24211D]"
+                        value={getStatus(activeSelected.id).volunteerId}
+                        disabled={getStatus(activeSelected.id).status === "completed"}
+                        onChange={(e) => void assignVolunteer(activeSelected.id, e.target.value)}
+                        className="mt-1 w-full rounded-[10px] border border-[rgba(38,33,27,0.12)] bg-white px-3 py-2 text-xs font-medium text-[#24211D] disabled:opacity-50"
                       >
                         <option value="">Unassigned</option>
-                        {VOLUNTEERS.map((v) => (
-                          <option key={v} value={v}>
-                            {v}
+                        {tvVolunteers.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name}
                           </option>
                         ))}
                       </select>
@@ -422,9 +434,7 @@ export default function TvAdminPage() {
                     >
                       {getStatus(activeSelected.id).status === "pending"
                         ? "+ Assign to volunteer"
-                        : getStatus(activeSelected.id).status === "assigned"
-                          ? "Mark completed"
-                          : "Reset to pending"}
+                        : "Open verification"}
                     </button>
                   </div>
                 )}
@@ -442,8 +452,8 @@ export default function TvAdminPage() {
               className="h-full flex flex-col justify-between gap-3"
             >
               <div className="space-y-2.5">
-                {VOLUNTEERS.map((vol, idx) => {
-                  const count = volunteerCounts[vol] ?? 0;
+                {tvVolunteers.map((vol, idx) => {
+                  const count = vol.assigned_count + vol.completed_count;
                   const pct = Math.min(100, Math.round((count / Math.max(1, counts.all)) * 100));
                   const chipTones = [
                     { bg: "#ECF3EE", ink: "#244B34", bar: "#58986A" },
@@ -453,7 +463,7 @@ export default function TvAdminPage() {
                     { bg: "#FCF1F5", ink: "#5E1F3A", bar: "#C96C94" },
                   ];
                   const tone = chipTones[idx % chipTones.length];
-                  const initials = vol
+                  const initials = vol.name
                     .split(" ")
                     .map((p) => p[0])
                     .join("")
@@ -461,7 +471,7 @@ export default function TvAdminPage() {
 
                   return (
                     <div
-                      key={vol}
+                      key={vol.id}
                       className="rounded-2xl border border-[rgba(38,33,27,0.08)] bg-white p-2.5 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2.5">
@@ -473,7 +483,7 @@ export default function TvAdminPage() {
                             {initials}
                           </span>
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-[#24211D] truncate">{vol}</div>
+                            <div className="text-xs font-semibold text-[#24211D] truncate">{vol.name}</div>
                             <div className="text-[10px] text-[#6B655D]">Tele-verifier</div>
                           </div>
                         </div>

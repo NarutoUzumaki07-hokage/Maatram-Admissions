@@ -105,6 +105,10 @@ function Dashboard() {
         router.push("/tv-admin");
         return;
       }
+      if (resolvedRole === "pv_admin") {
+        router.push("/pv-admin");
+        return;
+      }
       setRole(resolvedRole);
       setData(result);
     } catch {
@@ -396,6 +400,7 @@ function Dashboard() {
               applicantId={selected.id}
               {...buildDashboardModalData(selected, undefined, null)}
               accessCode={accessCode}
+              adminEmail={activeEmail.current || undefined}
               isAlreadyApproved={selected.queue === "all_clear"}
               applicationMeta={{
                 version: selected.version,
@@ -405,11 +410,13 @@ function Dashboard() {
                 queue: selected.queue,
                 onHold: selected.on_hold,
                 ocrEngine: selected.ocr_engine,
+                checks: selected.checks,
               }}
               canPrev={selectedIndex > 0}
               canNext={selectedIndex < filtered.length - 1}
               onPrev={() => setSelectedId(filtered[selectedIndex - 1]?.id)}
               onNext={() => setSelectedId(filtered[selectedIndex + 1]?.id)}
+              onRefresh={() => void load(accessCode)}
               onDecision={() => void load(accessCode)}
               onClose={() => setSelectedId(undefined)}
             />

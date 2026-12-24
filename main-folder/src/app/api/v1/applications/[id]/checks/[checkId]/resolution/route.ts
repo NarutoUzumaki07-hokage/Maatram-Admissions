@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   checkAdminAuth,
   conflictOrNotFound,
+  getAdminActor,
   getWritePool,
   parseVersionHeader,
   type DbPool,
@@ -36,6 +37,7 @@ export async function handleCheckResolution(
     return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
   }
 
+  const actor = getAdminActor(request);
   const resolutionText = `${parsed.data.choice}: ${parsed.data.reason}`;
   const client = await pool.connect();
   try {
@@ -52,10 +54,10 @@ export async function handleCheckResolution(
 
     const resolved = await client.query(
       `UPDATE checks
-       SET resolved_by = 'super_admin', resolved_at = now(), resolution = $1
+       SET resolved_by = $4, resolved_at = now(), resolution = $1
        WHERE id = $2 AND application_id = $3 AND resolved_at IS NULL
        RETURNING id::text AS check_id, resolved_by, resolved_at`,
-      [resolutionText, checkId, applicationId]
+      [resolutionText, checkId, applicationId, actor]
     );
     if (!resolved.rows.length) {
       await client.query("ROLLBACK");
@@ -83,8 +85,8 @@ export async function handleCheckResolution(
     );
     await client.query(
       `INSERT INTO events (application_id, actor, action, reason, details)
-       VALUES ($1, 'super_admin', 'check_resolved', $2, $3::jsonb)`,
-      [applicationId, parsed.data.reason, JSON.stringify({ check_id: checkId, choice: parsed.data.choice })]
+       VALUES ($1, $4, 'check_resolved', $2, $3::jsonb)`,
+      [applicationId, parsed.data.reason, JSON.stringify({ check_id: checkId, choice: parsed.data.choice }), actor]
     );
     await client.query(`INSERT INTO sheet_exports (application_id, version) VALUES ($1, $2)`, [
       applicationId,

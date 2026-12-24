@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   checkAdminAuth,
   conflictOrNotFound,
+  getAdminActor,
   getWritePool,
   parseVersionHeader,
   type DbPool,
@@ -35,6 +36,7 @@ export async function handleReopen(
     return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
   }
 
+  const actor = getAdminActor(request);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -58,8 +60,8 @@ export async function handleReopen(
 
     await client.query(
       `INSERT INTO events (application_id, actor, action, reason, details)
-       VALUES ($1, 'super_admin', 'reopened', $2, $3::jsonb)`,
-      [applicationId, parsed.data.reason, JSON.stringify({ reset_confirmed_total: Boolean(parsed.data.reset_confirmed_total) })]
+       VALUES ($1, $4, 'reopened', $2, $3::jsonb)`,
+      [applicationId, parsed.data.reason, JSON.stringify({ reset_confirmed_total: Boolean(parsed.data.reset_confirmed_total) }), actor]
     );
     const qRes = await client.query(`SELECT queue FROM verification_queue WHERE id = $1`, [applicationId]);
     await client.query("COMMIT");

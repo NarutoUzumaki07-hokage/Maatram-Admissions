@@ -74,6 +74,8 @@ const server = createServer(async (req, res) => {
           "/volunteer-comments",
           "/tv-results-raw",
           "/tv-verifications/:id",
+          "/pv-dashboard",
+          "/pv-assignments",
         ],
       });
     }
@@ -257,6 +259,42 @@ const server = createServer(async (req, res) => {
       record.version++;
       writeDb(latest);
       return sendJson(200, { verification: record });
+    }
+
+    if (req.method === "GET" && url.pathname === "/pv-dashboard") {
+      const applications = (db.applications ?? []).filter(
+        (a) => a.queue === "all_clear" || a.stage === "tele_verification_ready"
+      );
+      return sendJson(200, {
+        districts: db.pvDistricts ?? [],
+        volunteers: db.pvVolunteers ?? [],
+        assignments: db.pvAssignments ?? [],
+        availabilitySlots: db.pvAvailabilitySlots ?? [],
+        teleVerifications: db.teleVerifications ?? [],
+        applications,
+      });
+    }
+
+    if (req.method === "POST" && url.pathname === "/pv-assignments") {
+      const body = await readBody(req);
+      const appId = String(body.applicationId ?? "").trim();
+      if (!appId) return sendJson(400, { error: "applicationId is required." });
+      db.pvAssignments = db.pvAssignments ?? [];
+      const volunteers = db.pvVolunteers ?? [];
+      const vol = body.volunteerId ? volunteers.find((v) => v.id === body.volunteerId) : null;
+      const status = body.status === "completed" || body.status === "assigned" ? body.status : "pending";
+      const record = {
+        applicationId: appId,
+        status,
+        volunteerId: status === "pending" ? "" : (vol?.id ?? String(body.volunteerId ?? "")),
+        volunteerName: status === "pending" ? "" : (vol?.name ?? String(body.volunteerName ?? "")),
+        updatedAt: new Date().toISOString(),
+      };
+      const idx = db.pvAssignments.findIndex((a) => String(a.applicationId) === appId);
+      if (idx >= 0) db.pvAssignments[idx] = record;
+      else db.pvAssignments.push(record);
+      writeDb(db);
+      return sendJson(200, { assignment: record });
     }
 
     if (req.method === "PUT" && url.pathname.startsWith("/tv-verifications/")) {

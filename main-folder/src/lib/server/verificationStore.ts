@@ -1,116 +1,104 @@
-import { verificationVolunteer } from "./volunteerStore";
-import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
+import { getWritePool } from "./adminDb.ts";
+import { saveTvVerificationDb } from "./tvDb.ts";
 import {
   CHECKLIST_FIELDS,
   buildFlagBreakdown,
   buildPvHandoffItems,
   countChecklistVerified,
+  type ChecklistItem,
+  type HousingType,
   type ResultRowSummary,
+  type SchoolingType,
   type TeleVerificationRecord,
   type TvDecision,
 } from "../tv/checklist";
 
-interface VerificationAppRecord {
-  id: string;
-  full_name?: string | null;
-  gender?: string | null;
-  mobile?: string | null;
-  district?: string | null;
-  queue?: string;
-  stage?: string;
-  annual_family_income?: number | null;
-  father_mobile?: string | null;
-  mother_mobile?: string | null;
-  checks?: Array<{ field_path: string; result: string; extracted_value: string | null; form_value: string | null; resolved_at: string | null }>;
-  father_name?: string | null;
-  father_occupation?: string | null;
-  mother_name?: string | null;
-  mother_occupation?: string | null;
-  sibling_count?: number | null;
-  sibling_details?: string | null;
-  preferred_stream?: string | null;
-  academics?: Array<{
-    grade?: number;
-    school?: string | null;
-    board?: string | null;
-    reported_total?: number | null;
-    maximum_marks?: number | null;
-  }>;
-}
+async function loadRawResultsFromDb() {
+  const pool = getWritePool();
+  if (!pool) return { verifications: [] as TeleVerificationRecord[], applications: [] as Record<string, unknown>[] };
+  const client = await pool.connect();
+  try {
+    const [appsRes, tvRes, itemsRes] = await Promise.all([
+      client.query(
+        `SELECT a.id::text AS id, a.full_name, a.gender, a.mobile,
+                coalesce(nullif(trim(a.district), ''), 'Unspecified') AS district,
+                q.queue, q.stage, a.annual_family_income::float8 AS annual_family_income,
+                a.father_name, a.father_occupation, a.father_mobile,
+                a.mother_name, a.mother_occupation, a.mother_mobile,
+                a.sibling_count, a.sibling_details, a.preferred_stream,
+                ARRAY(SELECT json_build_object(
+                        'grade', ax.grade, 'school', ax.school, 'board', ax.board,
+                        'reported_total', ax.reported_total, 'maximum_marks', ax.maximum_marks
+                      ) FROM academics ax WHERE ax.application_id = a.id ORDER BY ax.grade) AS academics,
+                ARRAY(SELECT json_build_object(
+                        'field_path', c.field_path, 'result', c.result,
+                        'extracted_value', c.extracted_value, 'form_value', c.form_value,
+                        'resolved_at', c.resolved_at
+                      ) FROM checks c WHERE c.application_id = a.id ORDER BY c.id) AS checks
+         FROM verification_queue q
+         JOIN applications a ON a.id = q.id
+         WHERE q.queue = 'all_clear'
+         ORDER BY a.id ASC`
+      ),
+      client.query(
+        `SELECT tv.application_id::text, v.name AS volunteer_name, tv.decision, tv.outcome,
+                tv.reason, tv.schooling_type, tv.schooling_answer, tv.housing_type,
+                tv.has_properties, tv.property_note, tv.monthly_revenue_text,
+                tv.course_choice, tv.course_reason, tv.extra_pv_note,
+                tv.comments, tv.comments_edited_at, tv.decided_by, tv.updated_at, tv.version
+         FROM tele_verifications tv
+         LEFT JOIN volunteers v ON v.id = tv.volunteer_id
+         ORDER BY tv.updated_at DESC`
+      ),
+      client.query(
+        `SELECT application_id::text, item_key, state, quick_reasons, note, send_to_pv, pv_resolved, pv_note
+         FROM tv_checklist_items`
+      ),
+    ]);
 
-interface VerificationDb {
-  teleVerifications?: TeleVerificationRecord[];
-  applications?: VerificationAppRecord[];
-}
-
-const DB_PATH = path.join(process.cwd(), "mock", "db.json");
-
-function mockBaseUrl(): string | null {
-  const raw = process.env.MOCK_JSON_SERVER_URL?.trim().replace(/\/+$/, "");
-  return raw || null;
-}
-
-function readLocalDb(): VerificationDb {
-  return JSON.parse(readFileSync(DB_PATH, "utf8")) as VerificationDb;
-}
-
-function writeLocalDb(db: VerificationDb): void {
-  writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
-}
-
-async function readRawResults() {
-  const base = mockBaseUrl();
-  if (base) {
-    try {
-      const res = await fetch(`${base}/tv-results-raw`, {
-        cache: "no-store",
-        signal: AbortSignal.timeout(2000),
+    const itemsByApp = new Map<string, ChecklistItem[]>();
+    for (const row of itemsRes.rows) {
+      const appId = String(row.application_id);
+      const list = itemsByApp.get(appId) ?? [];
+      list.push({
+        key: row.item_key as ChecklistItem["key"],
+        state: row.state as ChecklistItem["state"],
+        quickReasons: Array.isArray(row.quick_reasons) ? (row.quick_reasons as string[]) : [],
+        note: String(row.note ?? ""),
+        sendToPv: Boolean(row.send_to_pv),
+        pvResolved: Boolean(row.pv_resolved),
+        pvNote: row.pv_note ? String(row.pv_note) : undefined,
       });
-      if (res.ok) {
-        return (await res.json()) as {
-          verifications: TeleVerificationRecord[];
-          applications: VerificationAppRecord[];
-        };
-      }
-    } catch {
-      // shortcut: fall back to mock/db.json on disk when the local JSON server isn't running
+      itemsByApp.set(appId, list);
     }
-  }
-  const db = readLocalDb();
-  return {
-    verifications: db.teleVerifications ?? [],
-    applications: (db.applications ?? []).filter(
-      (a) => a.queue === "all_clear" || a.stage === "tele_verification_ready"
-    ),
-  };
-}
 
-function defaultVerification(app: VerificationAppRecord): TeleVerificationRecord {
-  return {
-    applicationId: String(app.id),
-    volunteerName: "Unassigned",
-    decision: "pending",
-    schoolingType: "govt_75",
-    housingType: "owned",
-    hasProperties: false,
-    propertyNote: "",
-    monthlyRevenueText: "",
-    courseChoice: app.preferred_stream ?? "",
-    courseReason: "",
-    schoolingAnswer: "",
-    items: CHECKLIST_FIELDS.map((f) => ({
-      key: f.key,
-      state: "verified",
-      quickReasons: [],
-      note: "",
-      sendToPv: false,
-    })),
-    extraPvNote: "",
-    decidedBy: "tv_admin",
-    updatedAt: new Date().toISOString(),
-    version: 0,
-  };
+    const verifications: TeleVerificationRecord[] = tvRes.rows.map((r) => ({
+      applicationId: String(r.application_id),
+      volunteerName: String(r.volunteer_name ?? "Unassigned"),
+      decision: (r.decision as TvDecision) ?? "pending",
+      outcome: r.outcome as TeleVerificationRecord["outcome"],
+      reason: r.reason ? String(r.reason) : undefined,
+      schoolingType: (r.schooling_type as SchoolingType) ?? "govt_75",
+      schoolingAnswer: String(r.schooling_answer ?? ""),
+      housingType: (r.housing_type as HousingType) ?? "owned",
+      hasProperties: Boolean(r.has_properties),
+      propertyNote: String(r.property_note ?? ""),
+      monthlyRevenueText: String(r.monthly_revenue_text ?? ""),
+      courseChoice: String(r.course_choice ?? ""),
+      courseReason: String(r.course_reason ?? ""),
+      extraPvNote: String(r.extra_pv_note ?? ""),
+      comments: r.comments != null ? String(r.comments) : undefined,
+      commentsEditedAt: r.comments_edited_at ? String(r.comments_edited_at) : undefined,
+      decidedBy: String(r.decided_by ?? "tv_admin"),
+      updatedAt: r.updated_at ? String(r.updated_at) : new Date().toISOString(),
+      version: Number(r.version ?? 1),
+      items: itemsByApp.get(String(r.application_id)) ?? [],
+    }));
+
+    return { verifications, applications: appsRes.rows };
+  } finally {
+    client.release();
+  }
 }
 
 export async function listTvResults(params: {
@@ -118,7 +106,7 @@ export async function listTvResults(params: {
   flag?: string;
   query?: string;
 }) {
-  const raw = await readRawResults();
+  const raw = await loadRawResultsFromDb();
   const appById = new Map(raw.applications.map((a) => [String(a.id), a]));
 
   const allRows: ResultRowSummary[] = raw.verifications
@@ -128,10 +116,10 @@ export async function listTvResults(params: {
       const pvFlags = buildPvHandoffItems(v);
       return {
         applicationId: String(v.applicationId),
-        fullName: app?.full_name ?? `Applicant #${v.applicationId}`,
-        gender: app?.gender ?? null,
-        mobile: app?.mobile ?? null,
-        district: app?.district ?? "—",
+        fullName: String(app?.full_name ?? `Applicant #${v.applicationId}`),
+        gender: app?.gender ? String(app.gender) : null,
+        mobile: app?.mobile ? String(app.mobile) : null,
+        district: String(app?.district ?? "—"),
         decision: v.decision,
         volunteerName: v.volunteerName,
         schoolingType: v.schoolingType,
@@ -151,12 +139,8 @@ export async function listTvResults(params: {
   const q = (params.query ?? "").trim().toLowerCase();
   const qDigits = q.replace(/\D/g, "");
   const rows = allRows.filter((r) => {
-    if (params.decision && params.decision !== "all" && r.decision !== params.decision) {
-      return false;
-    }
-    if (params.flag && !r.pvFlags.some((f) => f.key === params.flag)) {
-      return false;
-    }
+    if (params.decision && params.decision !== "all" && r.decision !== params.decision) return false;
+    if (params.flag && !r.pvFlags.some((f) => f.key === params.flag)) return false;
     if (!q) return true;
     return (
       r.fullName.toLowerCase().includes(q) ||
@@ -169,7 +153,7 @@ export async function listTvResults(params: {
   return {
     rows,
     counts: {
-      pending: allRows.filter(r => r.decision === "pending").length,
+      pending: allRows.filter((r) => r.decision === "pending").length,
       selected: selectedRows.length,
       rejected: rejectedRows.length,
       pvFlaggedSelected: selectedRows.filter((r) => r.pvFlags.length > 0).length,
@@ -180,37 +164,66 @@ export async function listTvResults(params: {
 }
 
 export async function getTvVerificationDetail(applicationId: string) {
-  const raw = await readRawResults();
+  const raw = await loadRawResultsFromDb();
   const app = raw.applications.find((a) => String(a.id) === String(applicationId));
   if (!app) return null;
   const existing = raw.verifications.find((v) => String(v.applicationId) === String(applicationId));
-  const verification = existing ?? defaultVerification(app);
-  const volunteer = await verificationVolunteer(verification.volunteerName, applicationId);
-  const tenth = app.academics?.find((x) => x.grade === 10) ?? null;
-  const twelfth = app.academics?.find((x) => x.grade === 12) ?? null;
+  const academics = (app.academics as Array<{ grade?: number; school?: string | null; board?: string | null; reported_total?: number | null; maximum_marks?: number | null }>) ?? [];
+  const tenth = academics.find((x) => x.grade === 10) ?? null;
+  const twelfth = academics.find((x) => x.grade === 12) ?? null;
+  const checks = (app.checks as Array<{ field_path: string; result: string; extracted_value: string | null; form_value: string | null; resolved_at: string | null }>) ?? [];
+
+  const verification: TeleVerificationRecord = existing ?? {
+    applicationId: String(app.id),
+    volunteerName: "Unassigned",
+    decision: "pending",
+    schoolingType: "govt_75",
+    housingType: "owned",
+    hasProperties: false,
+    propertyNote: "",
+    monthlyRevenueText: "",
+    courseChoice: String(app.preferred_stream ?? ""),
+    courseReason: "",
+    schoolingAnswer: "",
+    items: CHECKLIST_FIELDS.map((f) => ({
+      key: f.key,
+      state: "verified",
+      quickReasons: [],
+      note: "",
+      sendToPv: false,
+    })),
+    extraPvNote: "",
+    decidedBy: "tv_admin",
+    updatedAt: new Date().toISOString(),
+    version: 0,
+  };
 
   return {
     verification,
-    volunteerPhone: volunteer.phone,
-    volunteerComments: volunteer.comments,
+    volunteerPhone: null,
+    volunteerComments: [],
+    limits: {
+      tenth: tenth?.maximum_marks ?? 500,
+      twelfth: twelfth?.maximum_marks ?? 600,
+    },
     pvHandoffItems: buildPvHandoffItems(verification),
     applicant: {
       id: String(app.id),
-      fullName: app.full_name ?? `Applicant #${app.id}`,
-      gender: app.gender ?? null,
-      mobile: app.mobile ?? null,
-      district: app.district ?? "—",
-      annualFamilyIncome: app.annual_family_income ?? null,
-      fatherPhone: app.father_mobile ?? null,
-      motherPhone: app.mother_mobile ?? null,
-      marksChecks: (app.checks ?? []).filter(c => /^marks(10|12)\./.test(c.field_path) && !c.resolved_at && c.result !== "match"),
-      fatherName: app.father_name ?? null,
-      fatherOccupation: app.father_occupation ?? null,
-      motherName: app.mother_name ?? null,
-      motherOccupation: app.mother_occupation ?? null,
-      siblingCount: app.sibling_count ?? null,
-      siblingDetails: app.sibling_details ?? null,
-      preferredStream: app.preferred_stream ?? null,
+      fullName: String(app.full_name ?? `Applicant #${app.id}`),
+      gender: app.gender ? String(app.gender) : null,
+      mobile: app.mobile ? String(app.mobile) : null,
+      district: String(app.district ?? "—"),
+      annualFamilyIncome: app.annual_family_income == null ? null : Number(app.annual_family_income),
+      fatherPhone: app.father_mobile ? String(app.father_mobile) : null,
+      motherPhone: app.mother_mobile ? String(app.mother_mobile) : null,
+      marksChecks: checks.filter((c) => /^marks(10|12)\./.test(c.field_path) && !c.resolved_at && c.result !== "match"),
+      fatherName: app.father_name ? String(app.father_name) : null,
+      fatherOccupation: app.father_occupation ? String(app.father_occupation) : null,
+      motherName: app.mother_name ? String(app.mother_name) : null,
+      motherOccupation: app.mother_occupation ? String(app.mother_occupation) : null,
+      siblingCount: app.sibling_count == null ? null : Number(app.sibling_count),
+      siblingDetails: app.sibling_details ? String(app.sibling_details) : null,
+      preferredStream: app.preferred_stream ? String(app.preferred_stream) : null,
       tenthTotal: tenth ? `${tenth.reported_total ?? "—"}/${tenth.maximum_marks ?? 500}` : "—",
       twelfthTotal: twelfth ? `${twelfth.reported_total ?? "—"}/${twelfth.maximum_marks ?? 600}` : "—",
       schoolName: twelfth?.school ?? null,
@@ -223,64 +236,68 @@ export async function saveTvVerification(
   applicationId: string,
   payload: Omit<TeleVerificationRecord, "applicationId" | "updatedAt" | "version">
 ): Promise<TeleVerificationRecord> {
-  const base = mockBaseUrl();
-  if (base) {
+  const pool = getWritePool();
+  const existing = await pool?.connect().then(async (c) => {
     try {
-      const res = await fetch(`${base}/tv-verifications/${encodeURIComponent(applicationId)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        cache: "no-store",
-        signal: AbortSignal.timeout(2000),
-      });
-      if (res.ok) {
-        const body = (await res.json()) as { verification: TeleVerificationRecord };
-        return body.verification;
-      }
-    } catch {
-      // fall through to local file
+      const r = await c.query(
+        `SELECT version FROM tele_verifications WHERE application_id = $1 LIMIT 1`,
+        [applicationId]
+      );
+      return Number(r.rows[0]?.version ?? 0);
+    } finally {
+      c.release();
     }
-  }
-
-  const db = readLocalDb();
-  db.teleVerifications = db.teleVerifications ?? [];
-  const idx = db.teleVerifications.findIndex((v) => String(v.applicationId) === String(applicationId));
-  const prevVersion = idx >= 0 ? Number(db.teleVerifications[idx].version || 0) : 0;
-  const record: TeleVerificationRecord = {
+  });
+  const saved = await saveTvVerificationDb(
+    applicationId,
+    {
+      version: existing ?? 0,
+      decision: payload.decision,
+      outcome: payload.outcome ?? null,
+      reason: payload.reason ?? null,
+      schoolingType: payload.schoolingType,
+      schoolingAnswer: payload.schoolingAnswer,
+      housingType: payload.housingType,
+      hasProperties: payload.hasProperties,
+      propertyNote: payload.propertyNote,
+      monthlyRevenueText: payload.monthlyRevenueText,
+      courseChoice: payload.courseChoice,
+      courseReason: payload.courseReason,
+      extraPvNote: payload.extraPvNote,
+      comments: payload.comments ?? null,
+      items: payload.items,
+    },
+    payload.decidedBy
+  );
+  if (!saved.ok) throw new Error(saved.error);
+  return {
     ...payload,
-    applicationId: String(applicationId),
-    updatedAt: new Date().toISOString(),
-    version: prevVersion + 1,
+    applicationId,
+    updatedAt: String(saved.verification.updated_at ?? new Date().toISOString()),
+    version: Number(saved.verification.version ?? 1),
   };
-  if (idx >= 0) db.teleVerifications[idx] = record;
-  else db.teleVerifications.push(record);
-  writeLocalDb(db);
-  return record;
 }
 
-export async function updateVerificationComments(applicationId: string, version: number, comments: string) {
-  const base = mockBaseUrl();
-  if (base) {
-    try {
-      const res = await fetch(`${base}/tv-verifications/${encodeURIComponent(applicationId)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ version, comments }),
-        signal: AbortSignal.timeout(3000),
-      });
-      if (res.status === 409) return null;
-      if (!res.ok) throw new Error("Comment update failed");
-      return (await res.json()).verification as TeleVerificationRecord;
-    } catch (error) {
-      if (!(error instanceof TypeError && (error.cause as NodeJS.ErrnoException)?.code === "ECONNREFUSED")) throw error;
-    }
+export async function updateVerificationComments(
+  applicationId: string,
+  version: number,
+  comments: string
+): Promise<TeleVerificationRecord | null> {
+  const pool = getWritePool();
+  if (!pool) return null;
+  const client = await pool.connect();
+  try {
+    const res = await client.query(
+      `UPDATE tele_verifications
+       SET comments = $1, comments_edited_at = now(), updated_at = now(), version = version + 1
+       WHERE application_id = $2 AND version = $3
+       RETURNING application_id::text, decision, comments, comments_edited_at, updated_at, version`,
+      [comments, applicationId, version]
+    );
+    if (!res.rows.length) return null;
+    const detail = await getTvVerificationDetail(applicationId);
+    return detail?.verification ?? null;
+  } finally {
+    client.release();
   }
-  const db = readLocalDb();
-  const record = db.teleVerifications?.find(v => String(v.applicationId) === applicationId);
-  if (!record || record.version !== version) return null;
-  record.comments = comments;
-  record.commentsEditedAt = new Date().toISOString();
-  record.version++;
-  writeLocalDb(db);
-  return record;
 }

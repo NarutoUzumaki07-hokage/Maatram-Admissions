@@ -1,6 +1,7 @@
 import {
   checkAdminAuth,
   conflictOrNotFound,
+  getAdminActor,
   getWritePool,
   parseVersionHeader,
   type DbPool,
@@ -19,6 +20,7 @@ export async function handleDocumentRetry(
   const versionOrErr = parseVersionHeader(request);
   if (versionOrErr instanceof Response) return versionOrErr;
 
+  const actor = getAdminActor(request);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -69,8 +71,8 @@ export async function handleDocumentRetry(
     );
     await client.query(
       `INSERT INTO events (application_id, actor, action, reason, details)
-       VALUES ($1, 'super_admin', 'document_retry_queued', 'Manual retry requested', $2::jsonb)`,
-      [applicationId, JSON.stringify({ document_id: documentId, processing_step: step })]
+       VALUES ($1, $3, 'document_retry_queued', 'Manual retry requested', $2::jsonb)`,
+      [applicationId, JSON.stringify({ document_id: documentId, processing_step: step }), actor]
     );
     await client.query("COMMIT");
 

@@ -95,8 +95,8 @@ export function needsTick(field: Field) {
 
 const defaultLimits = { tenth: 500, twelfth: 600 };
 
-export function incomplete(key: Step, draft: Interview, limits = defaultLimits) {
-  return fieldsFor(key, draft.answers).find(f => {
+export function incompleteFields(key: Step, draft: Interview, limits = defaultLimits) {
+  return fieldsFor(key, draft.answers).filter(f => {
     if (f === "fees") return !draft.fees.length || draft.fees.some(row => !row.grades.trim() || !row.support.trim());
     const value = draft.answers[f]?.trim();
     if (!value) return true;
@@ -107,6 +107,10 @@ export function incomplete(key: Step, draft: Interview, limits = defaultLimits) 
     if ((f === "tenth" || f === "twelfth") && Number(value) > limits[f]) return true;
     return needsTick(f) && !draft.confirmed.includes(f);
   });
+}
+
+export function incomplete(key: Step, draft: Interview, limits = defaultLimits) {
+  return incompleteFields(key, draft, limits)[0];
 }
 
 export function submissionError({ outcome, reason, interview: draft }: Submission, limits = defaultLimits) {
@@ -133,17 +137,29 @@ export function interviewLines(draft: Interview, key: Step) {
       lines.push(`${labels[f]} — ${value}`);
     }
   }
-  if (key === "housing") {
-    if (a.home === "Rental") lines.push(EB_CARD_HANDOFF_TEXT);
-    if (a.home === "Owned" || a.property === "Yes") lines.push("Check ownership documents during the visit.");
-    if (a.loan === "Yes") lines.push("Check loan documents during the visit.");
-  }
+  if (key === "housing") lines.push(...visitChecks(a));
   if (draft.notes[key]?.trim()) lines.push(draft.notes[key]!);
   return lines;
 }
 
+export function visitChecks(a: Interview["answers"]) {
+  const checks: string[] = [];
+  if (a.home === "Rental") checks.push(EB_CARD_HANDOFF_TEXT);
+  if (a.home === "Owned" || a.property === "Yes") checks.push("Check ownership documents during the visit.");
+  if (a.loan === "Yes") checks.push("Check loan documents during the visit.");
+  return checks;
+}
+
 export function flagText(flag: Interview["flags"][number]) {
   return `${flag.field ? labels[flag.field] : titles[flag.step]} — ${flag.reason}`;
+}
+
+export function interviewComments(interview: Interview, outcome?: Submission["outcome"], reason?: string) {
+  return [
+    ...(reason ? [`${outcome === "flag" ? "Review required" : "Decision note"} — ${reason}`] : []),
+    ...interview.flags.map(flagText),
+    ...steps.flatMap(key => interviewLines(interview, key)),
+  ].join("\n");
 }
 
 export function toVerification(id: string, name: string, input: Submission): TeleVerificationRecord {
@@ -164,11 +180,6 @@ export function toVerification(id: string, name: string, input: Submission): Tel
       sendToPv: !!flags.length || (key === "housing" && (a.loan === "Yes" || a.home === "Owned" || a.property === "Yes")),
     });
   }
-  const comments = [
-    ...(reason ? [`${outcome === "flag" ? "Review required" : "Decision note"} — ${reason}`] : []),
-    ...interview.flags.map(flagText),
-    ...steps.flatMap(key => interviewLines(interview, key)),
-  ].join("\n");
   return {
     applicationId: id, volunteerName: name, interview, outcome, reason,
     decision: outcome === "approve" ? "selected" : outcome === "reject" ? "rejected" : "pending",
@@ -177,6 +188,6 @@ export function toVerification(id: string, name: string, input: Submission): Tel
     housingType: a.home === "Owned" ? "owned" : a.home === "Rental" ? "rental" : "other",
     hasProperties: a.property === "Yes", propertyNote: [a.propertyDetails, a.loanDetails].filter(Boolean).join("\n"),
     monthlyRevenueText: a.monthly || "", courseChoice: a.course || "", courseReason: a.motivation || "",
-    items, extraPvNote: reason, decidedBy: "tv_volunteer", updatedAt: new Date().toISOString(), version: version + 1, comments,
+    items, extraPvNote: reason, decidedBy: "tv_volunteer", updatedAt: new Date().toISOString(), version: version + 1, comments: interviewComments(interview, outcome, reason),
   };
 }

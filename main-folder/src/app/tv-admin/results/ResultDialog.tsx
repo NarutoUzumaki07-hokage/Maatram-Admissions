@@ -1,4 +1,5 @@
-import { interviewLines, flagText } from "@/lib/tv/interview";
+import InterviewComments from "@/components/InterviewComments";
+import { interviewComments, interviewLines, flagText } from "@/lib/tv/interview";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowUpRight, Check, ExternalLink, Flag, MapPin, MessageSquarePlus, PencilLine, Phone, X } from "lucide-react";
@@ -311,19 +312,25 @@ export default function ResultDialog({ applicationId, headers, onClose }: {
                   onChange={e => setComments(e.target.value)} placeholder="Add a comment about this verification"
                   className="block min-h-36 w-full resize-y rounded-xl border border-black/15 bg-white px-4 py-3 leading-6 [field-sizing:content] focus:outline-2 focus:outline-[#795B13]"/>
               ) : (
-                <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_316px]">
-                  <div className="min-w-0 space-y-2 rounded-[18px] border border-black/10 bg-white px-4 py-3">
-                    {lines.length === 0 && <p className="text-[#6B655D]">No comments recorded.</p>}
-                    {lines.slice(0, 2).map(renderComment)}
-                    {lines.length > 2 && (
-                      <details>
-                        <summary className="cursor-pointer py-1 text-xs font-semibold text-[#3A2F63] hover:underline">
-                          {lines.length - 2} more {lines.length === 3 ? "comment" : "comments"}
-                        </summary>
-                        <div className="mt-2 space-y-2">{lines.slice(2).map(renderComment)}</div>
-                      </details>
-                    )}
-                  </div>
+                <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_15rem] items-start">
+                  {v.interview && comments === interviewComments(v.interview, v.outcome, v.reason) ? (
+                    <div className="min-w-0 space-y-2">
+                      {v.reason && v.outcome !== "flag" && (
+                        <p className="rounded-xl bg-white p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]"><strong>Decision note</strong> {v.reason}</p>
+                      )}
+                      <InterviewComments draft={v.interview} limits={detail.limits}
+                        visitResolved={v.items.find(item => item.key === "housing")?.pvResolved}
+                        select={(step, flag) => selectSection(flag?.field === "tenth" || flag?.field === "twelfth" ? "marks_totals" : step, true)}/>
+                    </div>
+                  ) : (
+                    <div className="min-w-0 rounded-2xl border border-(--sky-border) bg-(--sky-bg) px-4 py-3 text-sm [overflow-wrap:anywhere]">
+                      {lines.length === 0 ? <p>No comments recorded.</p> : (
+                        <ul className="list-disc space-y-1 pl-4 marker:text-(--sky-ink)">
+                          {lines.map((line, i) => <li key={i}>{renderComment(line, i)}</li>)}
+                        </ul>
+                      )}
+                    </div>
+                  )}
                   <div className={`rounded-[18px] border p-4 ${openFlags.length
                     ? "border-[#E5CD84] bg-[#FDF7E3] text-[#4F3700]" : "border-[#B2CCB9] bg-[#EEF7F1] text-[#1F4430]"}`}>
                     <h4 className="flex items-center gap-2 font-serif text-lg font-semibold">

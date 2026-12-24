@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { checkAdminAuth } from "@/lib/server/adminDb";
 import { fetchMockResource } from "@/lib/server/mockFeed";
 import { ensureScorerState } from "@/lib/scorer/scorerRunner";
 import {
@@ -15,7 +16,9 @@ const decisionSchema = z.object({
   reviewer_id: z.string().trim().min(1).default("Admin Reviewer"),
 });
 
-export async function GET() {
+export async function GET(req: Request) {
+  const authError = checkAdminAuth(req);
+  if (authError) return authError;
   try {
     const mockQueue = await fetchMockResource<Array<{ review_status?: string }>>("review");
     if (mockQueue) {
@@ -40,6 +43,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const authError = checkAdminAuth(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const parsed = decisionSchema.safeParse(body);

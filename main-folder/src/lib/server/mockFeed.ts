@@ -11,6 +11,8 @@ type MockDb = {
 export async function fetchMockResource<T>(
   endpoint: "dashboard" | "applicants" | "review"
 ): Promise<T | null> {
+  // Never bypass PostgreSQL with mock/JSON server data in production.
+  if (process.env.NODE_ENV === "production") return null;
   const baseUrl = process.env.MOCK_JSON_SERVER_URL?.trim().replace(/\/+$/, "");
   if (!baseUrl) return null;
 

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   checkAdminAuth,
   conflictOrNotFound,
+  getAdminActor,
   getWritePool,
   parseVersionHeader,
   type DbPool,
@@ -39,6 +40,7 @@ export async function handleDecision(
     return Response.json({ error: "Rejection reason is required." }, { status: 400 });
   }
 
+  const actor = getAdminActor(request);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -97,10 +99,10 @@ export async function handleDecision(
       }
       const res = await client.query(
         `UPDATE applications
-         SET review_state = 'cleared', approved_by = 'super_admin', approved_at = now(), version = version + 1
+         SET review_state = 'cleared', approved_by = $2, approved_at = now(), version = version + 1
          WHERE id = $1
          RETURNING id::text AS id, review_state, on_hold, stage, approved_by, approved_at, version::text AS version`,
-        [applicationId]
+        [applicationId, actor]
       );
       updated = res.rows[0];
       action = "approved";
@@ -126,8 +128,8 @@ export async function handleDecision(
 
     await client.query(
       `INSERT INTO events (application_id, actor, action, reason, details)
-       VALUES ($1, 'super_admin', $2, $3, $4::jsonb)`,
-      [applicationId, action, reason ?? null, JSON.stringify({ decision })]
+       VALUES ($1, $5, $2, $3, $4::jsonb)`,
+      [applicationId, action, reason ?? null, JSON.stringify({ decision }), actor]
     );
     const qRes = await client.query(`SELECT queue FROM verification_queue WHERE id = $1`, [applicationId]);
     await client.query("COMMIT");

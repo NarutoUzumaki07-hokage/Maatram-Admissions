@@ -26,8 +26,10 @@ export interface DashboardOcrPage {
 export interface DashboardDocument {
   id?: string;
   kind: string;
+  slot?: number;
   availability: string;
   drive_file_id?: string | null;
+  drive_revision?: string | null;
   state: string | null;
   confidence: number | null;
   ocr_pages?: DashboardOcrPage[];
@@ -35,17 +37,26 @@ export interface DashboardDocument {
 
 export interface DashboardCheck {
   id?: string;
+  job_id?: string | null;
+  page?: number | null;
   field_path: string;
   result: string;
   form_value: string | null;
   extracted_value: string | null;
   confidence: number | null;
+  bbox?: number[] | null;
   severity: string | null;
+  resolved_by?: string | null;
   resolved_at: string | null;
+  resolution?: string | null;
+  checked_at?: string | null;
 }
 
 export interface Application {
   id: string;
+  source_key?: string | null;
+  submitted_at?: string | null;
+  received_at?: string | null;
   full_name: string | null;
   date_of_birth?: string | null;
   gender?: string | null;
@@ -57,8 +68,10 @@ export interface Application {
   blood_group?: string | null;
   father_name?: string | null;
   father_occupation?: string | null;
+  father_mobile?: string | null;
   mother_name?: string | null;
   mother_occupation?: string | null;
+  mother_mobile?: string | null;
   guardian_details?: string | null;
   annual_family_income?: number | null;
   sibling_count?: number | null;
@@ -68,10 +81,12 @@ export interface Application {
   district: string;
   state?: string | null;
   pincode?: string | null;
+  same_address?: boolean | null;
   permanent_address?: string | null;
   preferred_stream: string | null;
   queue: "all_clear" | "globally_rejected" | "admin_rejected" | "manual_verification" | "processing" | "ocr_success_pending_approval";
   ocr_state: "processing" | "successful" | "flagged";
+  review_state?: "pending" | "cleared" | "rejected";
   on_hold: boolean;
   confirmed_total: number | null;
   total_source?: "matched_marksheet" | "admin_marksheet" | null;

@@ -6,7 +6,7 @@ import { volunteerNav } from "./nav";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays, Check, CheckCircle2, Clock3, ClockPlus,
-  MapPin, Pencil, Phone, Plus, RefreshCw, Trash2, UserCheck, X,
+  ChevronLeft, ChevronRight, Pencil, Plus, RefreshCw, Trash2, UserCheck, X,
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import ApplicantCard, { classifyGender } from "@/components/ApplicantCard";
@@ -14,7 +14,7 @@ import DashboardLogin from "@/components/DashboardLogin";
 import { MeadowBanner, PASTEL_PALETTE, SurfacePanel, type MeadowItem } from "@/components/ui";
 import { clearAdminSession } from "@/lib/auth/session";
 import type { AvailabilityChange, VolunteerDashboard } from "@/lib/server/scheduleStore";
-import { formatTimeShort, SLOT_TONES, toMinutes, volunteerActivityWeeks } from "@/lib/tv/schedule";
+import { addDaysIso, computeWindowBounds, formatHourLabel, getWeekDates, formatTimeShort, SLOT_TONES, toMinutes, volunteerActivityWeeks } from "@/lib/tv/schedule";
 import { VerificationActivity } from "@/components/VerificationActivity";
 import { StudentAvatar } from "../tv-admin/StudentAvatar";
 
@@ -32,6 +32,97 @@ function dayLabel(date: string) {
 
 function hours({ startTime, endTime }: Pick<Slot, "startTime" | "endTime">) {
   return `${formatTimeShort(startTime)} – ${formatTimeShort(endTime)}`;
+}
+
+function AvailabilityCalendar({ today, slots, anchor, navigate, busy, add, extend }: {
+  today: string; slots: Slot[]; anchor: string; navigate: (date: string) => void;
+  busy: boolean; add: (date: string) => void; extend: (slot: Slot) => void;
+}) {
+  const [daily, setDaily] = useState(false);
+  const dates = daily ? [anchor] : getWeekDates(anchor);
+  const visible = slots.filter(slot => dates.includes(slot.date));
+  const { startHour, endHour } = computeWindowBounds(visible);
+  const ticks = Array.from({ length: endHour - startHour }, (_, i) => startHour + i);
+  const heading = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+    .formatRange(new Date(dates[0]), new Date(dates[dates.length - 1]));
+  const control = secondary + " cursor-pointer disabled:cursor-default disabled:opacity-40 aria-pressed:bg-[#24211D] aria-pressed:text-white";
+  const previous = addDaysIso(anchor, -dates.length);
+  return (
+    <div className="@container overflow-hidden rounded-[24px] border border-black/10 bg-[#FAF8F3]">
+      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2.5 @min-[40rem]:px-4">
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="flex shrink-0 gap-1.5">
+            <span className="size-2.5 rounded-full bg-[#FF5F57]"/>
+            <span className="size-2.5 rounded-full bg-[#FEBC2E]"/>
+            <span className="size-2.5 rounded-full bg-[#28C840]"/>
+          </span>
+          <div>
+            <div className="flex flex-wrap items-center gap-x-2" aria-live="polite">
+              <h2 className="font-serif text-lg font-semibold leading-6 @min-[40rem]:text-xl">{heading}</h2>
+              <span className="rounded-full bg-[#F6E6AC] px-2 py-0.5 text-[11px] font-medium text-[#4A3500]">
+                {visible.length} {visible.length === 1 ? "slot" : "slots"}
+              </span>
+            </div>
+            <p className="text-xs text-[#5C564E]">Use + to add. Select a slot to extend.</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 @max-[30rem]:w-full @max-[30rem]:justify-between">
+          <div className="flex gap-1">
+            <button className={control} aria-label="Previous period" disabled={dates[0] <= today}
+              onClick={() => navigate(previous < today ? today : previous)}><ChevronLeft size={16}/></button>
+            <button className={control} onClick={() => navigate(today)}>Today</button>
+            <button className={control} aria-label="Next period" onClick={() => navigate(addDaysIso(anchor, dates.length))}><ChevronRight size={16}/></button>
+          </div>
+          <div className="flex gap-1" role="group" aria-label="Calendar view">
+            <button className={control} aria-pressed={!daily} onClick={() => setDaily(false)}>Week</button>
+            <button className={control} aria-pressed={daily} onClick={() => setDaily(true)}>Day</button>
+          </div>
+          <button className={primary + " cursor-pointer @max-[30rem]:px-2.5!"} aria-label="Add availability" disabled={busy} onClick={() => add(anchor)}>
+            <Plus size={16}/><span className="@max-[30rem]:hidden">Add availability</span>
+          </button>
+        </div>
+      </header>
+      <div className="border-t border-black/10 @min-[56rem]:grid"
+        style={{ gridTemplateColumns: `64px repeat(${dates.length},minmax(0,1fr))` }}>
+        <div className="hidden text-right font-mono text-[11px] text-[#5C564E] @min-[56rem]:block">
+          <div className="h-16 p-3">IST</div>
+          {ticks.map(hour => <div key={hour} className="h-20 pr-2">{formatHourLabel(hour)}</div>)}
+        </div>
+        {dates.map(date => {
+          const daySlots = visible.filter(s => s.date === date);
+          const past = date < today;
+          return (
+            <section key={date} className="border-black/10 @max-[56rem]:border-b @min-[56rem]:border-l">
+              <div className="flex h-14 items-center justify-between gap-1 px-3 @min-[56rem]:h-16 @min-[56rem]:px-1">
+                <button className={`rounded-full px-1.5 py-1 text-xs font-semibold enabled:cursor-pointer enabled:hover:underline ${date === today ? "bg-[#244B34] text-white" : "disabled:text-[#6B655D]"}`}
+                  disabled={past} onClick={() => { navigate(date); setDaily(true); }}>{dayLabel(date)}</button>
+                {!past && <button aria-label={`Add availability for ${dayLabel(date)}`} disabled={busy} onClick={() => add(date)}
+                  className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-black/10 bg-white hover:bg-[#FAF4DF] motion-safe:transition-colors"><Plus size={15}/></button>}
+              </div>
+              <div className={`relative grid gap-1 px-2 @max-[56rem]:has-[button]:py-2 @min-[56rem]:block @min-[56rem]:px-0 ${past ? "bg-black/[.03]" : "bg-white"}`}>
+                {ticks.map(hour => <div key={hour} className="hidden h-20 border-t border-black/10 @min-[56rem]:block"/>)}
+                {daySlots.map(s => {
+                  const tone = SLOT_TONES[s.color] ?? SLOT_TONES.blue;
+                  const minutes = toMinutes(s.endTime) - toMinutes(s.startTime);
+                  const maxed = s.endTime === "23:59";
+                  return (
+                    <button key={s.id} disabled={busy || maxed} onClick={() => extend(s)}
+                      aria-label={`${maxed ? "Ends at day limit" : "Extend"} ${dayLabel(date)}, ${hours(s)}, ${s.booked} booked`}
+                      style={{ backgroundColor: tone.bg, color: tone.ink, borderColor: tone.border,
+                        top: (toMinutes(s.startTime) - startHour * 60) * 80 / 60 + 1, height: minutes * 80 / 60 - 2 }}
+                      className="flex items-center justify-between gap-1 rounded-xl border px-2 text-left text-xs enabled:cursor-pointer enabled:hover:brightness-95 motion-safe:transition @max-[56rem]:h-12! @min-[56rem]:absolute @min-[56rem]:inset-x-0.5 @min-[56rem]:flex-col @min-[56rem]:justify-center @min-[56rem]:px-1 @min-[56rem]:text-center">
+                      <strong className="text-[11px] leading-3">{hours(s)}</strong>
+                      {!maxed && <span className={`flex items-center gap-1 text-[11px] ${minutes < 50 ? "@min-[56rem]:hidden" : ""}`}><ClockPlus size={13}/>Extend</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function Status({ status }: Pick<Call, "status">) {
@@ -53,7 +144,9 @@ export default function VolunteerPage() {
 }
 
 function VolunteerDashboardInner() {
-  const students = usePathname().startsWith("/volunteer/students");
+  const pathname = usePathname();
+  const availability = pathname === "/volunteer/availability";
+  const students = pathname.startsWith("/volunteer/students");
   const { id } = useParams<{ id?: string }>();
   const [interview, setInterview] = useState(id);
   const [upcoming, setUpcoming] = useState(false);
@@ -64,7 +157,6 @@ function VolunteerDashboardInner() {
   const [date, setDate] = useState(students ? "today" : "");
   const [tab, setTab] = useState<typeof tabs[number]>("all");
   const [editor, setEditor] = useState<Editor>();
-  const [active, setActive] = useState<Call>();
   const [showAllCalls, setShowAllCalls] = useState(false);
   const [showUpcomingSlots, setShowUpcomingSlots] = useState(false);
   const [showAllSide, setShowAllSide] = useState(false);
@@ -84,7 +176,6 @@ function VolunteerDashboardInner() {
         setDate(students ? "today" : "");
         setInterview(undefined);
         setEditor(undefined);
-        setActive(undefined);
         if (method === "POST") setError("Invalid volunteer email or password.");
         return;
       }
@@ -97,7 +188,8 @@ function VolunteerDashboardInner() {
       setData(result);
       if (method === "PATCH") {
         setEditor(undefined);
-        setDate(previous => {
+        if (availability && body && "action" in body && body.action === "save") setDate(body.times.date);
+        else setDate(previous => {
           if (!previous || previous === "upcoming" || previous === result.today) return previous;
           return result.slots.some((s: Slot) => s.date === previous) ? previous : "";
         });
@@ -107,7 +199,7 @@ function VolunteerDashboardInner() {
     } finally {
       setBusy(false);
     }
-  }, [students]);
+  }, [students, availability]);
 
   useEffect(() => {
     let mounted = true;
@@ -116,11 +208,11 @@ function VolunteerDashboardInner() {
   }, [request]);
 
   useEffect(() => {
-    if (!editor && !active) return;
+    if (!editor) return;
     const node = dialog.current!;
     node.showModal();
     return () => node.close();
-  }, [editor, active]);
+  }, [editor]);
 
   const weeks = useMemo(() => data ? volunteerActivityWeeks(data) : [], [data]);
 
@@ -159,17 +251,22 @@ function VolunteerDashboardInner() {
   const hiddenUpcomingCount = showUpcomingSlots ? 0 : upcomingSlots.length;
   function closeDialog() {
     setEditor(undefined);
-    setActive(undefined);
     setError("");
   }
 
   return (
-    <AppShell title={students ? "Assigned students" : "My tele-verification"} roleLabel="TV Volunteer" navItems={volunteerNav}
+    <AppShell title={availability ? "My availability" : students ? "Assigned students" : "My tele-verification"} roleLabel="TV Volunteer" navItems={volunteerNav}
       subtitle={`${data.name} · ${dayLabel(today)} · IST`}
       onLogout={() => void request("DELETE")}
       actions={<button className={secondary} disabled={busy} onClick={() => void request("GET")}>
         <RefreshCw size={14} className={busy ? "motion-safe:animate-spin" : ""}/> Refresh
       </button>}>
+      {error && !editor && <p role="alert" className="rounded-xl bg-[#FDF1EB] p-3 text-sm text-[#6E2E1C]">{error}</p>}
+      {availability ? (
+        <AvailabilityCalendar today={today} slots={slots} anchor={date || today} navigate={setDate} busy={busy}
+          add={day => { setDate(day); setEditor({ action: "add" }); }}
+          extend={slot => setEditor({ action: "extend", slot })}/>
+      ) : <>
       {students ? (
         <div role="group" aria-label="Assignment status" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {tabs.map((status, i) => {
@@ -187,7 +284,6 @@ function VolunteerDashboardInner() {
           })}
         </div>
       ) : <MeadowBanner items={meadow}/>}
-      {error && !editor && <p role="alert" className="rounded-xl bg-[#FDF1EB] p-3 text-sm text-[#6E2E1C]">{error}</p>}
       <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_316px]">
         <div ref={queue} tabIndex={-1} className="flex min-w-0 scroll-mt-4 flex-col rounded-[24px]">
           <SurfacePanel title={students ? (day === today ? "Today’s calls" : day === "upcoming" ? "Upcoming calls" : "All calls") : "Assigned applicants"}
@@ -223,7 +319,7 @@ function VolunteerDashboardInner() {
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                   {shownCalls.map(call => (
                     <ApplicantCard key={call.id} app={call} completed={call.status === "completed"}
-                      status={<Status status={call.status}/>} onOpen={() => students ? setInterview(call.id) : setActive(call)}
+                      status={<Status status={call.status}/>} onOpen={() => setInterview(call.id)}
                       detail={call.outcome ? ({ approve: "Approved", reject: "Rejected", flag: "In review", hold: "On hold" })[call.outcome] : students && day === today ? formatTimeShort(call.startTime) : call.date === today ? "Today" : dayLabel(call.date)}/>
                   ))}
                 </div>
@@ -377,7 +473,7 @@ function VolunteerDashboardInner() {
         <SurfacePanel title="Completed" subtitle={`${completed.length} completed assignments`}>
           <div className="space-y-2.5">
             {completed.map(call => (
-              <button key={call.id} onClick={() => setActive(call)} className="flex w-full items-center gap-3 rounded-[18px] border border-black/10 bg-white p-3 text-left hover:border-[#609571]">
+              <button key={call.id} onClick={() => setInterview(call.id)} className="flex w-full items-center gap-3 rounded-[18px] border border-black/10 bg-white p-3 text-left hover:border-[#609571]">
                 <CheckCircle2 size={18} className="shrink-0 text-[#244B34]"/>
                 <span><strong className="block font-serif text-base">{call.full_name}</strong>
                   <span className="text-xs text-[#6B655D]">{dayLabel(call.date)} · Tele-verification</span>
@@ -387,26 +483,16 @@ function VolunteerDashboardInner() {
           </div>
         </SurfacePanel>
       </div>}
+      </>}
       <dialog ref={dialog} aria-labelledby="volunteer-dialog-title"
         onCancel={e => { e.preventDefault(); if (!busy) closeDialog(); }}
         className="m-auto w-[92vw] max-w-md rounded-[24px] border border-black/10 bg-[#FAF8F3] p-6 text-[#24211D] backdrop:bg-black/25 backdrop:backdrop-blur-sm">
         <div className="mb-5 flex items-center justify-between gap-2">
           <h2 id="volunteer-dialog-title" className="font-serif text-2xl font-semibold">
-            {active ? active.full_name : editor?.action === "delete" ? "Delete availability?" : editor?.action === "extend" ? "Extend availability" : slot ? "Edit availability" : "Add availability"}
+            {editor?.action === "delete" ? "Delete availability?" : editor?.action === "extend" ? "Extend availability" : slot ? "Edit availability" : "Add availability"}
           </h2>
           <button className={secondary} aria-label="Close" disabled={busy} onClick={closeDialog}><X size={16}/></button>
         </div>
-        {active && (
-          <div className="space-y-4 text-sm">
-            <div className="flex items-center gap-2"><Status status={active.status}/><StudentAvatar gender={classifyGender(active.gender)} className="ml-auto h-16 w-14"/></div>
-            <p className="flex items-center gap-2"><MapPin size={15}/>{active.district} · #{active.id}</p>
-            <p>{active.stream}{active.marks != null && ` · Class 12 · ${active.marks}/600`}</p>
-            <p className="rounded-xl bg-white p-3 font-mono text-xs">{dayLabel(active.date)} · {hours(active)} IST</p>
-            <button className={primary + " w-full"} onClick={() => { closeDialog(); setInterview(active.id); }}>
-              {active.status === "completed" || active.outcome === "flag" ? "View verification" : <><Phone size={15}/> Call {active.mobile || "student"}</>}
-            </button>
-          </div>
-        )}
         {editor && (
           <form className="space-y-4 text-sm" onSubmit={e => {
             e.preventDefault();

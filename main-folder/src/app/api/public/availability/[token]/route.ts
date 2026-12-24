@@ -1,23 +1,27 @@
-import { readScheduleData } from "@/lib/server/scheduleStore";
+import { getPublicAvailabilityForm } from "@/lib/server/availabilityDb";
 
 export async function GET(
   _request: Request,
   context: { params: Promise<{ token: string }> }
 ) {
   const { token } = await context.params;
-  const { form } = await readScheduleData();
-  if (!form || form.slugToken !== decodeURIComponent(token)) {
-    return Response.json({ error: "Availability form not found." }, { status: 404 });
+  const result = await getPublicAvailabilityForm(decodeURIComponent(token));
+  if (!result.ok) {
+    return Response.json({ error: "Availability form not found." }, { status: result.status });
   }
-  // Never expose student or volunteer details from the public form endpoint
-  return Response.json({
-    form: {
-      title: form.title,
-      description: form.description,
-      dateFrom: form.dateFrom,
-      dateTo: form.dateTo,
-      isOpen: form.isOpen,
-      avgCallMinutes: form.avgCallMinutes,
+  const f = result.form;
+  return Response.json(
+    {
+      form: {
+        title: f.title,
+        description: f.description,
+        dateFrom: f.date_from,
+        dateTo: f.date_to,
+        isOpen: f.is_open,
+        timezone: f.timezone,
+      },
+      fields: result.fields,
     },
-  });
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

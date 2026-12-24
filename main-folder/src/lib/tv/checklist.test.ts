@@ -1,4 +1,4 @@
-import { fieldsFor, interviewLines, steps, submissionError, submissionSchema, toVerification, type Submission } from "./interview.ts";
+import { incompleteFields, fieldsFor, interviewLines, steps, submissionError, submissionSchema, toVerification, type Submission } from "./interview.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -155,6 +155,10 @@ test("volunteer approvals require five confirmed steps and preserve separate fee
   assert.equal(result.items.find(i => i.key === "schooling")?.state, "verified");
   assert.equal(interviewLines(draft, "schooling").filter(s => s.startsWith("Fee support")).length, 2);
   assert.ok(interviewLines(draft, "income").includes("Annual family income — ₹1,08,000"));
+  assert.deepEqual(incompleteFields("family", draft), []);
+  assert.deepEqual(incompleteFields("schooling", draft, { tenth: 500, twelfth: 500 }), ["twelfth"]);
+  assert.deepEqual(incompleteFields("family", { ...draft, confirmed: [] }), ["mother"]);
+  assert.deepEqual(incompleteFields("schooling", { ...draft, confirmed: [], fees: [] }), ["tenth", "twelfth", "fees"]);
   draft.confirmed.pop();
   assert.match(submissionError(submission)!, /Annual family income/);
   draft.confirmed.push("annual");

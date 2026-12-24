@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkAdminAuth, getWritePool } from "../../../../../../lib/server/adminDb.ts";
+import { checkAdminAuth, getAdminActor, getWritePool } from "../../../../../../lib/server/adminDb.ts";
 
 const bodySchema = z.object({
   confirmed_total: z.number().int().min(0).max(600),
@@ -43,6 +43,7 @@ export async function handleConfirmedTotal(
     return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
   }
 
+  const actor = getAdminActor(request);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -79,14 +80,14 @@ export async function handleConfirmedTotal(
       `UPDATE checks
        SET resolved_by = $1, resolved_at = now(), resolution = $2
        WHERE application_id = $3 AND resolved_at IS NULL AND (field_path = 'marks12.total' OR field_path = '12')`,
-      ["super_admin", parsed.data.reason, applicationId]
+      [actor, parsed.data.reason, applicationId]
     );
     await client.query(
       `INSERT INTO events (application_id, actor, action, reason, details)
        VALUES ($1, $2, 'confirmed_total_updated', $3, $4::jsonb)`,
       [
         applicationId,
-        "super_admin",
+        actor,
         parsed.data.reason,
         JSON.stringify({ confirmed_total: parsed.data.confirmed_total, total_source: "admin_marksheet" }),
       ]

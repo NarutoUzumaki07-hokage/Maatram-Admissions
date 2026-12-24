@@ -109,6 +109,11 @@ export function checkDashboardReadAuth(
   return { role: rawRole };
 }
 
+export function getAdminActor(request: Request): string {
+  const email = request.headers.get("x-admin-email")?.trim().toLowerCase();
+  return email && email.includes("@") ? email : "super_admin";
+}
+
 export function checkAdminAuth(request: Request): Response | null {
   const code = process.env.DASHBOARD_ACCESS_CODE;
   if (!code) {

@@ -7,13 +7,14 @@ import {
   House, IndianRupee, Landmark, MessageSquareText, Phone, Plus, ScanLine,
   ShieldCheck, Sparkles, User, Users, UsersRound, Wallet, X,
 } from "lucide-react";
+import InterviewComments from "@/components/InterviewComments";
 import ApplicantResumeModal from "@/components/ApplicantResumeModal";
 import { classifyGender } from "@/components/ApplicantCard";
 import { BloomProgressStrip, PASTEL_PALETTE, SurfacePanel } from "@/components/ui";
 import { StudentAvatar } from "@/app/tv-admin/StudentAvatar";
 import type { InterviewDetail } from "@/lib/server/scheduleStore";
 import {
-  fieldsFor, flagText, incomplete, incomeSourceOptions, interviewLines, labels, needsTick, options,
+  fieldsFor, incomplete, incomeSourceOptions, labels, needsTick, options,
   steps, submissionError, titles, type Field, type Interview, type Step, type Submission,
 } from "@/lib/tv/interview";
 
@@ -217,10 +218,15 @@ function Interview({ data, url, onClose }: { data: InterviewDetail; url: string;
   function flagButton(f: Field) {
     const flagged = draft.flags.some(flag => flag.field === f);
     if (locked && !flagged) return null;
-    return <button type="button" aria-label={`Flag ${labels[f]}`} title={`Flag ${labels[f]}`}
+    return <button type="button" aria-label={`Flag ${labels[f]}`} title={`Flag ${labels[f]} for review`}
       onClick={() => open("section", f)}
-      className={`grid size-9 shrink-0 place-items-center rounded-full border motion-safe:transition-colors hover:bg-[#FBE3DB] ${flagged ? "border-[#B45C43] bg-[#FBE3DB] text-[#792D1B]" : "border-black/10 bg-white/80 text-[#794434]"}`}>
-      <Flag size={15} fill={flagged ? "currentColor" : "none"}/>
+      className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium motion-safe:transition-colors ${
+        flagged
+          ? "border-[#CF7D63] bg-[#FBE3DB] text-[#792D1B]"
+          : "border-transparent bg-transparent text-[#6B655D] hover:border-black/10 hover:bg-white/80 hover:text-[#792D1B]"
+      }`}>
+      <Flag size={13} fill={flagged ? "currentColor" : "none"} aria-hidden />
+      {flagged && <span>Flagged</span>}
     </button>;
   }
 
@@ -297,103 +303,124 @@ function Interview({ data, url, onClose }: { data: InterviewDetail; url: string;
       const max = f === "annual" ? 999999999 : f === "tenth" || f === "twelfth" ? data.limits[f] : undefined;
       const invalid = max != null && !!value && (!/^\d+$/.test(value) || Number(value) > max);
       const state = checked
-        ? "border-[#5F9B72] bg-[#EEF7F1] shadow-[0_0_0_3px_rgba(95,155,114,0.22)]"
+        ? "border-[#6FA37E] bg-[#EEF7F1] shadow-[0_0_0_2px_rgba(111,163,126,0.16)]"
         : correcting && given
-          ? "border-[#CF7D63] bg-[#FDF1EB] shadow-[0_0_0_3px_rgba(207,125,99,0.20)]"
-          : "border-[rgba(38,33,27,0.1)] bg-white";
+          ? "border-[#D9947C] bg-[#FDF1EB] shadow-[0_0_0_2px_rgba(217,148,124,0.18)]"
+          : "border-[rgba(38,33,27,0.12)] bg-[#FDFCF9]";
       const format = (v: string) => f === "annual" && v ? "₹" + Number(v).toLocaleString("en-IN") : v;
       return (
-        <div key={f} className={`rounded-[18px] border p-4 motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-200 ${state}`}>
-          <div className="flex items-start justify-between gap-2.5">
-            {/* One-click green tick checkbox right beside the field value */}
-            {!locked && (
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={checked}
-                aria-label={checked ? `Uncheck ${labels[f]}` : `Confirm ${labels[f]}`}
-                disabled={invalid || !value.trim()}
-                onClick={() => checked
-                  ? answer(f, value)
-                  : update({ answers: { ...a, [f]: value.trim() }, confirmed: [...draft.confirmed, f] })}
-                className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border-2 motion-safe:transition-colors ${
-                  checked
-                    ? "border-[#244B34] bg-[#244B34] text-white"
-                    : correcting && given
-                      ? "border-[#CF7D63] bg-white text-[#792D1B] hover:bg-[#FDF1EB]"
-                      : "border-[#9CC0A7] bg-white text-[#244B34] hover:bg-[#EEF7F1]"
-                } disabled:opacity-45`}
-              >
-                <Check size={14} strokeWidth={2.8} aria-hidden />
-              </button>
-            )}
-
-            <div className="grid min-w-0 flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div className={`rounded-[12px] border border-black/5 bg-white/75 px-3 py-2 ${!grade && !job && f !== "annual" ? "sm:col-span-2" : ""}`}>
-                <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5C564E]">
-                  <FieldIcon size={12} aria-hidden />
-                  {labels[f]}{grade ? " · Form" : ""}
-                </p>
-                <p className="mt-1 font-serif text-[17px] font-semibold leading-tight text-[#24211D]">
-                  {format(given) || "Not recorded"}
-                </p>
-              </div>
-              {job && (
-                <div className="rounded-[12px] border border-black/5 bg-white/75 px-3 py-2">
-                  <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5C564E]">
-                    <BriefcaseBusiness size={12} aria-hidden />
-                    Occupation
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-[#24211D]">{job}</p>
-                </div>
-              )}
-              {grade && (
-                <div className={`rounded-[12px] border px-3 py-2 ${ocr != null && String(ocr) !== given ? "border-[#E4B6A4] bg-[#FDF1EB]" : "border-black/5 bg-white/75"}`}>
-                  <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5C564E]">
-                    <ScanLine size={12} aria-hidden />
-                    OCR Total
-                  </p>
-                  <strong className="mt-1 block font-mono text-[15px] font-semibold text-[#24211D] tabular-nums">
-                    {ocr ?? "Unavailable"}
-                  </strong>
-                </div>
-              )}
-              {f === "annual" && given && (
-                <div className="flex flex-col justify-center rounded-[12px] border border-black/5 bg-[#F7F4EE] px-3 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5C564E]">
-                    <ScanLine size={13} aria-hidden />
-                    {fromCertificate ? "Derived from OCR" : "From application"}
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-[#6B655D]">Do you agree with this?</span>
-                </div>
-              )}
+        <div
+          key={f}
+          className={`rounded-[18px] border p-3.5 motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-200 ${state}`}
+        >
+          {/* Full-width aligned data grid (no orphaned flag floating top-right) */}
+          <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className={`rounded-[13px] border border-black/[0.06] bg-white px-3 py-2.5 ${!grade && !job && f !== "annual" ? "sm:col-span-2" : ""}`}>
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5C564E]">
+                <span
+                  className="grid size-5 shrink-0 place-items-center rounded-md"
+                  style={{ backgroundColor: palette.bg, color: palette.ink }}
+                >
+                  <FieldIcon size={11} aria-hidden />
+                </span>
+                {labels[f]}{grade ? " · Form" : ""}
+              </p>
+              <p className="mt-1 font-serif text-[17px] font-semibold leading-tight text-[#24211D]">
+                {format(given) || "Not recorded"}
+              </p>
             </div>
-            {flagButton(f)}
+            {job && (
+              <div className="rounded-[13px] border border-black/[0.06] bg-white px-3 py-2.5">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5C564E]">
+                  <span
+                    className="grid size-5 shrink-0 place-items-center rounded-md"
+                    style={{ backgroundColor: palette.bg, color: palette.ink }}
+                  >
+                    <BriefcaseBusiness size={11} aria-hidden />
+                  </span>
+                  Occupation
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[#24211D]">{job}</p>
+              </div>
+            )}
+            {grade && (
+              <div className={`rounded-[13px] border px-3 py-2.5 ${ocr != null && String(ocr) !== given ? "border-[#E4B6A4] bg-[#FDF1EB]" : "border-black/[0.06] bg-white"}`}>
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5C564E]">
+                  <span
+                    className="grid size-5 shrink-0 place-items-center rounded-md"
+                    style={{ backgroundColor: palette.bg, color: palette.ink }}
+                  >
+                    <ScanLine size={11} aria-hidden />
+                  </span>
+                  OCR Total
+                </p>
+                <strong className="mt-1 block font-mono text-[15px] font-semibold text-[#24211D] tabular-nums">
+                  {ocr ?? "Unavailable"}
+                </strong>
+              </div>
+            )}
+            {f === "annual" && given && (
+              <div className="flex flex-col justify-center rounded-[13px] border border-black/[0.06] bg-white px-3 py-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4F3700]">
+                  <ScanLine size={12} aria-hidden />
+                  {fromCertificate ? "Derived from OCR" : "From application"}
+                </span>
+                <span className="mt-0.5 text-[11px] text-[#6B655D]">Do you agree with this?</span>
+              </div>
+            )}
           </div>
+
           {correcting && !checked && !locked && <label className="mt-3 block text-xs font-semibold text-[#6E2E1C]">
             {given ? "Corrected" : "Enter"} {labels[f].toLowerCase()}
             <input id={f} className={input} aria-invalid={invalid} maxLength={f === "annual" ? 9 : grade ? 4 : 100}
               inputMode={max != null ? "numeric" : "text"} value={value} onChange={e => answer(f, e.target.value)}/>
           </label>}
           {invalid && <p role="alert" className="mt-2 text-xs text-[#792D1B]">Enter a whole number from 0 to {max}.</p>}
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-black/5 pt-2.5">
-            {checked && <span className="mr-auto inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-[#1F4430]">
-              <CircleCheck size={16} className="shrink-0"/>{correcting ? `Confirmed · ${format(value)}` : "Verified & matched"}
-            </span>}
+
+          {/* Bottom status + grouped action cluster (neutral until clicked!) */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-2.5">
+            {checked ? (
+              <span className="mr-auto inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[#DCEEE1] px-2.5 py-1 text-xs font-semibold text-[#1F4430]">
+                <CircleCheck size={14} className="shrink-0"/>{correcting ? `Verified · ${format(value)}` : "Verified"}
+              </span>
+            ) : correcting && given ? (
+              <span className="mr-auto inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6E2E1C]">
+                <span className="size-2 rounded-full bg-[#CF7D63]" aria-hidden />
+                Editing value
+              </span>
+            ) : (
+              <span className="mr-auto inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6B655D]">
+                <span className="size-2 rounded-full bg-[#D4A12A]" aria-hidden />
+                {f === "annual" ? "Needs check · Agree?" : "Needs check"}
+              </span>
+            )}
+
+            {flagButton(f)}
+
             {!locked && <>
               {checked ? <button className={quiet} onClick={() => answer(f, value)}>Change</button> : <>
-                {given && !correcting && <span className="mr-auto text-xs font-medium text-[#5C564E]">{f === "annual" ? "Agree with this amount?" : "Is this correct?"}</span>}
-                <button aria-label={`Confirm ${labels[f]}`} disabled={invalid || !value.trim()}
-                  onClick={() => update({ answers: { ...a, [f]: value.trim() }, confirmed: [...draft.confirmed, f] })}
-                  className={action + " border-[#B9D4C0] bg-[#EEF7F1] text-[#1F4430] hover:bg-[#CEE4D4]"}>
-                  <Check size={15}/>{correcting ? "Confirm" : "Yes"}
-                </button>
                 {given && (correcting
-                  ? <button className={quiet} onClick={() => answer(f, given)}>Use original</button>
-                  : <button className={alert} aria-label={`Correct ${labels[f]}`} onClick={() => {
-                    answer(f, "");
-                    requestAnimationFrame(() => document.getElementById(f)?.focus());
-                  }}><X size={14}/>No</button>)}
+                  ? <button type="button" className={quiet} onClick={() => answer(f, given)}>Use original</button>
+                  : <button
+                      type="button"
+                      aria-label={`Correct ${labels[f]}`}
+                      onClick={() => {
+                        answer(f, "");
+                        requestAnimationFrame(() => document.getElementById(f)?.focus());
+                      }}
+                      className={action + " border-black/15 bg-white text-[#5C564E] hover:border-[#D9947C] hover:bg-[#FDF1EB] hover:text-[#6E2E1C]"}
+                    >
+                      <X size={14}/>No, edit
+                    </button>)}
+                <button
+                  type="button"
+                  aria-label={`Confirm ${labels[f]}`}
+                  disabled={invalid || !value.trim()}
+                  onClick={() => update({ answers: { ...a, [f]: value.trim() }, confirmed: [...draft.confirmed, f] })}
+                  className={action + " border-black/15 bg-white text-[#24211D] hover:border-[#6FA37E] hover:bg-[#EEF7F1] hover:text-[#1F4430]"}
+                >
+                  <Check size={15} strokeWidth={2.3}/>{correcting ? "Save & verify" : "Yes"}
+                </button>
               </>}
             </>}
             {locked && !checked && <span className="text-xs text-[#5C564E]">Not confirmed</span>}
@@ -493,31 +520,22 @@ function Interview({ data, url, onClose }: { data: InterviewDetail; url: string;
             </div>
           </div>
           <div id="call-comments" className="scroll-mt-32 sm:scroll-mt-20">
-            <SurfacePanel title="Comments" subtitle="Call notes and follow-ups in checklist order">
-              <ol className="grid gap-3 sm:grid-cols-2">
-                {steps.map((step, i) => {
-                  const lines = interviewLines(draft, step);
-                  const flags = draft.flags.filter(f => f.step === step);
-                  if (!lines.length && !flags.length) return null;
-                  return <li key={step} className="space-y-2 rounded-[18px] border border-black/10 bg-white p-4">
-                    <h4 className="font-serif text-lg font-semibold">{i+1}. {titles[step]}</h4>
-                    {flags.map((flag, n) => <div key={n} className="flex items-start justify-between gap-2">
-                      <span><Flag size={13} className="mr-1 inline text-[#792D1B]"/>
-                        <mark className="bg-[linear-gradient(transparent_20%,#F8D5BD_20%,#F8D5BD_93%,transparent_93%)] px-1 text-[#6E2E1C]">{flagText(flag)}</mark>
-                      </span>
-                      {!locked && <button aria-label={`Remove flag ${flagText(flag)}`} onClick={() => update({ flags: draft.flags.filter(f => f !== flag), done: draft.done })}><X size={15}/></button>}
-                    </div>)}
-                    {lines.map((line, j) => <p key={j} className="whitespace-pre-line text-xs leading-relaxed text-[#5C564E]">{line}</p>)}
-                  </li>;
-                })}
-              </ol>
-              {!locked && <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-black/10 pt-4">
-                <span className="mr-auto self-center text-xs text-[#5C564E]">{dirty ? "Unsaved · Hold to resume later" : "Complete all five steps to approve"}</span>
-                <button className={quiet} onClick={() => open("hold")}>Hold</button>
-                <button className={alert} onClick={() => open("flag")}><Flag size={14}/> Flag for review</button>
-                <button className={quiet} onClick={() => open("reject")}>Reject</button>
-                <button className={primary} disabled={draft.done.length !== steps.length} onClick={() => open("approve")}><Check size={15}/>Approve</button>
-              </div>}
+            <SurfacePanel title="Comments">
+              <InterviewComments draft={draft} limits={data.limits} select={select}
+                removeFlag={locked ? undefined : flag => update({ flags: draft.flags.filter(f => f !== flag), done: draft.done })}/>
+              {!locked && (
+                <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-black/10 pt-4">
+                  <span className="mr-auto self-center text-xs text-[#5C564E]">
+                    {dirty ? "Unsaved · Hold to resume later" : "Complete all five steps to approve"}
+                  </span>
+                  <button className={quiet} onClick={() => open("hold")}>Hold</button>
+                  <button className={alert} onClick={() => open("flag")}><Flag size={14}/> Flag for review</button>
+                  <button className={quiet} onClick={() => open("reject")}>Reject</button>
+                  <button className={primary} disabled={draft.done.length !== steps.length} onClick={() => open("approve")}>
+                    <Check size={15}/>Approve
+                  </button>
+                </div>
+              )}
             </SurfacePanel>
           </div>
         </div>

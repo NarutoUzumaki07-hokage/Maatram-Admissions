@@ -41,16 +41,16 @@ export async function GET(request: Request) {
 
     // Keep the queue view authoritative. OCR success alone is not approval.
     const { rows } = await pool.query(`
-      SELECT a.id::text AS id, a.full_name, a.preferred_stream,
+      SELECT a.id::text AS id, a.source_key, a.submitted_at, a.received_at, a.full_name, a.preferred_stream,
         a.date_of_birth::text AS date_of_birth, a.gender, a.aadhaar_last4,
         a.mobile, a.email, a.community, a.nationality, a.blood_group,
-        a.father_name, a.father_occupation, a.mother_name, a.mother_occupation,
+        a.father_name, a.father_occupation, a.father_mobile, a.mother_name, a.mother_occupation, a.mother_mobile,
         a.guardian_details, a.annual_family_income::float8 AS annual_family_income,
         a.sibling_count, a.sibling_details,
         a.street, a.village_town,
         coalesce(nullif(trim(a.district), ''), 'Unspecified') AS district,
-        a.state, a.pincode, a.permanent_address,
-        q.queue, q.ocr_state, q.on_hold, a.confirmed_total, a.total_source, a.eligibility, a.stage,
+        a.state, a.pincode, a.same_address, a.permanent_address,
+        q.queue, q.ocr_state, a.review_state, q.on_hold, a.confirmed_total, a.total_source, a.eligibility, a.stage,
         a.version::text AS version, a.approved_at, a.approved_by,
         (SELECT details->>'engine' FROM events WHERE application_id = a.id AND action IN ('assessed','ocr_failed') ORDER BY occurred_at DESC LIMIT 1) AS ocr_engine,
         ac.reported_total, ac.maximum_marks,
@@ -71,15 +71,17 @@ export async function GET(request: Request) {
               )
               FROM subject_marks sm WHERE sm.application_id = a.id ORDER BY sm.grade, sm.subject_slot) AS subjects,
         ARRAY(SELECT json_build_object(
-                'id', c.id::text, 'field_path', c.field_path, 'result', c.result,
+                'id', c.id::text, 'job_id', c.job_id::text, 'page', c.page,
+                'field_path', c.field_path, 'result', c.result,
                 'form_value', c.form_value, 'extracted_value', c.extracted_value,
-                'confidence', c.confidence::float8, 'severity', c.severity,
-                'resolved_at', c.resolved_at
+                'confidence', c.confidence::float8, 'bbox', c.bbox, 'severity', c.severity,
+                'resolved_by', c.resolved_by, 'resolved_at', c.resolved_at,
+                'resolution', c.resolution, 'checked_at', c.checked_at
               )
               FROM checks c WHERE c.application_id = a.id ORDER BY c.id) AS checks,
         ARRAY(SELECT json_build_object(
-                'id', d.id::text, 'kind', d.kind, 'availability', d.availability,
-                'drive_file_id', d.drive_file_id, 'state', j.state,
+                'id', d.id::text, 'kind', d.kind, 'slot', d.slot, 'availability', d.availability,
+                'drive_file_id', d.drive_file_id, 'drive_revision', d.drive_revision, 'state', j.state,
                 'confidence', (SELECT min(confidence)::float8 FROM ocr_pages WHERE job_id = j.id),
                 'ocr_pages', COALESCE((
                   SELECT json_agg(json_build_object(

@@ -39,7 +39,7 @@
       "approved_by": "super_admin",
       "reported_total": 564,
       "maximum_marks": 600,
-      "percent": 94.0,
+      "percent": 94,
       "imported_at": "2026-12-19T08:15:00.000Z",
       "issues": [],
       "academics": [
@@ -63,7 +63,7 @@
           "subject_group": "Engineering",
           "reported_total": 564,
           "maximum_marks": 600,
-          "percentage": 94.0
+          "percentage": 94
         }
       ],
       "subjects": [
@@ -275,7 +275,7 @@
           "subject_group": null,
           "reported_total": 455,
           "maximum_marks": 500,
-          "percentage": 91.0
+          "percentage": 91
         },
         {
           "grade": 12,
@@ -944,7 +944,7 @@
           "subject_group": null,
           "reported_total": 460,
           "maximum_marks": 500,
-          "percentage": 92.0
+          "percentage": 92
         },
         {
           "grade": 12,
@@ -1167,7 +1167,7 @@
           "subject_group": null,
           "reported_total": 435,
           "maximum_marks": 500,
-          "percentage": 87.0
+          "percentage": 87
         },
         {
           "grade": 12,
@@ -1380,7 +1380,7 @@
       "percent": 88.67,
       "imported_at": "2026-12-19T08:15:00.000Z",
       "issues": [
-        "marks12.total \u00b7 mismatch"
+        "marks12.total · mismatch"
       ],
       "academics": [
         {
@@ -1392,7 +1392,7 @@
           "subject_group": null,
           "reported_total": 440,
           "maximum_marks": 500,
-          "percentage": 88.0
+          "percentage": 88
         },
         {
           "grade": 12,
@@ -1615,7 +1615,7 @@
       "percent": 86.33,
       "imported_at": "2026-12-19T08:15:00.000Z",
       "issues": [
-        "income_certificate \u00b7 missing"
+        "income_certificate · missing"
       ],
       "academics": [
         {
@@ -1841,7 +1841,7 @@
       "percent": 84.33,
       "imported_at": "2026-12-19T08:15:00.000Z",
       "issues": [
-        "aadhaar.last4 \u00b7 mismatch"
+        "aadhaar.last4 · mismatch"
       ],
       "academics": [
         {
@@ -2073,7 +2073,7 @@
       "approved_by": null,
       "reported_total": 462,
       "maximum_marks": 600,
-      "percent": 77.0,
+      "percent": 77,
       "imported_at": "2026-12-19T08:15:00.000Z",
       "issues": [
         "Confirmed marks below 490"
@@ -2088,7 +2088,7 @@
           "subject_group": null,
           "reported_total": 390,
           "maximum_marks": 500,
-          "percentage": 78.0
+          "percentage": 78
         },
         {
           "grade": 12,
@@ -2099,7 +2099,7 @@
           "subject_group": "Engineering",
           "reported_total": 462,
           "maximum_marks": 600,
-          "percentage": 77.0
+          "percentage": 77
         }
       ],
       "subjects": [
@@ -2298,7 +2298,7 @@
       "approved_by": null,
       "reported_total": 474,
       "maximum_marks": 600,
-      "percent": 79.0,
+      "percent": 79,
       "imported_at": "2026-12-19T08:15:00.000Z",
       "issues": [
         "Confirmed marks below 490"
@@ -2324,7 +2324,7 @@
           "subject_group": "Arts",
           "reported_total": 474,
           "maximum_marks": 600,
-          "percentage": 79.0
+          "percentage": 79
         }
       ],
       "subjects": [
@@ -2523,7 +2523,7 @@
       "approved_by": null,
       "reported_total": 540,
       "maximum_marks": 600,
-      "percent": 90.0,
+      "percent": 90,
       "imported_at": "2026-12-19T08:15:00.000Z",
       "issues": [],
       "academics": [
@@ -2547,7 +2547,7 @@
           "subject_group": "Engineering",
           "reported_total": 540,
           "maximum_marks": 600,
-          "percentage": 90.0
+          "percentage": 90
         }
       ],
       "subjects": [
@@ -2707,13 +2707,470 @@
         }
       ]
     },
-    {"id":"9101","full_name":"Asha K.","gender":"Female","district":"Chennai","mobile":"0000009101","preferred_stream":"Arts","queue":"all_clear","stage":"tele_verification_ready","ocr_state":"successful","on_hold":false,"confirmed_total":510,"maximum_marks":600,"reported_total":510,"percent":85,"imported_at":null,"approved_at":null,"approved_by":null,"documents":[],"issues":[],"academics":[{"grade":10,"board":"State Board","school":"Model Higher Secondary School","reported_total":430,"maximum_marks":500},{"grade":12,"board":"State Board","school":"Model Higher Secondary School","reported_total":510,"maximum_marks":600}],"checks":[{"field_path":"income_certificate.income","result":"match","form_value":"144000","extracted_value":"144000","severity":"none","confidence":95,"resolved_at":null},{"field_path":"marks10.total","result":"mismatch","form_value":"430","extracted_value":"438","severity":"none","confidence":94,"resolved_at":null},{"field_path":"marks12.total","result":"match","form_value":"510","extracted_value":"510","severity":"none","confidence":94,"resolved_at":null}],"subjects":[],"father_name":"Kannan","mother_name":"Devi","father_occupation":"Driver","mother_occupation":"Tailor","parent_status":"Both parents","annual_family_income":144000,"sibling_count":0},
-    {"id":"9102","full_name":"Arun S.","gender":"Male","district":"Salem","mobile":"0000009102","preferred_stream":"Engineering","queue":"all_clear","stage":"tele_verification_ready","ocr_state":"successful","on_hold":false,"confirmed_total":511,"maximum_marks":600,"reported_total":511,"percent":85.17,"imported_at":null,"approved_at":null,"approved_by":null,"documents":[],"issues":[],"academics":[{"grade":10,"board":"State Board","school":"Model Higher Secondary School","reported_total":431,"maximum_marks":500},{"grade":12,"board":"State Board","school":"Model Higher Secondary School","reported_total":511,"maximum_marks":600}],"checks":[{"field_path":"marks10.total","result":"match","form_value":"431","extracted_value":"431","severity":"none","confidence":94,"resolved_at":null},{"field_path":"marks12.total","result":"match","form_value":"511","extracted_value":"511","severity":"none","confidence":94,"resolved_at":null}],"subjects":[],"father_name":null,"mother_name":"Kala","father_occupation":null,"mother_occupation":"Tailor","parent_status":"Mother only","annual_family_income":84000,"sibling_count":1},
-    {"id":"9103","full_name":"Vidhya R.","gender":"Female","district":"Madurai","mobile":"0000009103","preferred_stream":"Arts","queue":"all_clear","stage":"tele_verification_ready","ocr_state":"successful","on_hold":false,"confirmed_total":512,"maximum_marks":600,"reported_total":512,"percent":85.33,"imported_at":null,"approved_at":null,"approved_by":null,"documents":[],"issues":[],"academics":[{"grade":10,"board":"State Board","school":"Model Higher Secondary School","reported_total":432,"maximum_marks":500},{"grade":12,"board":"State Board","school":"Model Higher Secondary School","reported_total":512,"maximum_marks":600}],"checks":[{"field_path":"marks10.total","result":"match","form_value":"432","extracted_value":"432","severity":"none","confidence":94,"resolved_at":null},{"field_path":"marks12.total","result":"match","form_value":"512","extracted_value":"512","severity":"none","confidence":94,"resolved_at":null}],"subjects":[],"father_name":"Suresh","mother_name":"Vani","father_occupation":"Driver","mother_occupation":"Tailor","parent_status":"Both parents","annual_family_income":144000,"sibling_count":2},
-    {"id":"9104","full_name":"Harish P.","gender":"Male","district":"Coimbatore","mobile":"0000009104","preferred_stream":"Engineering","queue":"all_clear","stage":"tele_verification_ready","ocr_state":"successful","on_hold":false,"confirmed_total":513,"maximum_marks":600,"reported_total":513,"percent":85.5,"imported_at":null,"approved_at":null,"approved_by":null,"documents":[],"issues":[],"academics":[{"grade":10,"board":"State Board","school":"Model Higher Secondary School","reported_total":433,"maximum_marks":500},{"grade":12,"board":"State Board","school":"Model Higher Secondary School","reported_total":513,"maximum_marks":600}],"checks":[{"field_path":"marks10.total","result":"match","form_value":"433","extracted_value":"433","severity":"none","confidence":94,"resolved_at":null},{"field_path":"marks12.total","result":"match","form_value":"513","extracted_value":"513","severity":"none","confidence":94,"resolved_at":null}],"subjects":[],"father_name":"Pandian","mother_name":"Chitra","father_occupation":"Driver","mother_occupation":"Tailor","parent_status":"Both parents","annual_family_income":144000,"sibling_count":0},
-    {"id":"9105","full_name":"Meera N.","gender":"Female","district":"Erode","mobile":"0000009105","preferred_stream":"Arts","queue":"all_clear","stage":"tele_verification_ready","ocr_state":"successful","on_hold":false,"confirmed_total":514,"maximum_marks":600,"reported_total":514,"percent":85.67,"imported_at":null,"approved_at":null,"approved_by":null,"documents":[],"issues":[],"academics":[{"grade":10,"board":"State Board","school":"Model Higher Secondary School","reported_total":434,"maximum_marks":500},{"grade":12,"board":"State Board","school":"Model Higher Secondary School","reported_total":514,"maximum_marks":600}],"checks":[{"field_path":"marks10.total","result":"match","form_value":"434","extracted_value":"434","severity":"none","confidence":94,"resolved_at":null},{"field_path":"marks12.total","result":"match","form_value":"514","extracted_value":"514","severity":"none","confidence":94,"resolved_at":null}],"subjects":[],"father_name":"Naveen","mother_name":"Uma","father_occupation":"Driver","mother_occupation":"Tailor","parent_status":"Both parents","annual_family_income":144000,"sibling_count":1},
-    {"id":"9106","full_name":"Ajay M.","gender":"Male","district":"Chennai","mobile":"0000009106","preferred_stream":"Engineering","queue":"all_clear","stage":"tele_verification_ready","ocr_state":"successful","on_hold":false,"confirmed_total":515,"maximum_marks":600,"reported_total":515,"percent":85.83,"imported_at":null,"approved_at":null,"approved_by":null,"documents":[],"issues":[],"academics":[{"grade":10,"board":"State Board","school":"Model Higher Secondary School","reported_total":435,"maximum_marks":500},{"grade":12,"board":"State Board","school":"Model Higher Secondary School","reported_total":515,"maximum_marks":600}],"checks":[{"field_path":"marks10.total","result":"match","form_value":"435","extracted_value":"435","severity":"none","confidence":94,"resolved_at":null},{"field_path":"marks12.total","result":"match","form_value":"515","extracted_value":"515","severity":"none","confidence":94,"resolved_at":null}],"subjects":[],"father_name":"Mani","mother_name":"Revathi","father_occupation":"Driver","mother_occupation":"Tailor","parent_status":"Both parents","annual_family_income":144000,"sibling_count":2},
-    {"id":"9107","full_name":"Anu V.","gender":"Female","district":"Madurai","mobile":"0000009107","preferred_stream":"Arts","queue":"all_clear","stage":"tele_verification_ready","ocr_state":"successful","on_hold":false,"confirmed_total":516,"maximum_marks":600,"reported_total":516,"percent":86,"imported_at":null,"approved_at":null,"approved_by":null,"documents":[],"issues":[],"academics":[{"grade":10,"board":"State Board","school":"Model Higher Secondary School","reported_total":436,"maximum_marks":500},{"grade":12,"board":"State Board","school":"Model Higher Secondary School","reported_total":516,"maximum_marks":600}],"checks":[{"field_path":"marks10.total","result":"match","form_value":"436","extracted_value":"436","severity":"none","confidence":94,"resolved_at":null},{"field_path":"marks12.total","result":"match","form_value":"516","extracted_value":"516","severity":"none","confidence":94,"resolved_at":null}],"subjects":[],"father_name":"Velu","mother_name":"Kavitha","father_occupation":"Driver","mother_occupation":"Tailor","parent_status":"Both parents","annual_family_income":144000,"sibling_count":0}
+    {
+      "id": "9101",
+      "full_name": "Asha K.",
+      "gender": "Female",
+      "district": "Chennai",
+      "mobile": "0000009101",
+      "preferred_stream": "Arts",
+      "queue": "all_clear",
+      "stage": "tele_verification_ready",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 510,
+      "maximum_marks": 600,
+      "reported_total": 510,
+      "percent": 85,
+      "imported_at": null,
+      "approved_at": null,
+      "approved_by": null,
+      "documents": [],
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 430,
+          "maximum_marks": 500
+        },
+        {
+          "grade": 12,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 510,
+          "maximum_marks": 600
+        }
+      ],
+      "checks": [
+        {
+          "field_path": "income_certificate.income",
+          "result": "match",
+          "form_value": "144000",
+          "extracted_value": "144000",
+          "severity": "none",
+          "confidence": 95,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks10.total",
+          "result": "mismatch",
+          "form_value": "430",
+          "extracted_value": "438",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks12.total",
+          "result": "match",
+          "form_value": "510",
+          "extracted_value": "510",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        }
+      ],
+      "subjects": [],
+      "father_name": "Kannan",
+      "mother_name": "Devi",
+      "father_occupation": "Driver",
+      "mother_occupation": "Tailor",
+      "parent_status": "Both parents",
+      "annual_family_income": 144000,
+      "sibling_count": 0
+    },
+    {
+      "id": "9102",
+      "full_name": "Arun S.",
+      "gender": "Male",
+      "district": "Salem",
+      "mobile": "0000009102",
+      "preferred_stream": "Engineering",
+      "queue": "all_clear",
+      "stage": "tele_verification_ready",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 511,
+      "maximum_marks": 600,
+      "reported_total": 511,
+      "percent": 85.17,
+      "imported_at": null,
+      "approved_at": null,
+      "approved_by": null,
+      "documents": [],
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 431,
+          "maximum_marks": 500
+        },
+        {
+          "grade": 12,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 511,
+          "maximum_marks": 600
+        }
+      ],
+      "checks": [
+        {
+          "field_path": "marks10.total",
+          "result": "match",
+          "form_value": "431",
+          "extracted_value": "431",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks12.total",
+          "result": "match",
+          "form_value": "511",
+          "extracted_value": "511",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        }
+      ],
+      "subjects": [],
+      "father_name": null,
+      "mother_name": "Kala",
+      "father_occupation": null,
+      "mother_occupation": "Tailor",
+      "parent_status": "Mother only",
+      "annual_family_income": 84000,
+      "sibling_count": 1
+    },
+    {
+      "id": "9103",
+      "full_name": "Vidhya R.",
+      "gender": "Female",
+      "district": "Madurai",
+      "mobile": "0000009103",
+      "preferred_stream": "Arts",
+      "queue": "all_clear",
+      "stage": "tele_verification_ready",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 512,
+      "maximum_marks": 600,
+      "reported_total": 512,
+      "percent": 85.33,
+      "imported_at": null,
+      "approved_at": null,
+      "approved_by": null,
+      "documents": [],
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 432,
+          "maximum_marks": 500
+        },
+        {
+          "grade": 12,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 512,
+          "maximum_marks": 600
+        }
+      ],
+      "checks": [
+        {
+          "field_path": "marks10.total",
+          "result": "match",
+          "form_value": "432",
+          "extracted_value": "432",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks12.total",
+          "result": "match",
+          "form_value": "512",
+          "extracted_value": "512",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        }
+      ],
+      "subjects": [],
+      "father_name": "Suresh",
+      "mother_name": "Vani",
+      "father_occupation": "Driver",
+      "mother_occupation": "Tailor",
+      "parent_status": "Both parents",
+      "annual_family_income": 144000,
+      "sibling_count": 2
+    },
+    {
+      "id": "9104",
+      "full_name": "Harish P.",
+      "gender": "Male",
+      "district": "Coimbatore",
+      "mobile": "0000009104",
+      "preferred_stream": "Engineering",
+      "queue": "all_clear",
+      "stage": "tele_verification_ready",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 513,
+      "maximum_marks": 600,
+      "reported_total": 513,
+      "percent": 85.5,
+      "imported_at": null,
+      "approved_at": null,
+      "approved_by": null,
+      "documents": [],
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 433,
+          "maximum_marks": 500
+        },
+        {
+          "grade": 12,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 513,
+          "maximum_marks": 600
+        }
+      ],
+      "checks": [
+        {
+          "field_path": "marks10.total",
+          "result": "match",
+          "form_value": "433",
+          "extracted_value": "433",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks12.total",
+          "result": "match",
+          "form_value": "513",
+          "extracted_value": "513",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        }
+      ],
+      "subjects": [],
+      "father_name": "Pandian",
+      "mother_name": "Chitra",
+      "father_occupation": "Driver",
+      "mother_occupation": "Tailor",
+      "parent_status": "Both parents",
+      "annual_family_income": 144000,
+      "sibling_count": 0
+    },
+    {
+      "id": "9105",
+      "full_name": "Meera N.",
+      "gender": "Female",
+      "district": "Erode",
+      "mobile": "0000009105",
+      "preferred_stream": "Arts",
+      "queue": "all_clear",
+      "stage": "tele_verification_ready",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 514,
+      "maximum_marks": 600,
+      "reported_total": 514,
+      "percent": 85.67,
+      "imported_at": null,
+      "approved_at": null,
+      "approved_by": null,
+      "documents": [],
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 434,
+          "maximum_marks": 500
+        },
+        {
+          "grade": 12,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 514,
+          "maximum_marks": 600
+        }
+      ],
+      "checks": [
+        {
+          "field_path": "marks10.total",
+          "result": "match",
+          "form_value": "434",
+          "extracted_value": "434",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks12.total",
+          "result": "match",
+          "form_value": "514",
+          "extracted_value": "514",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        }
+      ],
+      "subjects": [],
+      "father_name": "Naveen",
+      "mother_name": "Uma",
+      "father_occupation": "Driver",
+      "mother_occupation": "Tailor",
+      "parent_status": "Both parents",
+      "annual_family_income": 144000,
+      "sibling_count": 1
+    },
+    {
+      "id": "9106",
+      "full_name": "Ajay M.",
+      "gender": "Male",
+      "district": "Chennai",
+      "mobile": "0000009106",
+      "preferred_stream": "Engineering",
+      "queue": "all_clear",
+      "stage": "tele_verification_ready",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 515,
+      "maximum_marks": 600,
+      "reported_total": 515,
+      "percent": 85.83,
+      "imported_at": null,
+      "approved_at": null,
+      "approved_by": null,
+      "documents": [],
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 435,
+          "maximum_marks": 500
+        },
+        {
+          "grade": 12,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 515,
+          "maximum_marks": 600
+        }
+      ],
+      "checks": [
+        {
+          "field_path": "marks10.total",
+          "result": "match",
+          "form_value": "435",
+          "extracted_value": "435",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks12.total",
+          "result": "match",
+          "form_value": "515",
+          "extracted_value": "515",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        }
+      ],
+      "subjects": [],
+      "father_name": "Mani",
+      "mother_name": "Revathi",
+      "father_occupation": "Driver",
+      "mother_occupation": "Tailor",
+      "parent_status": "Both parents",
+      "annual_family_income": 144000,
+      "sibling_count": 2
+    },
+    {
+      "id": "9107",
+      "full_name": "Anu V.",
+      "gender": "Female",
+      "district": "Madurai",
+      "mobile": "0000009107",
+      "preferred_stream": "Arts",
+      "queue": "all_clear",
+      "stage": "tele_verification_ready",
+      "ocr_state": "successful",
+      "on_hold": false,
+      "confirmed_total": 516,
+      "maximum_marks": 600,
+      "reported_total": 516,
+      "percent": 86,
+      "imported_at": null,
+      "approved_at": null,
+      "approved_by": null,
+      "documents": [],
+      "issues": [],
+      "academics": [
+        {
+          "grade": 10,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 436,
+          "maximum_marks": 500
+        },
+        {
+          "grade": 12,
+          "board": "State Board",
+          "school": "Model Higher Secondary School",
+          "reported_total": 516,
+          "maximum_marks": 600
+        }
+      ],
+      "checks": [
+        {
+          "field_path": "marks10.total",
+          "result": "match",
+          "form_value": "436",
+          "extracted_value": "436",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        },
+        {
+          "field_path": "marks12.total",
+          "result": "match",
+          "form_value": "516",
+          "extracted_value": "516",
+          "severity": "none",
+          "confidence": 94,
+          "resolved_at": null
+        }
+      ],
+      "subjects": [],
+      "father_name": "Velu",
+      "mother_name": "Kavitha",
+      "father_occupation": "Driver",
+      "mother_occupation": "Tailor",
+      "parent_status": "Both parents",
+      "annual_family_income": 144000,
+      "sibling_count": 0
+    }
   ],
   "health": {
     "checked_at": "2026-12-22T07:20:00.000Z",
@@ -2777,7 +3234,7 @@
           "subject_group": "Engineering",
           "reported_total": 564,
           "maximum_marks": 600,
-          "percentage": 94.0
+          "percentage": 94
         }
       ],
       "applicant_documents": [
@@ -2849,7 +3306,7 @@
           "subject_group": null,
           "reported_total": 455,
           "maximum_marks": 500,
-          "percentage": 91.0
+          "percentage": 91
         },
         {
           "grade": 12,
@@ -3098,7 +3555,7 @@
           "subject_group": null,
           "reported_total": 460,
           "maximum_marks": 500,
-          "percentage": 92.0
+          "percentage": 92
         },
         {
           "grade": 12,
@@ -3181,7 +3638,7 @@
           "subject_group": null,
           "reported_total": 435,
           "maximum_marks": 500,
-          "percentage": 87.0
+          "percentage": 87
         },
         {
           "grade": 12,
@@ -3264,7 +3721,7 @@
           "subject_group": null,
           "reported_total": 440,
           "maximum_marks": 500,
-          "percentage": 88.0
+          "percentage": 88
         },
         {
           "grade": 12,
@@ -3507,7 +3964,7 @@
           "subject_group": null,
           "reported_total": 390,
           "maximum_marks": 500,
-          "percentage": 78.0
+          "percentage": 78
         },
         {
           "grade": 12,
@@ -3518,7 +3975,7 @@
           "subject_group": "Engineering",
           "reported_total": 462,
           "maximum_marks": 600,
-          "percentage": 77.0
+          "percentage": 77
         }
       ],
       "applicant_documents": [
@@ -3601,7 +4058,7 @@
           "subject_group": "Arts",
           "reported_total": 474,
           "maximum_marks": 600,
-          "percentage": 79.0
+          "percentage": 79
         }
       ],
       "applicant_documents": [
@@ -3684,7 +4141,7 @@
           "subject_group": "Engineering",
           "reported_total": 540,
           "maximum_marks": 600,
-          "percentage": 90.0
+          "percentage": 90
         }
       ],
       "applicant_documents": [
@@ -3898,11 +4355,61 @@
       "endTime": "14:00",
       "color": "plum"
     },
-    {"id": "slot-demo-0", "volunteerId": "vol-demo-tv", "volunteerName": "Ananya M.", "phone": "0000000100", "email": "volunteer@example.test", "date": "2026-12-21", "startTime": "10:00", "endTime": "11:00", "color": "sage"},
-    {"id": "slot-demo-1", "volunteerId": "vol-demo-tv", "volunteerName": "Ananya M.", "phone": "0000000100", "email": "volunteer@example.test", "date": "2026-12-22", "startTime": "11:00", "endTime": "12:00", "color": "sage"},
-    {"id": "slot-demo-2", "volunteerId": "vol-demo-tv", "volunteerName": "Ananya M.", "phone": "0000000100", "email": "volunteer@example.test", "date": "2026-12-23", "startTime": "14:00", "endTime": "16:00", "color": "blue"},
-    {"id": "slot-demo-3", "volunteerId": "vol-demo-tv", "volunteerName": "Ananya M.", "phone": "0000000100", "email": "volunteer@example.test", "date": "2026-12-24", "startTime": "10:00", "endTime": "12:00", "color": "lavender"},
-    {"id": "slot-demo-4", "volunteerId": "vol-demo-tv", "volunteerName": "Ananya M.", "phone": "0000000100", "email": "volunteer@example.test", "date": "2026-12-26", "startTime": "17:00", "endTime": "18:00", "color": "ochre"}
+    {
+      "id": "slot-demo-0",
+      "volunteerId": "vol-demo-tv",
+      "volunteerName": "Ananya M.",
+      "phone": "0000000100",
+      "email": "volunteer@example.test",
+      "date": "2026-12-21",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "color": "sage"
+    },
+    {
+      "id": "slot-demo-1",
+      "volunteerId": "vol-demo-tv",
+      "volunteerName": "Ananya M.",
+      "phone": "0000000100",
+      "email": "volunteer@example.test",
+      "date": "2026-12-22",
+      "startTime": "11:00",
+      "endTime": "12:00",
+      "color": "sage"
+    },
+    {
+      "id": "slot-demo-2",
+      "volunteerId": "vol-demo-tv",
+      "volunteerName": "Ananya M.",
+      "phone": "0000000100",
+      "email": "volunteer@example.test",
+      "date": "2026-12-23",
+      "startTime": "14:00",
+      "endTime": "16:00",
+      "color": "blue"
+    },
+    {
+      "id": "slot-demo-3",
+      "volunteerId": "vol-demo-tv",
+      "volunteerName": "Ananya M.",
+      "phone": "0000000100",
+      "email": "volunteer@example.test",
+      "date": "2026-12-24",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "color": "lavender"
+    },
+    {
+      "id": "slot-demo-4",
+      "volunteerId": "vol-demo-tv",
+      "volunteerName": "Ananya M.",
+      "phone": "0000000100",
+      "email": "volunteer@example.test",
+      "date": "2026-12-26",
+      "startTime": "17:00",
+      "endTime": "18:00",
+      "color": "ochre"
+    }
   ],
   "tvScheduleAssignments": [
     {
@@ -3929,13 +4436,62 @@
       "status": "completed",
       "assignedAt": "2026-12-22T07:15:00.000Z"
     },
-    {"id": "asgn-demo-9101", "applicationId": "9101", "slotId": "slot-demo-2", "volunteerName": "Ananya M.", "status": "assigned", "assignedAt": "2026-12-23T03:00:00.000Z"},
-    {"id": "asgn-demo-9102", "applicationId": "9102", "slotId": "slot-demo-2", "volunteerName": "Ananya M.", "status": "follow_up", "assignedAt": "2026-12-23T03:00:00.000Z"},
-    {"id": "asgn-demo-9103", "applicationId": "9103", "slotId": "slot-demo-2", "volunteerName": "Ananya M.", "status": "assigned", "assignedAt": "2026-12-23T03:00:00.000Z"},
-    {"id": "asgn-demo-9104", "applicationId": "9104", "slotId": "slot-demo-3", "volunteerName": "Ananya M.", "status": "assigned", "assignedAt": "2026-12-24T03:00:00.000Z"},
-    {"id": "asgn-demo-9105", "applicationId": "9105", "slotId": "slot-demo-3", "volunteerName": "Ananya M.", "status": "assigned", "assignedAt": "2026-12-24T03:00:00.000Z"},
-    {"id": "asgn-demo-9106", "applicationId": "9106", "slotId": "slot-demo-0", "volunteerName": "Ananya M.", "status": "completed", "assignedAt": "2026-12-21T03:00:00.000Z"},
-    {"id": "asgn-demo-9107", "applicationId": "9107", "slotId": "slot-demo-1", "volunteerName": "Ananya M.", "status": "completed", "assignedAt": "2026-12-22T03:00:00.000Z"}
+    {
+      "id": "asgn-demo-9101",
+      "applicationId": "9101",
+      "slotId": "slot-demo-2",
+      "volunteerName": "Ananya M.",
+      "status": "completed",
+      "assignedAt": "2026-12-23T03:00:00.000Z"
+    },
+    {
+      "id": "asgn-demo-9102",
+      "applicationId": "9102",
+      "slotId": "slot-demo-2",
+      "volunteerName": "Ananya M.",
+      "status": "completed",
+      "assignedAt": "2026-12-23T03:00:00.000Z"
+    },
+    {
+      "id": "asgn-demo-9103",
+      "applicationId": "9103",
+      "slotId": "slot-demo-2",
+      "volunteerName": "Ananya M.",
+      "status": "assigned",
+      "assignedAt": "2026-12-23T03:00:00.000Z"
+    },
+    {
+      "id": "asgn-demo-9104",
+      "applicationId": "9104",
+      "slotId": "slot-demo-3",
+      "volunteerName": "Ananya M.",
+      "status": "assigned",
+      "assignedAt": "2026-12-24T03:00:00.000Z"
+    },
+    {
+      "id": "asgn-demo-9105",
+      "applicationId": "9105",
+      "slotId": "slot-demo-3",
+      "volunteerName": "Ananya M.",
+      "status": "assigned",
+      "assignedAt": "2026-12-24T03:00:00.000Z"
+    },
+    {
+      "id": "asgn-demo-9106",
+      "applicationId": "9106",
+      "slotId": "slot-demo-0",
+      "volunteerName": "Ananya M.",
+      "status": "completed",
+      "assignedAt": "2026-12-21T03:00:00.000Z"
+    },
+    {
+      "id": "asgn-demo-9107",
+      "applicationId": "9107",
+      "slotId": "slot-demo-1",
+      "volunteerName": "Ananya M.",
+      "status": "completed",
+      "assignedAt": "2026-12-22T03:00:00.000Z"
+    }
   ],
   "volunteers": [
     {
@@ -3992,7 +4548,15 @@
       "active": true,
       "joinedAt": "2026-12-13T16:00:00.000Z"
     },
-    {"id": "vol-demo-tv", "name": "Ananya M.", "phone": "0000000100", "email": "volunteer@example.test", "color": "lavender", "active": true, "joinedAt": "2026-12-01"}
+    {
+      "id": "vol-demo-tv",
+      "name": "Ananya M.",
+      "phone": "0000000100",
+      "email": "volunteer@example.test",
+      "color": "lavender",
+      "active": true,
+      "joinedAt": "2026-12-01"
+    }
   ],
   "volunteerComments": [
     {
@@ -4245,7 +4809,7 @@
       "monthlyRevenueText": "Rs. 7,000 / mo (auto driver)",
       "courseChoice": "Engineering (B.Tech IT)",
       "courseReason": "Built small school science projects; eager to study IT.",
-      "schoolingAnswer": "RTE quota covered tuition until 8th; scholarship + relative loan paid 9th\u201312th.",
+      "schoolingAnswer": "RTE quota covered tuition until 8th; scholarship + relative loan paid 9th–12th.",
       "items": [
         {
           "key": "family",
@@ -4427,7 +4991,946 @@
       "updatedAt": "2026-12-22T08:50:00.000Z",
       "version": 1
     },
-    {"applicationId":"9106","volunteerName":"Ananya M.","interview":{"answers":{"parents":"Both parents","father":"Mani","mother":"Revathi","tenth":"435","twelfth":"515","government":"Yes","eligible":"Yes","why":"Seeking mentorship and study support.","course":"Engineering","motivation":"Interested in design","source":"Driving and tailoring","earners":"2","monthly":"12000","annual":"144000","home":"Rental","property":"No","loan":"No"},"done":["family","schooling","course","income","housing"],"confirmed":["annual","father","mother","tenth","twelfth"],"fees":[],"notes":{},"flags":[]},"outcome":"approve","reason":"","decision":"selected","schoolingType":"govt_75","schoolingAnswer":"Seeking mentorship and study support.","housingType":"rental","hasProperties":false,"propertyNote":"","monthlyRevenueText":"12000","courseChoice":"Engineering","courseReason":"Interested in design","items":[{"key":"family","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"marks_totals","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"schooling","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"course","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"income","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"housing","state":"verified","quickReasons":[],"note":"","sendToPv":false}],"extraPvNote":"","decidedBy":"tv_volunteer","updatedAt":"2026-12-21T05:15:00.000Z","version":1,"comments":"Parents — Both parents\nFather’s name — Mani\nMother’s name — Revathi\n10th total — 435\n12th total — 515\nGovernment school throughout classes 6–12? — Yes\nEligible for the 7.5% government school quota? — Yes\nWhy choose Maatram? — Seeking mentorship and study support.\nCourse choice — Engineering\nWhy this course? — Interested in design\nIncome source — Driving and tailoring\nNumber of earners — 2\nMonthly earnings (₹) — 12000\nHome — Rental\nOther property? — No\nBank loans? — No\nStudent lives in a rented house — verify EB card on physical verification visit."},
-    {"applicationId":"9107","volunteerName":"Ananya M.","interview":{"answers":{"parents":"Both parents","father":"Velu","mother":"Kavitha","tenth":"436","twelfth":"516","government":"Yes","eligible":"Yes","why":"Seeking mentorship and study support.","course":"Arts","motivation":"Interested in design","source":"Driving and tailoring","earners":"2","monthly":"12000","annual":"144000","home":"Rental","property":"No","loan":"No"},"done":["family","schooling","course","income","housing"],"confirmed":["annual","father","mother","tenth","twelfth"],"fees":[],"notes":{},"flags":[]},"outcome":"approve","reason":"","decision":"selected","schoolingType":"govt_75","schoolingAnswer":"Seeking mentorship and study support.","housingType":"rental","hasProperties":false,"propertyNote":"","monthlyRevenueText":"12000","courseChoice":"Arts","courseReason":"Interested in design","items":[{"key":"family","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"marks_totals","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"schooling","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"course","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"income","state":"verified","quickReasons":[],"note":"","sendToPv":false},{"key":"housing","state":"verified","quickReasons":[],"note":"","sendToPv":false}],"extraPvNote":"","decidedBy":"tv_volunteer","updatedAt":"2026-12-22T05:15:00.000Z","version":1,"comments":"Parents — Both parents\nFather’s name — Velu\nMother’s name — Kavitha\n10th total — 436\n12th total — 516\nGovernment school throughout classes 6–12? — Yes\nEligible for the 7.5% government school quota? — Yes\nWhy choose Maatram? — Seeking mentorship and study support.\nCourse choice — Arts\nWhy this course? — Interested in design\nIncome source — Driving and tailoring\nNumber of earners — 2\nMonthly earnings (₹) — 12000\nHome — Rental\nOther property? — No\nBank loans? — No\nStudent lives in a rented house — verify EB card on physical verification visit."}
+    {
+      "applicationId": "9106",
+      "volunteerName": "Ananya M.",
+      "interview": {
+        "answers": {
+          "parents": "Both parents",
+          "father": "Mani",
+          "mother": "Revathi",
+          "tenth": "435",
+          "twelfth": "515",
+          "government": "Yes",
+          "eligible": "Yes",
+          "why": "Seeking mentorship and study support.",
+          "course": "Engineering",
+          "motivation": "Interested in design",
+          "source": "Driving and tailoring",
+          "earners": "2",
+          "monthly": "12000",
+          "annual": "144000",
+          "home": "Rental",
+          "property": "No",
+          "loan": "No"
+        },
+        "done": [
+          "family",
+          "schooling",
+          "course",
+          "income",
+          "housing"
+        ],
+        "confirmed": [
+          "annual",
+          "father",
+          "mother",
+          "tenth",
+          "twelfth"
+        ],
+        "fees": [],
+        "notes": {},
+        "flags": []
+      },
+      "outcome": "approve",
+      "reason": "",
+      "decision": "selected",
+      "schoolingType": "govt_75",
+      "schoolingAnswer": "Seeking mentorship and study support.",
+      "housingType": "rental",
+      "hasProperties": false,
+      "propertyNote": "",
+      "monthlyRevenueText": "12000",
+      "courseChoice": "Engineering",
+      "courseReason": "Interested in design",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        }
+      ],
+      "extraPvNote": "",
+      "decidedBy": "tv_volunteer",
+      "updatedAt": "2026-12-21T05:15:00.000Z",
+      "version": 1,
+      "comments": "Parents — Both parents\nFather’s name — Mani\nMother’s name — Revathi\n10th total — 435\n12th total — 515\nGovernment school throughout classes 6–12? — Yes\nEligible for the 7.5% government school quota? — Yes\nWhy choose Maatram? — Seeking mentorship and study support.\nCourse choice — Engineering\nWhy this course? — Interested in design\nIncome source — Driving and tailoring\nNumber of earners — 2\nMonthly earnings (₹) — 12000\nHome — Rental\nOther property? — No\nBank loans? — No\nStudent lives in a rented house — verify EB card on physical verification visit."
+    },
+    {
+      "applicationId": "9107",
+      "volunteerName": "Ananya M.",
+      "interview": {
+        "answers": {
+          "parents": "Both parents",
+          "father": "Velu",
+          "mother": "Kavitha",
+          "tenth": "436",
+          "twelfth": "516",
+          "government": "Yes",
+          "eligible": "Yes",
+          "why": "Seeking mentorship and study support.",
+          "course": "Arts",
+          "motivation": "Interested in design",
+          "source": "Driving and tailoring",
+          "earners": "2",
+          "monthly": "12000",
+          "annual": "144000",
+          "home": "Rental",
+          "property": "No",
+          "loan": "No"
+        },
+        "done": [
+          "family",
+          "schooling",
+          "course",
+          "income",
+          "housing"
+        ],
+        "confirmed": [
+          "annual",
+          "father",
+          "mother",
+          "tenth",
+          "twelfth"
+        ],
+        "fees": [],
+        "notes": {},
+        "flags": []
+      },
+      "outcome": "approve",
+      "reason": "",
+      "decision": "selected",
+      "schoolingType": "govt_75",
+      "schoolingAnswer": "Seeking mentorship and study support.",
+      "housingType": "rental",
+      "hasProperties": false,
+      "propertyNote": "",
+      "monthlyRevenueText": "12000",
+      "courseChoice": "Arts",
+      "courseReason": "Interested in design",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        }
+      ],
+      "extraPvNote": "",
+      "decidedBy": "tv_volunteer",
+      "updatedAt": "2026-12-22T05:15:00.000Z",
+      "version": 1,
+      "comments": "Parents — Both parents\nFather’s name — Velu\nMother’s name — Kavitha\n10th total — 436\n12th total — 516\nGovernment school throughout classes 6–12? — Yes\nEligible for the 7.5% government school quota? — Yes\nWhy choose Maatram? — Seeking mentorship and study support.\nCourse choice — Arts\nWhy this course? — Interested in design\nIncome source — Driving and tailoring\nNumber of earners — 2\nMonthly earnings (₹) — 12000\nHome — Rental\nOther property? — No\nBank loans? — No\nStudent lives in a rented house — verify EB card on physical verification visit."
+    },
+    {
+      "applicationId": "9101",
+      "volunteerName": "Ananya M.",
+      "interview": {
+        "answers": {
+          "father": "Kannan",
+          "mother": "Devi",
+          "tenth": "430",
+          "twelfth": "510",
+          "annual": "144000",
+          "parents": "Both parents alive",
+          "school": "Model Higher Secondary School",
+          "course": "Arts",
+          "government": "Yes",
+          "eligible": "Yes",
+          "why": "testing",
+          "motivation": "testing",
+          "source": "Both parents",
+          "fatherMonthly": "10000",
+          "motherMonthly": "10000",
+          "home": "Rental",
+          "property": "No",
+          "loan": "No"
+        },
+        "confirmed": [
+          "father",
+          "mother",
+          "tenth",
+          "twelfth",
+          "annual"
+        ],
+        "fees": [
+          {
+            "grades": "",
+            "support": ""
+          }
+        ],
+        "done": [
+          "family",
+          "schooling",
+          "course",
+          "income",
+          "housing"
+        ],
+        "notes": {
+          "family": "testing",
+          "schooling": "testing",
+          "course": "hi",
+          "income": "hi",
+          "housing": "testing"
+        },
+        "flags": [
+          {
+            "step": "schooling",
+            "field": "eligible",
+            "reason": "se this"
+          },
+          {
+            "step": "schooling",
+            "field": "why",
+            "reason": "see this"
+          }
+        ]
+      },
+      "outcome": "approve",
+      "reason": "testing",
+      "decision": "selected",
+      "schoolingType": "govt_75",
+      "schoolingAnswer": "testing",
+      "housingType": "rental",
+      "hasProperties": false,
+      "propertyNote": "",
+      "monthlyRevenueText": "",
+      "courseChoice": "Arts",
+      "courseReason": "testing",
+      "items": [
+        {
+          "key": "family",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "testing",
+          "sendToPv": false
+        },
+        {
+          "key": "marks_totals",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "",
+          "sendToPv": false
+        },
+        {
+          "key": "schooling",
+          "state": "doubtful",
+          "quickReasons": [
+            "Eligible for the 7.5% government school quota? — se this",
+            "Why choose Maatram? — see this"
+          ],
+          "note": "testing",
+          "sendToPv": true
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "hi",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "hi",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "testing",
+          "sendToPv": false
+        }
+      ],
+      "extraPvNote": "testing",
+      "decidedBy": "tv_volunteer",
+      "updatedAt": "2026-12-23T10:17:50.931Z",
+      "version": 1,
+      "comments": "Decision note — testing\nEligible for the 7.5% government school quota? — se this\nWhy choose Maatram? — see this\nFather’s name — Kannan\nMother’s name — Devi\nParents status — Both parents alive\ntesting\n10th total — 430\n12th total — 510\nGovernment school throughout classes 6–12? — Yes\nEligible for the 7.5% government school quota? — Yes\nWhy choose Maatram? — testing\ntesting\nCourse choice — Arts\nWhy this course? — testing\nhi\nAnnual family income — ₹1,44,000\nWho earns for the family? — Both parents\nFather’s monthly (₹) — 10000\nMother’s monthly (₹) — 10000\nhi\nHome — Rental\nOther property? — No\nBank loans? — No\nStudent lives in a rented house — verify EB card on physical verification visit.\ntesting"
+    },
+    {
+      "applicationId": "9102",
+      "volunteerName": "Ananya M.",
+      "interview": {
+        "answers": {
+          "father": "test-name",
+          "mother": "Kala",
+          "tenth": "431",
+          "twelfth": "511",
+          "annual": "84000",
+          "parents": "Both parents alive",
+          "school": "Model Higher Secondary School",
+          "course": "Engineering",
+          "government": "Yes",
+          "eligible": "Yes",
+          "why": "test",
+          "motivation": "testing",
+          "source": "Father",
+          "monthly": "10000",
+          "home": "Rental",
+          "property": "No",
+          "loan": "Yes",
+          "loanDetails": "test"
+        },
+        "confirmed": [
+          "mother",
+          "father",
+          "tenth",
+          "twelfth",
+          "annual"
+        ],
+        "fees": [
+          {
+            "grades": "",
+            "support": ""
+          }
+        ],
+        "done": [
+          "family",
+          "schooling",
+          "course",
+          "income",
+          "housing"
+        ],
+        "notes": {
+          "schooling": "test",
+          "course": "Hi",
+          "income": "Hi",
+          "housing": "Hi"
+        },
+        "flags": [
+          {
+            "step": "schooling",
+            "field": "tenth",
+            "reason": "test"
+          },
+          {
+            "step": "schooling",
+            "field": "twelfth",
+            "reason": "tes"
+          },
+          {
+            "step": "family",
+            "field": "father",
+            "reason": "test"
+          }
+        ]
+      },
+      "outcome": "approve",
+      "reason": "testing",
+      "decision": "selected",
+      "schoolingType": "govt_75",
+      "schoolingAnswer": "test",
+      "housingType": "rental",
+      "hasProperties": false,
+      "propertyNote": "test",
+      "monthlyRevenueText": "10000",
+      "courseChoice": "Engineering",
+      "courseReason": "testing",
+      "items": [
+        {
+          "key": "family",
+          "state": "doubtful",
+          "quickReasons": [
+            "Father’s name — test"
+          ],
+          "note": "",
+          "sendToPv": true
+        },
+        {
+          "key": "marks_totals",
+          "state": "doubtful",
+          "quickReasons": [
+            "10th total — test",
+            "12th total — tes"
+          ],
+          "note": "",
+          "sendToPv": true
+        },
+        {
+          "key": "schooling",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "test",
+          "sendToPv": false
+        },
+        {
+          "key": "course",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "Hi",
+          "sendToPv": false
+        },
+        {
+          "key": "income",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "Hi",
+          "sendToPv": false
+        },
+        {
+          "key": "housing",
+          "state": "verified",
+          "quickReasons": [],
+          "note": "Hi",
+          "sendToPv": true
+        }
+      ],
+      "extraPvNote": "testing",
+      "decidedBy": "tv_volunteer",
+      "updatedAt": "2026-12-23T11:41:46.522Z",
+      "version": 1,
+      "comments": "Decision note — testing\n10th total — test\n12th total — tes\nFather’s name — test\nFather’s name — test-name\nMother’s name — Kala\nParents status — Both parents alive\n10th total — 431\n12th total — 511\nGovernment school throughout classes 6–12? — Yes\nEligible for the 7.5% government school quota? — Yes\nWhy choose Maatram? — test\ntest\nCourse choice — Engineering\nWhy this course? — testing\nHi\nAnnual family income — ₹84,000\nWho earns for the family? — Father\nMonthly earnings (₹) — 10000\nHi\nHome — Rental\nOther property? — No\nBank loans? — Yes\nLoan details — test\nStudent lives in a rented house — verify EB card on physical verification visit.\nCheck loan documents during the visit.\nHi"
+    }
+  ],
+  "pvDistricts": [
+    "Ariyalur",
+    "Chengalpattu",
+    "Chennai",
+    "Coimbatore",
+    "Cuddalore",
+    "Dharmapuri",
+    "Dindigul",
+    "Erode",
+    "Kallakurichi",
+    "Kancheepuram",
+    "Kanniyakumari",
+    "Karur",
+    "Krishnagiri",
+    "Madurai",
+    "Mayiladuthurai",
+    "Nagapattinam",
+    "Namakkal",
+    "Nilgiris",
+    "Perambalur",
+    "Pudukkottai",
+    "Ramanathapuram",
+    "Ranipet",
+    "Salem",
+    "Sivaganga",
+    "Tenkasi",
+    "Thanjavur",
+    "Theni",
+    "Thoothukudi",
+    "Tiruchirappalli",
+    "Tirunelveli",
+    "Tirupathur",
+    "Tiruppur",
+    "Tiruvallur",
+    "Tiruvannamalai",
+    "Tiruvarur",
+    "Vellore"
+  ],
+  "pvVolunteers": [
+    {
+      "id": "pv-1",
+      "name": "Priya Raman",
+      "phone": "9840123456",
+      "district": "Chennai",
+      "assignedCount": 4,
+      "pvCount": 19
+    },
+    {
+      "id": "pv-2",
+      "name": "Karthik Sundaram",
+      "phone": "9840234567",
+      "district": "Chennai",
+      "assignedCount": 3,
+      "pvCount": 14
+    },
+    {
+      "id": "pv-3",
+      "name": "Divya Krishnan",
+      "phone": "9840345678",
+      "district": "Coimbatore",
+      "assignedCount": 5,
+      "pvCount": 16
+    },
+    {
+      "id": "pv-4",
+      "name": "Senthil Murugan",
+      "phone": "9840456789",
+      "district": "Salem",
+      "assignedCount": 2,
+      "pvCount": 11
+    },
+    {
+      "id": "pv-5",
+      "name": "Anitha Raj",
+      "phone": "9840567890",
+      "district": "Tiruchirappalli",
+      "assignedCount": 3,
+      "pvCount": 13
+    },
+    {
+      "id": "pv-6",
+      "name": "Vignesh Kumar",
+      "phone": "9840678901",
+      "district": "Erode",
+      "assignedCount": 2,
+      "pvCount": 9
+    },
+    {
+      "id": "pv-7",
+      "name": "Meenakshi S.",
+      "phone": "9840789012",
+      "district": "Vellore",
+      "assignedCount": 4,
+      "pvCount": 10
+    },
+    {
+      "id": "pv-8",
+      "name": "Aravindhan P.",
+      "phone": "9840890123",
+      "district": "Tirunelveli",
+      "assignedCount": 3,
+      "pvCount": 8
+    },
+    {
+      "id": "pv-9",
+      "name": "Deepika N.",
+      "phone": "9840901234",
+      "district": "Thanjavur",
+      "assignedCount": 2,
+      "pvCount": 7
+    },
+    {
+      "id": "pv-10",
+      "name": "Suresh Babu",
+      "phone": "9840012345",
+      "district": "Chengalpattu",
+      "assignedCount": 1,
+      "pvCount": 6
+    }
+  ],
+  "pvAssignments": [
+    {
+      "applicationId": "1001",
+      "status": "pending",
+      "volunteerId": "",
+      "volunteerName": "",
+      "updatedAt": "2026-12-24T02:01:37.531Z"
+    },
+    {
+      "applicationId": "1002",
+      "status": "pending",
+      "volunteerId": "",
+      "volunteerName": "",
+      "updatedAt": "2026-12-24T02:01:37.531Z"
+    },
+    {
+      "applicationId": "1003",
+      "status": "completed",
+      "volunteerId": "pv-3",
+      "volunteerName": "Divya Krishnan",
+      "updatedAt": "2026-12-24T02:01:37.531Z"
+    },
+    {
+      "applicationId": "1004",
+      "status": "pending",
+      "volunteerId": "",
+      "volunteerName": "",
+      "updatedAt": "2026-12-24T02:01:37.531Z"
+    },
+    {
+      "applicationId": "1005",
+      "status": "assigned",
+      "volunteerId": "pv-4",
+      "volunteerName": "Senthil Murugan",
+      "updatedAt": "2026-12-24T02:01:37.531Z"
+    },
+    {
+      "applicationId": "1006",
+      "status": "completed",
+      "volunteerId": "pv-8",
+      "volunteerName": "Aravindhan P.",
+      "updatedAt": "2026-12-24T02:01:37.531Z"
+    },
+    {
+      "applicationId": "9101",
+      "status": "pending",
+      "volunteerId": "",
+      "volunteerName": "",
+      "updatedAt": "2026-12-24T02:01:37.531Z"
+    },
+    {
+      "applicationId": "9102",
+      "status": "assigned",
+      "volunteerId": "pv-4",
+      "volunteerName": "Senthil Murugan",
+      "updatedAt": "2026-12-24T02:01:37.532Z"
+    },
+    {
+      "applicationId": "9103",
+      "status": "pending",
+      "volunteerId": "",
+      "volunteerName": "",
+      "updatedAt": "2026-12-24T02:01:37.532Z"
+    },
+    {
+      "applicationId": "9104",
+      "status": "pending",
+      "volunteerId": "",
+      "volunteerName": "",
+      "updatedAt": "2026-12-24T02:01:37.532Z"
+    },
+    {
+      "applicationId": "9105",
+      "status": "assigned",
+      "volunteerId": "pv-6",
+      "volunteerName": "Vignesh Kumar",
+      "updatedAt": "2026-12-24T02:01:37.532Z"
+    },
+    {
+      "applicationId": "9106",
+      "status": "completed",
+      "volunteerId": "pv-2",
+      "volunteerName": "Karthik Sundaram",
+      "updatedAt": "2026-12-24T02:01:37.532Z"
+    },
+    {
+      "applicationId": "9107",
+      "status": "pending",
+      "volunteerId": "",
+      "volunteerName": "",
+      "updatedAt": "2026-12-24T02:01:37.532Z"
+    }
+  ],
+  "pvAvailabilitySlots": [
+    {
+      "id": "pvs-pv-1-1",
+      "volunteerId": "pv-1",
+      "volunteerName": "Priya Raman",
+      "phone": "9840123456",
+      "district": "Chennai",
+      "date": "2026-12-21",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "capacity": 4,
+      "assigned": 4,
+      "color": "rust"
+    },
+    {
+      "id": "pvs-pv-1-2",
+      "volunteerId": "pv-1",
+      "volunteerName": "Priya Raman",
+      "phone": "9840123456",
+      "district": "Chennai",
+      "date": "2026-12-23",
+      "startTime": "14:00",
+      "endTime": "17:00",
+      "capacity": 3,
+      "assigned": 3,
+      "color": "rust"
+    },
+    {
+      "id": "pvs-pv-2-1",
+      "volunteerId": "pv-2",
+      "volunteerName": "Karthik Sundaram",
+      "phone": "9840234567",
+      "district": "Chennai",
+      "date": "2026-12-22",
+      "startTime": "10:00",
+      "endTime": "13:00",
+      "capacity": 4,
+      "assigned": 3,
+      "color": "blue"
+    },
+    {
+      "id": "pvs-pv-2-2",
+      "volunteerId": "pv-2",
+      "volunteerName": "Karthik Sundaram",
+      "phone": "9840234567",
+      "district": "Chennai",
+      "date": "2026-12-24",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "capacity": 3,
+      "assigned": 2,
+      "color": "blue"
+    },
+    {
+      "id": "pvs-pv-3-1",
+      "volunteerId": "pv-3",
+      "volunteerName": "Divya Krishnan",
+      "phone": "9840345678",
+      "district": "Coimbatore",
+      "date": "2026-12-23",
+      "startTime": "14:00",
+      "endTime": "17:00",
+      "capacity": 4,
+      "assigned": 4,
+      "color": "sage"
+    },
+    {
+      "id": "pvs-pv-3-2",
+      "volunteerId": "pv-3",
+      "volunteerName": "Divya Krishnan",
+      "phone": "9840345678",
+      "district": "Coimbatore",
+      "date": "2026-12-25",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "capacity": 3,
+      "assigned": 3,
+      "color": "sage"
+    },
+    {
+      "id": "pvs-pv-4-1",
+      "volunteerId": "pv-4",
+      "volunteerName": "Senthil Murugan",
+      "phone": "9840456789",
+      "district": "Salem",
+      "date": "2026-12-24",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "capacity": 4,
+      "assigned": 2,
+      "color": "plum"
+    },
+    {
+      "id": "pvs-pv-4-2",
+      "volunteerId": "pv-4",
+      "volunteerName": "Senthil Murugan",
+      "phone": "9840456789",
+      "district": "Salem",
+      "date": "2026-12-26",
+      "startTime": "10:00",
+      "endTime": "13:00",
+      "capacity": 3,
+      "assigned": 1,
+      "color": "plum"
+    },
+    {
+      "id": "pvs-pv-5-1",
+      "volunteerId": "pv-5",
+      "volunteerName": "Anitha Raj",
+      "phone": "9840567890",
+      "district": "Tiruchirappalli",
+      "date": "2026-12-25",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "capacity": 4,
+      "assigned": 3,
+      "color": "ochre"
+    },
+    {
+      "id": "pvs-pv-5-2",
+      "volunteerId": "pv-5",
+      "volunteerName": "Anitha Raj",
+      "phone": "9840567890",
+      "district": "Tiruchirappalli",
+      "date": "2026-12-21",
+      "startTime": "14:00",
+      "endTime": "17:00",
+      "capacity": 3,
+      "assigned": 2,
+      "color": "ochre"
+    },
+    {
+      "id": "pvs-pv-6-1",
+      "volunteerId": "pv-6",
+      "volunteerName": "Vignesh Kumar",
+      "phone": "9840678901",
+      "district": "Erode",
+      "date": "2026-12-26",
+      "startTime": "10:00",
+      "endTime": "13:00",
+      "capacity": 4,
+      "assigned": 2,
+      "color": "lavender"
+    },
+    {
+      "id": "pvs-pv-6-2",
+      "volunteerId": "pv-6",
+      "volunteerName": "Vignesh Kumar",
+      "phone": "9840678901",
+      "district": "Erode",
+      "date": "2026-12-22",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "capacity": 3,
+      "assigned": 1,
+      "color": "lavender"
+    },
+    {
+      "id": "pvs-pv-7-1",
+      "volunteerId": "pv-7",
+      "volunteerName": "Meenakshi S.",
+      "phone": "9840789012",
+      "district": "Vellore",
+      "date": "2026-12-21",
+      "startTime": "14:00",
+      "endTime": "17:00",
+      "capacity": 4,
+      "assigned": 4,
+      "color": "rust"
+    },
+    {
+      "id": "pvs-pv-7-2",
+      "volunteerId": "pv-7",
+      "volunteerName": "Meenakshi S.",
+      "phone": "9840789012",
+      "district": "Vellore",
+      "date": "2026-12-23",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "capacity": 3,
+      "assigned": 3,
+      "color": "rust"
+    },
+    {
+      "id": "pvs-pv-8-1",
+      "volunteerId": "pv-8",
+      "volunteerName": "Aravindhan P.",
+      "phone": "9840890123",
+      "district": "Tirunelveli",
+      "date": "2026-12-22",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "capacity": 4,
+      "assigned": 3,
+      "color": "blue"
+    },
+    {
+      "id": "pvs-pv-8-2",
+      "volunteerId": "pv-8",
+      "volunteerName": "Aravindhan P.",
+      "phone": "9840890123",
+      "district": "Tirunelveli",
+      "date": "2026-12-24",
+      "startTime": "10:00",
+      "endTime": "13:00",
+      "capacity": 3,
+      "assigned": 2,
+      "color": "blue"
+    },
+    {
+      "id": "pvs-pv-9-1",
+      "volunteerId": "pv-9",
+      "volunteerName": "Deepika N.",
+      "phone": "9840901234",
+      "district": "Thanjavur",
+      "date": "2026-12-23",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "capacity": 4,
+      "assigned": 2,
+      "color": "sage"
+    },
+    {
+      "id": "pvs-pv-9-2",
+      "volunteerId": "pv-9",
+      "volunteerName": "Deepika N.",
+      "phone": "9840901234",
+      "district": "Thanjavur",
+      "date": "2026-12-25",
+      "startTime": "14:00",
+      "endTime": "17:00",
+      "capacity": 3,
+      "assigned": 1,
+      "color": "sage"
+    },
+    {
+      "id": "pvs-pv-10-1",
+      "volunteerId": "pv-10",
+      "volunteerName": "Suresh Babu",
+      "phone": "9840012345",
+      "district": "Chengalpattu",
+      "date": "2026-12-24",
+      "startTime": "10:00",
+      "endTime": "13:00",
+      "capacity": 4,
+      "assigned": 1,
+      "color": "plum"
+    },
+    {
+      "id": "pvs-pv-10-2",
+      "volunteerId": "pv-10",
+      "volunteerName": "Suresh Babu",
+      "phone": "9840012345",
+      "district": "Chengalpattu",
+      "date": "2026-12-26",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "capacity": 3,
+      "assigned": 0,
+      "color": "plum"
+    }
   ]
 }

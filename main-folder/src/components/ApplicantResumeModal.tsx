@@ -76,17 +76,23 @@ export default function ApplicantResumeModal({
   canNext,
   isAlreadyApproved = false,
   accessCode,
+  adminEmail,
   docIdByCategory,
   applicationMeta,
   layout = "modal",
+  embedded = false,
+  controlledTab,
+  onTabChange,
   backLabel = "Back",
   footerSlot,
   onPrev,
   onNext,
+  onRefresh,
   onClose,
 }: {
   applicantId: string;
   onDecision?: (decision: "accept_entered" | "reject", reason: string) => void;
+  onRefresh?: () => void;
   mapped: MappedApplicant;
   scoreReport: ApplicantScoreReport | null;
   prepItems: PreprocessorItem[];
@@ -95,6 +101,7 @@ export default function ApplicantResumeModal({
   canNext: boolean;
   isAlreadyApproved?: boolean;
   accessCode?: string;
+  adminEmail?: string;
   docIdByCategory?: Partial<Record<string, string>>;
   applicationMeta?: {
     version?: string;
@@ -104,15 +111,34 @@ export default function ApplicantResumeModal({
     queue?: string;
     onHold?: boolean;
     ocrEngine?: string | null;
+    checks?: Array<{
+      id?: string;
+      field_path: string;
+      result: string;
+      form_value: string | null;
+      extracted_value: string | null;
+      severity: string | null;
+      resolved_by?: string | null;
+      resolved_at: string | null;
+      resolution?: string | null;
+    }>;
   };
   layout?: "modal" | "page";
+  embedded?: boolean;
+  controlledTab?: "ocr_results" | "all_details";
+  onTabChange?: (tab: "ocr_results" | "all_details") => void;
   backLabel?: string;
   footerSlot?: React.ReactNode;
   onPrev: () => void;
   onNext: () => void;
   onClose: () => void;
 }) {
-  const [activeTab, setActiveTab] = useState<"ocr_results" | "all_details">("ocr_results");
+  const [internalTab, setInternalTab] = useState<"ocr_results" | "all_details">("ocr_results");
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (next: "ocr_results" | "all_details") => {
+    setInternalTab(next);
+    onTabChange?.(next);
+  };
   const [selectedCategory, setSelectedCategory] = useState<string>("12th_marksheet");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -133,6 +159,7 @@ export default function ApplicantResumeModal({
   }
 
   useEffect(() => {
+    if (embedded) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         if (drawerOpen) setDrawerOpen(false);
@@ -141,7 +168,7 @@ export default function ApplicantResumeModal({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, drawerOpen]);
+  }, [onClose, drawerOpen, embedded]);
 
   useEffect(() => {
     return () => {
@@ -215,7 +242,20 @@ export default function ApplicantResumeModal({
     copyTimerRef.current = setTimeout(() => setCopiedField(null), 1500);
   }
 
+  function writeHeaders(includeJson = true): Record<string, string> {
+    const h: Record<string, string> = {};
+    if (includeJson) h["Content-Type"] = "application/json";
+    if (accessCode) h.Authorization = `Bearer ${accessCode}`;
+    if (adminEmail) h["X-Admin-Email"] = adminEmail;
+    if (applicationMeta?.version) h["X-Application-Version"] = applicationMeta.version;
+    return h;
+  }
+
   async function quickDecide(decision: "accept_entered" | "reject" | "hold" | "unhold" | "reopen") {
+    if (!accessCode || !applicationMeta?.version) {
+      setSaveError("Sign in and refresh to get the latest application version before saving.");
+      return;
+    }
     setSaving(true);
     try {
       setSaveError(null);
@@ -230,59 +270,107 @@ export default function ApplicantResumeModal({
                 ? "Placed on hold by Super Admin"
                 : "Hold released by Super Admin";
 
-      if (accessCode && applicationMeta?.version) {
-        const isReopen = decision === "reopen";
-        const url = isReopen
-          ? `/api/v1/applications/${encodeURIComponent(applicantId)}/reopen`
-          : `/api/v1/applications/${encodeURIComponent(applicantId)}/decisions`;
-        const mappedDecision = decision === "accept_entered" ? "approve" : decision;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessCode}`,
-            "X-Application-Version": applicationMeta.version,
-          },
-          body: JSON.stringify(isReopen ? { reason } : { decision: mappedDecision, reason }),
-        });
-        if (!response.ok) {
-          const payload = (await response.json().catch(() => ({}))) as { error?: string };
-          if (payload.error === "VERSION_CONFLICT") {
-            setSaveError("Updated by another admin — click Refresh.");
-            return;
-          }
-          if (payload.error === "APPROVAL_BLOCKED") {
-            setSaveError("Blocked: confirm 12th total >= 490 & resolve open flags first.");
-            return;
-          }
-          setSaveError(payload.error || "Decision could not be saved.");
+      const isReopen = decision === "reopen";
+      const url = isReopen
+        ? `/api/v1/applications/${encodeURIComponent(applicantId)}/reopen`
+        : `/api/v1/applications/${encodeURIComponent(applicantId)}/decisions`;
+      const mappedDecision = decision === "accept_entered" ? "approve" : decision;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: writeHeaders(true),
+        body: JSON.stringify(isReopen ? { reason } : { decision: mappedDecision, reason }),
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        if (payload.error === "VERSION_CONFLICT") {
+          setSaveError("Updated by another admin — click Refresh.");
           return;
         }
-        onDecision?.(decision === "reject" ? "reject" : "accept_entered", reason);
-        if (decision === "accept_entered" || decision === "reject") {
-          if (canNext) onNext();
-          else onClose();
+        if (payload.error === "APPROVAL_BLOCKED") {
+          setSaveError("Blocked: confirm 12th total >= 490 & resolve open flags first.");
+          return;
         }
+        setSaveError(payload.error || "Decision could not be saved.");
         return;
       }
-
-      if (decision !== "accept_entered" && decision !== "reject") return;
-      const response = await fetch("/api/review", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          applicant_id: applicantId,
-          decision,
-          reason,
-          reviewer_id: "Admin Reviewer",
-        }),
-      });
-      if (!response.ok) throw new Error();
-      onDecision?.(decision, reason);
-      if (canNext) onNext();
-      else onClose();
+      if (decision === "accept_entered" || decision === "reject") {
+        onDecision?.(decision, reason);
+        if (canNext) onNext();
+        else onClose();
+      } else {
+        onRefresh?.();
+      }
     } catch {
       setSaveError("Decision could not be saved. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function resolveCheck(
+    checkId: string,
+    choice: "accept_form" | "accept_document" | "verified_manually",
+  ) {
+    if (!accessCode || !applicationMeta?.version) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const response = await fetch(
+        `/api/v1/applications/${encodeURIComponent(applicantId)}/checks/${encodeURIComponent(checkId)}/resolution`,
+        {
+          method: "PUT",
+          headers: writeHeaders(true),
+          body: JSON.stringify({
+            choice,
+            reason: `Resolved from inspector (${choice.replace(/_/g, " ")})`,
+          }),
+        },
+      );
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        setSaveError(
+          payload.error === "VERSION_CONFLICT"
+            ? "Updated by another admin — click Refresh."
+            : payload.error || "Could not resolve check.",
+        );
+        return;
+      }
+      onRefresh?.();
+    } catch {
+      setSaveError("Could not resolve check.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function archiveApplication() {
+    if (!accessCode || !applicationMeta?.version) return;
+    const reason = window.prompt("Reason for archiving this application?");
+    if (!reason || !reason.trim()) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const response = await fetch(
+        `/api/v1/applications/${encodeURIComponent(applicantId)}`,
+        {
+          method: "DELETE",
+          headers: writeHeaders(true),
+          body: JSON.stringify({ reason: reason.trim() }),
+        },
+      );
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        setSaveError(
+          payload.error === "VERSION_CONFLICT"
+            ? "Updated by another admin — click Refresh."
+            : payload.error || "Could not archive application.",
+        );
+        return;
+      }
+      onRefresh?.();
+      onClose();
+    } catch {
+      setSaveError("Could not archive application.");
     } finally {
       setSaving(false);
     }
@@ -302,11 +390,7 @@ export default function ApplicantResumeModal({
         `/api/v1/applications/${encodeURIComponent(applicantId)}/confirmed-total`,
         {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessCode}`,
-            "X-Application-Version": applicationMeta.version,
-          },
+          headers: writeHeaders(true),
           body: JSON.stringify({
             confirmed_total: total,
             reason: "Verified printed Class 12 total from inspector",
@@ -322,7 +406,7 @@ export default function ApplicantResumeModal({
         );
         return;
       }
-      onDecision?.("accept_entered", "Confirmed Class 12 total");
+      onRefresh?.();
     } catch {
       setSaveError("Could not save confirmed total.");
     } finally {
@@ -339,10 +423,7 @@ export default function ApplicantResumeModal({
         `/api/v1/applications/${encodeURIComponent(applicantId)}/documents/${encodeURIComponent(activeDocumentId)}/retries`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${accessCode}`,
-            "X-Application-Version": applicationMeta.version,
-          },
+          headers: writeHeaders(false),
         },
       );
       if (!response.ok) {
@@ -356,7 +437,7 @@ export default function ApplicantResumeModal({
         );
         return;
       }
-      onDecision?.("accept_entered", "Document retry queued");
+      onRefresh?.();
     } catch {
       setSaveError("Could not queue document retry.");
     } finally {
@@ -395,17 +476,20 @@ export default function ApplicantResumeModal({
 
   const shell = (
     <div
-      role={isPage ? "region" : "dialog"}
-      aria-modal={isPage ? undefined : "true"}
+      role={isPage || embedded ? "region" : "dialog"}
+      aria-modal={isPage || embedded ? undefined : "true"}
       aria-label="Applicant Verification Inspector"
       onClick={(e) => e.stopPropagation()}
       className={
-        isPage
-          ? "bg-[#FDFCF9] border border-[rgba(38,33,27,0.08)] rounded-[24px] w-full min-h-[calc(100dvh-140px)] flex flex-col overflow-hidden text-xs text-[#24211D]"
-          : "bg-[#FDFCF9] border border-[rgba(38,33,27,0.08)] rounded-[24px] w-full max-w-[96vw] h-[92vh] flex flex-col overflow-hidden overflow-x-hidden text-xs text-[#24211D]"
+        embedded
+          ? "bg-[#FDFCF9] w-full flex flex-col overflow-hidden text-xs text-[#24211D]"
+          : isPage
+            ? "bg-[#FDFCF9] border border-[rgba(38,33,27,0.08)] rounded-[24px] w-full min-h-[calc(100dvh-140px)] flex flex-col overflow-hidden text-xs text-[#24211D]"
+            : "bg-[#FDFCF9] border border-[rgba(38,33,27,0.08)] rounded-[24px] w-full max-w-[96vw] h-[92vh] flex flex-col overflow-hidden overflow-x-hidden text-xs text-[#24211D]"
       }
     >
       {/* Top utility bar */}
+      {!embedded && (
       <div className="bg-[#F8F6F0] border-b border-[rgba(38,33,27,0.08)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           {isPage && (
@@ -485,6 +569,7 @@ export default function ApplicantResumeModal({
           )}
         </div>
       </div>
+      )}
 
       {/* Main scrollable content */}
       <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
@@ -618,6 +703,46 @@ export default function ApplicantResumeModal({
                     </div>
                   ))}
                 </div>
+                {accessCode && applicationMeta?.version && (applicationMeta.checks?.some(c => c.id && c.severity !== "none" && !c.resolved_at) ?? false) && (
+                  <div className="mt-4 space-y-2 border-t border-[#E3DCD0] pt-3">
+                    <h4 className="text-xs font-semibold text-[#625B52]">Open OCR checks</h4>
+                    {(applicationMeta.checks ?? [])
+                      .filter(c => c.id && c.severity !== "none" && !c.resolved_at)
+                      .map(check => (
+                        <div key={check.id} className="space-y-1.5 rounded-xl border border-[#E8D28C] bg-white p-2.5">
+                          <div className="text-[11px] font-semibold text-[#24211D] [overflow-wrap:anywhere]">
+                            {check.field_path.replace(/_/g, " ")} · {check.result.replace(/_/g, " ")}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => void resolveCheck(check.id!, "accept_form")}
+                              className="rounded-full border border-[rgba(38,33,27,0.14)] bg-[#FAF8F3] px-2.5 py-0.5 text-[10px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer disabled:opacity-50"
+                            >
+                              Accept form
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => void resolveCheck(check.id!, "accept_document")}
+                              className="rounded-full border border-[rgba(38,33,27,0.14)] bg-[#FAF8F3] px-2.5 py-0.5 text-[10px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer disabled:opacity-50"
+                            >
+                              Accept doc
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => void resolveCheck(check.id!, "verified_manually")}
+                              className="rounded-full border border-[#B2CCB9] bg-[#EEF7F1] px-2.5 py-0.5 text-[10px] font-semibold text-[#1F4430] hover:bg-[#DCEEE2] cursor-pointer disabled:opacity-50"
+                            >
+                              Verified
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
               </aside>
             </div>
 
@@ -703,6 +828,17 @@ export default function ApplicantResumeModal({
                       </div>
                     )}
 
+                    {accessCode && applicationMeta?.version && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => void archiveApplication()}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-[#6E2E1C] border border-[#E4B6A4] rounded-full hover:bg-[#FDF1EB] text-xs font-semibold cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C4768] motion-safe:transition-colors"
+                      >
+                        Archive
+                      </button>
+                    )}
+
                     {(isAlreadyApproved || applicationMeta?.queue === "admin_rejected") &&
                       accessCode &&
                       applicationMeta?.version && (
@@ -783,7 +919,7 @@ export default function ApplicantResumeModal({
     </div>
   );
 
-  if (isPage) return shell;
+  if (isPage || embedded) return shell;
   return (
     <div
       className="fixed inset-0 z-50 bg-[#24211D]/40 backdrop-blur-[3px] flex items-center justify-center p-2 md:p-4"
