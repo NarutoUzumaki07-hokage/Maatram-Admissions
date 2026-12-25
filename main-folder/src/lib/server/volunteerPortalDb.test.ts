@@ -75,29 +75,16 @@ test("addVolunteerSlotDb blocks past dates and maps 23P01 to SLOT_OVERLAP", asyn
   }
 });
 
-test("updateVolunteerSlotDb blocks moving booked slot to another day or shrinking below capacity", async () => {
+test("updateVolunteerSlotDb blocks moving booked slot to another day", async () => {
   const moved = await updateVolunteerSlotDb(
     "7",
     "11",
     { date: "2026-12-25", startTime: "10:00", endTime: "12:00" },
-    makePool(() => ({ rows: [{ id: "11", date: "2026-12-24", booked: 2, avg_call_minutes: 10 }] })),
+    makePool(() => ({ rows: [{ id: "11", date: "2026-12-24", booked: 2 }] })),
     "2026-12-23"
   );
   assert.equal(moved.ok, false);
   if (!moved.ok) assert.equal(moved.status, 409);
-
-  const shrunk = await updateVolunteerSlotDb(
-    "7",
-    "11",
-    { date: "2026-12-24", startTime: "10:00", endTime: "10:30" },
-    makePool(() => ({ rows: [{ id: "11", date: "2026-12-24", booked: 5, avg_call_minutes: 10 }] })),
-    "2026-12-23"
-  );
-  assert.equal(shrunk.ok, false);
-  if (!shrunk.ok) {
-    assert.equal(shrunk.status, 409);
-    assert.equal(shrunk.error, "CAPACITY_EXCEEDED");
-  }
 });
 
 test("deleteVolunteerSlotDb blocks deleting slots with assigned students", async () => {

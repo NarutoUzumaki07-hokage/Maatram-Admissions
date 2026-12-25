@@ -5,8 +5,10 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  Award,
   CalendarDays,
   Check,
+  ClipboardList,
   Clock3,
   Copy,
   Flag,
@@ -22,7 +24,7 @@ import {
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import DashboardLogin from "@/components/DashboardLogin";
-import ApplicantCard, { classifyGender } from "@/components/ApplicantCard";
+import ApplicantCard from "@/components/ApplicantCard";
 import { PASTEL_PALETTE, type PastelTone } from "@/components/ui";
 import { clearAdminSession, readAdminSession, saveAdminSession } from "@/lib/auth/session";
 import type { DashboardRole } from "@/lib/auth/roles";
@@ -38,10 +40,23 @@ import {
 import { seedPvMeta, type PvMeta } from "@/lib/pv/mockData";
 import { PV_NAV } from "../nav";
 import type { PvAvailabilitySlot } from "../PvAvailabilityCalendar";
-import PvResultDialog from "../PvResultDialog";
+import VerifiedChecklistModal, {
+  type VerifiedChecklistDetail,
+} from "@/app/tv-admin/VerifiedChecklistModal";
+import { getDistrictTheme } from "@/lib/pv/districtThemes";
 import DistrictPicker from "./DistrictPicker";
+import VolunteerProfileDialog from "./VolunteerProfileDialog";
+import PvVolunteerFormDialog from "./PvVolunteerFormDialog";
 
 type StudentTab = "all" | PvStatus;
+type VolAvailFilter = "all" | "today" | "tomorrow" | "this_week" | "next_week";
+
+// shortcut: pinned to seeded mock week; switch to new Date() in IST when connected to live DB
+const TODAY_ISO = "2026-12-22";
+const TOMORROW_ISO = "2026-12-23";
+const THIS_WEEK_END_ISO = "2026-12-27";
+const NEXT_WEEK_START_ISO = "2026-12-28";
+const NEXT_WEEK_END_ISO = "2027-01-03";
 
 const VOL_TONES: PastelTone[] = ["lavender", "sage", "sky", "honey", "apricot", "rose"];
 
@@ -79,12 +94,44 @@ function shortDate(iso: string) {
   });
 }
 
+function getAvailabilityBadge(volSlots: PvAvailabilitySlot[]) {
+  if (volSlots.length === 0) {
+    return { kind: "none" as const, label: "No slot", cls: "bg-[#FDF1EB] text-[#6E2E1C] border-[#E4B6A4]", rank: 3 };
+  }
+  const hasToday = volSlots.some((s) => s.date === TODAY_ISO);
+  const hasTomorrow = volSlots.some((s) => s.date === TOMORROW_ISO);
+  const hasThisWeek = volSlots.some((s) => s.date >= TODAY_ISO && s.date <= THIS_WEEK_END_ISO);
+  const hasNextWeek = volSlots.some((s) => s.date >= NEXT_WEEK_START_ISO && s.date <= NEXT_WEEK_END_ISO);
+  if (hasToday) {
+    return { kind: "available" as const, label: "Available today", cls: "bg-[#EEF7F1] text-[#1F4430] border-[#609571]", rank: 0 };
+  }
+  if (hasTomorrow) {
+    return { kind: "available" as const, label: "Tomorrow", cls: "bg-[#F2F7FD] text-[#1E3A5F] border-[#9AB9DC]", rank: 1 };
+  }
+  if (hasThisWeek) {
+    return { kind: "available" as const, label: "This week", cls: "bg-[#FDF7E3] text-[#4F3700] border-[#E5CD84]", rank: 2 };
+  }
+  if (hasNextWeek) {
+    return { kind: "available" as const, label: "Next week", cls: "bg-[#F3F0FA] text-[#3A2F63] border-[#BCB5DA]", rank: 2 };
+  }
+  return { kind: "available" as const, label: `${volSlots.length} slot${volSlots.length === 1 ? "" : "s"}`, cls: "bg-[#EEF7F1] text-[#1F4430] border-[#B2CCB9]", rank: 2 };
+}
+
+function matchesVolAvailFilter(volSlots: PvAvailabilitySlot[], filter: VolAvailFilter) {
+  if (filter === "all") return true;
+  if (filter === "today") return volSlots.some((s) => s.date === TODAY_ISO);
+  if (filter === "tomorrow") return volSlots.some((s) => s.date === TOMORROW_ISO);
+  if (filter === "this_week") return volSlots.some((s) => s.date >= TODAY_ISO && s.date <= THIS_WEEK_END_ISO);
+  return volSlots.some((s) => s.date >= NEXT_WEEK_START_ISO && s.date <= NEXT_WEEK_END_ISO);
+}
+
 function VolunteerSquareCard({
   vol,
   rank,
   tone,
   selected,
   assignedHere,
+  availability,
   nextSlotLabel,
   actionLabel,
   onClick,
@@ -94,6 +141,7 @@ function VolunteerSquareCard({
   tone: PastelTone;
   selected?: boolean;
   assignedHere?: number;
+  availability?: ReturnType<typeof getAvailabilityBadge>;
   nextSlotLabel?: string;
   actionLabel?: string;
   onClick: () => void;
@@ -145,6 +193,11 @@ function VolunteerSquareCard({
           <span className="rounded-full bg-white/85 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#1F4430] tabular-nums">
             {vol.pvCount} PV
           </span>
+          {availability && (
+            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${availability.cls}`}>
+              {availability.label}
+            </span>
+          )}
         </div>
         <span
           className="grid size-12 shrink-0 place-items-center rounded-[14px] border font-serif text-base font-semibold"
@@ -226,10 +279,15 @@ function AssignVolunteerModal({
     };
   }, []);
 
-  const districtRanked = useMemo(
-    () => rankVolunteers(volunteers, scope === "district" ? app.district : null),
-    [volunteers, scope, app.district],
-  );
+  const districtRanked = useMemo(() => {
+    const base = rankVolunteers(volunteers, scope === "district" ? app.district : null);
+    // Float available volunteers first to prevent accidentally picking someone unavailable this week.
+    return [...base].sort((a, b) => {
+      const avA = getAvailabilityBadge(slotsByVol.get(a.id) ?? []).rank;
+      const avB = getAvailabilityBadge(slotsByVol.get(b.id) ?? []).rank;
+      return avA - avB || b.pvCount - a.pvCount;
+    });
+  }, [volunteers, scope, app.district, slotsByVol]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const digits = q.replace(/\D/g, "");
@@ -341,7 +399,9 @@ function AssignVolunteerModal({
           ) : (
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((vol, idx) => {
-                const nextSlot = (slotsByVol.get(vol.id) ?? [])[0];
+                const volSlots = slotsByVol.get(vol.id) ?? [];
+                const avail = getAvailabilityBadge(volSlots);
+                const nextSlot = volSlots[0];
                 return (
                   <VolunteerSquareCard
                     key={vol.id}
@@ -349,13 +409,25 @@ function AssignVolunteerModal({
                     rank={idx + 1}
                     tone={VOL_TONES[idx % VOL_TONES.length]}
                     selected={vol.id === currentVolunteerId}
+                    availability={avail}
                     actionLabel={vol.id === currentVolunteerId ? "Assigned" : "Select"}
                     nextSlotLabel={
                       nextSlot
                         ? `${shortDate(nextSlot.date)} · ${formatTimeShort(nextSlot.startTime)}–${formatTimeShort(nextSlot.endTime)}`
-                        : undefined
+                        : "No slot this week"
                     }
-                    onClick={() => onAssign(vol.id)}
+                    onClick={() => {
+                      if (
+                        vol.id !== currentVolunteerId &&
+                        avail.kind !== "available" &&
+                        !window.confirm(
+                          `${vol.name} is marked "${avail.label}" this week. Assign anyway?`,
+                        )
+                      ) {
+                        return;
+                      }
+                      onAssign(vol.id);
+                    }}
                   />
                 );
               })}
@@ -365,6 +437,78 @@ function AssignVolunteerModal({
       </div>
     </dialog>
   );
+}
+
+function buildMockChecklistDetail(app: Application, meta: PvMeta): VerifiedChecklistDetail {
+  const tenth = app.academics?.find((x) => x.grade === 10);
+  const twelfth = app.academics?.find((x) => x.grade === 12);
+  const items = meta.checklist.map((item) => ({
+    key: item.key,
+    state: item.state,
+    quickReasons: [] as string[],
+    note: item.note ?? "",
+    sendToPv: item.state !== "verified",
+  }));
+  return {
+    verification: {
+      applicationId: String(app.id),
+      volunteerName: meta.tvVolunteer || "TV Volunteer",
+      decision: meta.status === "selected" ? "selected" : "pending",
+      outcome: meta.tvFlags.length > 0 ? "flag" : "approve",
+      schoolingType: "govt_75",
+      schoolingAnswer: "",
+      housingType: meta.tvFlags.some((f) => f.section === "housing") ? "rental" : "owned",
+      hasProperties: false,
+      propertyNote: "",
+      monthlyRevenueText: "",
+      courseChoice: app.preferred_stream ?? "",
+      courseReason: "",
+      extraPvNote: "",
+      comments: meta.tvNotes || "",
+      decidedBy: "tv_admin",
+      completedAt: null,
+      updatedAt: "2026-12-22T08:00:00.000Z",
+      version: 0,
+      items,
+    },
+    volunteerPhone: null,
+    volunteerComments: [],
+    limits: {
+      tenth: tenth?.maximum_marks ?? 500,
+      twelfth: twelfth?.maximum_marks ?? 600,
+    },
+    pvHandoffItems: meta.tvFlags.map((f, idx) => ({
+      id: `pv-flag-${idx}`,
+      key: f.section as VerifiedChecklistDetail["pvHandoffItems"][number]["key"],
+      label: f.label,
+      severity: "doubtful" as const,
+      reasons: [] as string[],
+      note: f.note,
+      pvResolved: false,
+    })),
+    applicant: {
+      id: String(app.id),
+      fullName: app.full_name || `Applicant #${app.id}`,
+      gender: app.gender ?? null,
+      mobile: app.mobile ?? null,
+      district: app.district || "—",
+      annualFamilyIncome: app.annual_family_income ?? null,
+      fatherPhone: app.father_mobile ?? null,
+      motherPhone: app.mother_mobile ?? null,
+      marksChecks: [],
+      fatherName: app.father_name ?? null,
+      fatherOccupation: app.father_occupation ?? null,
+      motherName: app.mother_name ?? null,
+      motherOccupation: app.mother_occupation ?? null,
+      siblingCount: app.sibling_count ?? null,
+      siblingDetails: app.sibling_details ?? null,
+      preferredStream: app.preferred_stream ?? null,
+      tenthTotal: tenth ? `${tenth.reported_total ?? "—"}/${tenth.maximum_marks ?? 500}` : "—",
+      twelfthTotal: twelfth ? `${twelfth.reported_total ?? "—"}/${twelfth.maximum_marks ?? 600}` : "—",
+      schoolName: twelfth?.school ?? null,
+      board: twelfth?.board ?? null,
+    },
+  };
 }
 
 export default function PvDistrictsPage() {
@@ -386,9 +530,12 @@ function PvDistrictsWorkspace() {
   const [studentTab, setStudentTab] = useState<StudentTab>("all");
   const [studentQuery, setStudentQuery] = useState("");
   const [volQuery, setVolQuery] = useState("");
+  const [volAvailFilter, setVolAvailFilter] = useState<VolAvailFilter>("all");
   const [filterVolId, setFilterVolId] = useState<string>("");
   const [activeAppId, setActiveAppId] = useState<string | null>(null);
+  const [profileVolId, setProfileVolId] = useState<string | null>(null);
   const [assigningAppId, setAssigningAppId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [sessionCreds, setSessionCreds] = useState<{ code: string; email: string }>({ code: "", email: "" });
   const codeRef = useRef("");
   const emailRef = useRef("");
@@ -503,13 +650,15 @@ function PvDistrictsWorkspace() {
     let pending = 0;
     let assigned = 0;
     let completed = 0;
+    let selected = 0;
     for (const app of districtApps) {
       const s = metaById[app.id]?.status ?? "pending";
-      if (s === "completed") completed += 1;
+      if (s === "selected") selected += 1;
+      else if (s === "completed") completed += 1;
       else if (s === "assigned") assigned += 1;
       else pending += 1;
     }
-    return { all: districtApps.length, pending, assigned, completed };
+    return { all: districtApps.length, pending, assigned, completed, selected };
   }, [districtApps, metaById]);
 
   const visibleStudents = useMemo(() => {
@@ -534,18 +683,6 @@ function PvDistrictsWorkspace() {
     [volunteers, selectedDistrict],
   );
 
-  const visibleVolunteers = useMemo(() => {
-    const q = volQuery.trim().toLowerCase();
-    const qDigits = q.replace(/\D/g, "");
-    if (!q) return districtVolunteers;
-    return districtVolunteers.filter(
-      (v) =>
-        v.name.toLowerCase().includes(q) ||
-        v.district.toLowerCase().includes(q) ||
-        (qDigits.length > 0 && v.phone.replace(/\D/g, "").includes(qDigits)),
-    );
-  }, [districtVolunteers, volQuery]);
-
   const slotsByVol = useMemo(() => {
     const map = new Map<string, PvAvailabilitySlot[]>();
     for (const s of slots) {
@@ -559,6 +696,32 @@ function PvDistrictsWorkspace() {
     return map;
   }, [slots]);
 
+  const volAvailCounts = useMemo(() => {
+    const out = { all: districtVolunteers.length, today: 0, tomorrow: 0, this_week: 0, next_week: 0 };
+    for (const v of districtVolunteers) {
+      const vs = slotsByVol.get(v.id) ?? [];
+      if (matchesVolAvailFilter(vs, "today")) out.today += 1;
+      if (matchesVolAvailFilter(vs, "tomorrow")) out.tomorrow += 1;
+      if (matchesVolAvailFilter(vs, "this_week")) out.this_week += 1;
+      if (matchesVolAvailFilter(vs, "next_week")) out.next_week += 1;
+    }
+    return out;
+  }, [districtVolunteers, slotsByVol]);
+
+  const visibleVolunteers = useMemo(() => {
+    const q = volQuery.trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, "");
+    return districtVolunteers.filter((v) => {
+      if (!matchesVolAvailFilter(slotsByVol.get(v.id) ?? [], volAvailFilter)) return false;
+      if (!q) return true;
+      return (
+        v.name.toLowerCase().includes(q) ||
+        v.district.toLowerCase().includes(q) ||
+        (qDigits.length > 0 && v.phone.replace(/\D/g, "").includes(qDigits))
+      );
+    });
+  }, [districtVolunteers, slotsByVol, volAvailFilter, volQuery]);
+
   const assignedCountByVol = useMemo(() => {
     const map = new Map<string, number>();
     for (const app of districtApps) {
@@ -569,8 +732,11 @@ function PvDistrictsWorkspace() {
   }, [districtApps, metaById]);
 
   const activeApp = activeAppId ? pvApps.find((a) => a.id === activeAppId) ?? null : null;
+  const profileVol = profileVolId ? volunteers.find((v) => v.id === profileVolId) ?? null : null;
   const assigningApp = assigningAppId ? pvApps.find((a) => a.id === assigningAppId) ?? null : null;
   const filteredVol = filterVolId ? volunteers.find((v) => v.id === filterVolId) : null;
+  const headerTheme = getDistrictTheme(selectedDistrict);
+  const HeaderIcon = headerTheme.icon;
 
   async function saveAssignment(appId: string, nextStatus: PvStatus, volunteerId: string) {
     if (!codeRef.current) return;
@@ -621,7 +787,7 @@ function PvDistrictsWorkspace() {
 
   return (
     <AppShell
-      title="Districts"
+      title="Students & Volunteers"
       roleLabel="PV Admin"
       navItems={PV_NAV}
       onLogout={handleLogout}
@@ -645,31 +811,38 @@ function PvDistrictsWorkspace() {
           onSelect={setDistrict}
         />
 
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-semibold tabular-nums lg:ml-1">
-          <span className="rounded-full border border-[rgba(38,33,27,0.1)] bg-white px-2.5 py-1 text-[#24211D]">
-            {counts.all} <span className="font-sans font-normal text-[#6B655D]">total</span>
+        {selectedDistrict && (
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium"
+            style={{
+              backgroundColor: headerTheme.bg,
+              borderColor: headerTheme.border,
+              color: headerTheme.ink,
+            }}
+          >
+            <HeaderIcon size={11} aria-hidden="true" />
+            {headerTheme.label}
           </span>
-          <span className="rounded-full border border-[#E5CD84] bg-[#FDF7E3] px-2.5 py-1 text-[#4F3700]">
-            {counts.pending} <span className="font-sans font-normal">pending</span>
-          </span>
-          <span className="rounded-full border border-[#C8D8EB] bg-[#F2F7FD] px-2.5 py-1 text-[#1E3A5F]">
-            {counts.assigned} <span className="font-sans font-normal">assigned</span>
-          </span>
-          <span className="rounded-full border border-[#B2CCB9] bg-[#EEF7F1] px-2.5 py-1 text-[#1F4430]">
-            {counts.completed} <span className="font-sans font-normal">done</span>
-          </span>
-          <span className="rounded-full border border-[#BCB5DA] bg-[#F3F0FA] px-2.5 py-1 text-[#3A2F63]">
-            {districtVolunteers.length} <span className="font-sans font-normal">vol</span>
-          </span>
-        </div>
+        )}
 
-        <Link
-          href={`/pv-admin/map?district=${encodeURIComponent(selectedDistrict || "Chennai")}`}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#72A481] bg-[#DCEEE2] px-3.5 py-1.5 text-xs font-semibold text-[#1F4430] hover:bg-[#CDE5D4] cursor-pointer"
-        >
-          <MapIcon size={13} aria-hidden="true" />
-          <span>Map View</span>
-        </Link>
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFormOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(38,33,27,0.14)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer"
+          >
+            <ClipboardList size={13} aria-hidden="true" />
+            <span>Volunteer Form</span>
+          </button>
+
+          <Link
+            href={`/pv-admin/map?district=${encodeURIComponent(selectedDistrict || "Chennai")}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#72A481] bg-[#DCEEE2] px-3.5 py-1.5 text-xs font-semibold text-[#1F4430] hover:bg-[#CDE5D4] cursor-pointer"
+          >
+            <MapIcon size={13} aria-hidden="true" />
+            <span>Map View</span>
+          </Link>
+        </div>
 
         <button
           type="button"
@@ -697,7 +870,7 @@ function PvDistrictsWorkspace() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
                 <h1 className="font-serif text-[22px] font-semibold leading-none text-[#24211D]">
-                  Students
+                  {selectedDistrict ? `${selectedDistrict} Students` : "All Students"}
                 </h1>
                 <span className="font-mono text-xs text-[#6B655D] tabular-nums">
                   {visibleStudents.length} of {counts.all}
@@ -725,9 +898,10 @@ function PvDistrictsWorkspace() {
                 {(
                   [
                     { id: "all", label: "All", count: counts.all },
-                    { id: "pending", label: "Pending", count: counts.pending },
+                    { id: "pending", label: "TV Verified", count: counts.pending },
                     { id: "assigned", label: "Assigned", count: counts.assigned },
-                    { id: "completed", label: "Completed", count: counts.completed },
+                    { id: "completed", label: "PV Done", count: counts.completed },
+                    { id: "selected", label: "Selected", count: counts.selected },
                   ] as const
                 ).map((item) => {
                   const active = studentTab === item.id;
@@ -774,28 +948,54 @@ function PvDistrictsWorkspace() {
             ) : (
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {visibleStudents.map((app) => {
-                  const gender = classifyGender(app.gender);
                   const meta = metaById[app.id];
-                  const isGirl = gender === "girl";
                   const badgeBg =
-                    meta.status === "completed"
-                      ? isGirl
-                        ? "bg-[#7C2D4F] text-white"
-                        : "bg-[#1E3A5F] text-white"
-                      : meta.status === "assigned"
-                        ? "bg-[#FFC20E] text-[#24211D]"
-                        : "bg-white/85 text-[#5C564E] border border-[rgba(38,33,27,0.14)]";
+                    meta.status === "selected"
+                      ? "bg-[#244B34] text-white"
+                      : meta.status === "completed"
+                        ? "bg-[#F3F0FA] text-[#3A2F63] border border-[#BCB5DA]"
+                        : meta.status === "assigned"
+                          ? "bg-[#FFC20E] text-[#24211D]"
+                          : "bg-white/90 text-[#5C564E] border border-[rgba(38,33,27,0.18)]";
                   const nextStatus: PvStatus =
-                    meta.status === "pending" ? "assigned" : meta.status === "assigned" ? "completed" : "pending";
+                    meta.status === "pending"
+                      ? "assigned"
+                      : meta.status === "assigned"
+                        ? "completed"
+                        : meta.status === "completed"
+                          ? "selected"
+                          : "pending";
+                  const statusLabel =
+                    meta.status === "selected"
+                      ? "Selected"
+                      : meta.status === "completed"
+                        ? "PV Done"
+                        : meta.status === "assigned"
+                          ? "Assigned"
+                          : "TV Verified";
 
                   return (
                     <div key={app.id} className="relative">
                       <ApplicantCard
                         app={app}
-                        completed={meta.status === "completed"}
+                        state={meta.status === "selected" ? "completed" : meta.status}
+                        completed={meta.status === "completed" || meta.status === "selected"}
                         isSelected={activeAppId === app.id}
                         detail={meta.volunteerName || undefined}
                         onOpen={() => setActiveAppId(app.id)}
+                        badge={
+                          <div className="flex items-center gap-1 pr-16">
+                            {meta.tvFlags.length > 0 && (
+                              <span
+                                title={`${meta.tvFlags.length} TV flag${meta.tvFlags.length === 1 ? "" : "s"}`}
+                                className="inline-flex items-center gap-0.5 rounded-full border border-[#E5CD84] bg-[#FDF7E3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4F3700] tabular-nums"
+                              >
+                                <Flag size={9} aria-hidden="true" />
+                                {meta.tvFlags.length}
+                              </span>
+                            )}
+                          </div>
+                        }
                         status={
                           <>
                             <button
@@ -812,11 +1012,13 @@ function PvDistrictsWorkspace() {
                                   nextStatus === "pending" ? "" : meta.volunteerId,
                                 );
                               }}
-                              title={`PV status: ${meta.status} — click to cycle`}
-                              aria-label={`Toggle status for ${app.full_name || "applicant"}`}
+                              title={`Status: ${statusLabel} — click to advance`}
+                              aria-label={`Advance status for ${app.full_name || "applicant"}`}
                               className={`pointer-events-auto grid size-8 shrink-0 place-items-center rounded-full cursor-pointer motion-safe:transition-colors ${badgeBg}`}
                             >
-                              {meta.status === "completed" ? (
+                              {meta.status === "selected" ? (
+                                <Award size={15} strokeWidth={2.2} />
+                              ) : meta.status === "completed" ? (
                                 <Check size={15} strokeWidth={2.5} />
                               ) : meta.status === "assigned" ? (
                                 <UserCheck size={14} />
@@ -824,15 +1026,19 @@ function PvDistrictsWorkspace() {
                                 <Clock3 size={14} />
                               )}
                             </button>
-                            <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold capitalize text-[#24211D]">
-                              {meta.status}
+                            <span
+                              className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                                meta.status === "selected"
+                                  ? "bg-[#244B34] text-white"
+                                  : meta.status === "completed"
+                                    ? "border border-[#BCB5DA] bg-[#F3F0FA] text-[#3A2F63]"
+                                    : meta.status === "assigned"
+                                      ? "bg-[#FFC20E]/85 text-[#24211D]"
+                                      : "border border-[rgba(38,33,27,0.16)] bg-white text-[#24211D]"
+                              }`}
+                            >
+                              {statusLabel}
                             </span>
-                            {meta.tvFlags.length > 0 && (
-                              <span className="inline-flex items-center gap-0.5 rounded-full border border-[#E5CD84] bg-[#FDF7E3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4F3700] tabular-nums">
-                                <Flag size={9} aria-hidden="true" />
-                                {meta.tvFlags.length}
-                              </span>
-                            )}
                           </>
                         }
                       />
@@ -859,10 +1065,10 @@ function PvDistrictsWorkspace() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
                 <h2 className="font-serif text-[22px] font-semibold leading-none text-[#24211D]">
-                  Volunteers
+                  {selectedDistrict ? `${selectedDistrict} Volunteers` : "All Volunteers"}
                 </h2>
                 <span className="font-mono text-xs text-[#6B655D] tabular-nums">
-                  {visibleVolunteers.length} field vol
+                  {visibleVolunteers.length} of {districtVolunteers.length}
                 </span>
               </div>
               <label className="relative flex items-center">
@@ -877,9 +1083,40 @@ function PvDistrictsWorkspace() {
                 />
               </label>
             </div>
-            <p className="text-[11px] text-[#6B655D]">
-              Click a volunteer card to filter their students on the left. Click again to clear.
-            </p>
+            <div
+              role="tablist"
+              aria-label="Filter volunteers by availability"
+              className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[rgba(38,33,27,0.09)] bg-white p-0.5"
+            >
+              {(
+                [
+                  { id: "all", label: "All", count: volAvailCounts.all },
+                  { id: "today", label: "Today", count: volAvailCounts.today },
+                  { id: "tomorrow", label: "Tomorrow", count: volAvailCounts.tomorrow },
+                  { id: "this_week", label: "This Week", count: volAvailCounts.this_week },
+                  { id: "next_week", label: "Next Week", count: volAvailCounts.next_week },
+                ] as const
+              ).map((item) => {
+                const active = volAvailFilter === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setVolAvailFilter(item.id)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer motion-safe:transition-colors ${
+                      active
+                        ? "bg-[#24211D] text-[#FFC20E]"
+                        : "text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D]"
+                    }`}
+                  >
+                    {item.label}{" "}
+                    <span className="font-mono tabular-nums opacity-85">{item.count}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto overscroll-contain p-4">
@@ -895,6 +1132,7 @@ function PvDistrictsWorkspace() {
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {visibleVolunteers.map((vol, idx) => {
                   const volSlots = slotsByVol.get(vol.id) ?? [];
+                  const avail = getAvailabilityBadge(volSlots);
                   const nextSlot = volSlots[0];
                   return (
                     <VolunteerSquareCard
@@ -902,14 +1140,15 @@ function PvDistrictsWorkspace() {
                       vol={vol}
                       rank={idx + 1}
                       tone={VOL_TONES[idx % VOL_TONES.length]}
-                      selected={filterVolId === vol.id}
+                      selected={profileVolId === vol.id}
                       assignedHere={assignedCountByVol.get(vol.id) ?? 0}
+                      availability={avail}
                       nextSlotLabel={
                         nextSlot
                           ? `${shortDate(nextSlot.date)} · ${formatTimeShort(nextSlot.startTime)}–${formatTimeShort(nextSlot.endTime)}`
-                          : undefined
+                          : "No slot this week"
                       }
-                      onClick={() => setFilterVolId((prev) => (prev === vol.id ? "" : vol.id))}
+                      onClick={() => setProfileVolId(vol.id)}
                     />
                   );
                 })}
@@ -918,6 +1157,21 @@ function PvDistrictsWorkspace() {
           </div>
         </section>
       </div>
+
+      {profileVol && (
+        <VolunteerProfileDialog
+          vol={profileVol}
+          allVolunteers={volunteers}
+          applications={pvApps}
+          metaById={metaById}
+          slots={slotsByVol.get(profileVol.id) ?? []}
+          onOpenStudent={(appId) => {
+            setProfileVolId(null);
+            setActiveAppId(appId);
+          }}
+          onClose={() => setProfileVolId(null)}
+        />
+      )}
 
       {assigningApp && (
         <AssignVolunteerModal
@@ -938,13 +1192,26 @@ function PvDistrictsWorkspace() {
         />
       )}
 
-      {activeApp && metaById[activeApp.id] && (
-        <PvResultDialog
-          app={activeApp}
-          meta={metaById[activeApp.id]}
-          accessCode={sessionCreds.code || undefined}
-          adminEmail={sessionCreds.email || undefined}
+      {activeApp && (
+        <VerifiedChecklistModal
+          key={activeApp.id}
+          applicationId={activeApp.id}
+          headers={{
+            Authorization: "Bearer " + sessionCreds.code,
+            ...(sessionCreds.email ? { "X-Admin-Email": sessionCreds.email } : {}),
+          }}
+          commentsAtTop
+          readOnly
+          fallbackDetail={metaById[activeApp.id] ? buildMockChecklistDetail(activeApp, metaById[activeApp.id]) : undefined}
           onClose={() => setActiveAppId(null)}
+        />
+      )}
+
+      {formOpen && (
+        <PvVolunteerFormDialog
+          accessCode={sessionCreds.code}
+          adminEmail={sessionCreds.email}
+          onClose={() => setFormOpen(false)}
         />
       )}
     </AppShell>

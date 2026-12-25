@@ -35,7 +35,7 @@ export async function readScheduleData() {
     const [formRes, slotsRes, asgnRes, appsRes] = await Promise.all([
       client.query(
         `SELECT id::text, slug_token, title, description, date_from::text, date_to::text,
-                is_open, avg_call_minutes, updated_at
+                is_open, updated_at
          FROM availability_forms
          ORDER BY date_from DESC, id DESC
          LIMIT 1`
@@ -79,7 +79,6 @@ export async function readScheduleData() {
           dateFrom: String(f.date_from),
           dateTo: String(f.date_to),
           isOpen: Boolean(f.is_open),
-          avgCallMinutes: Number(f.avg_call_minutes ?? 10),
           updatedAt: f.updated_at ? String(f.updated_at) : undefined,
         }
       : null;
@@ -117,7 +116,6 @@ export async function updateAvailabilityForm(patch: {
   dateFrom?: string;
   dateTo?: string;
   isOpen?: boolean;
-  avgCallMinutes?: number;
   rotateToken?: boolean;
 }): Promise<AvailabilityFormConfig | null> {
   const pool = getWritePool();
@@ -131,10 +129,10 @@ export async function updateAvailabilityForm(patch: {
       const today = todayIst();
       const inserted = await client.query(
         `INSERT INTO availability_forms (
-           slug_token, title, description, date_from, date_to, is_open, avg_call_minutes, created_by
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'tv_admin')
+           slug_token, title, description, date_from, date_to, is_open, created_by
+         ) VALUES ($1, $2, $3, $4, $5, $6, 'tv_admin')
          RETURNING slug_token, title, description, date_from::text, date_to::text,
-                   is_open, avg_call_minutes, updated_at`,
+                   is_open, updated_at`,
         [
           randomBytes(8).toString("hex"),
           patch.title ?? "Weekly TV Availability",
@@ -142,7 +140,6 @@ export async function updateAvailabilityForm(patch: {
           patch.dateFrom ?? today,
           patch.dateTo ?? today,
           patch.isOpen ?? true,
-          patch.avgCallMinutes ?? 10,
         ]
       );
       const r = inserted.rows[0];
@@ -153,7 +150,6 @@ export async function updateAvailabilityForm(patch: {
         dateFrom: String(r.date_from),
         dateTo: String(r.date_to),
         isOpen: Boolean(r.is_open),
-        avgCallMinutes: Number(r.avg_call_minutes ?? 10),
         updatedAt: String(r.updated_at),
       };
     }
@@ -165,20 +161,18 @@ export async function updateAvailabilityForm(patch: {
            date_from = coalesce($3::date, date_from),
            date_to = coalesce($4::date, date_to),
            is_open = coalesce($5, is_open),
-           avg_call_minutes = coalesce($6, avg_call_minutes),
-           slug_token = CASE WHEN $7::boolean THEN $8 ELSE slug_token END,
+           slug_token = CASE WHEN $6::boolean THEN $7 ELSE slug_token END,
            updated_at = now(),
            version = version + 1
-       WHERE id = $9
+       WHERE id = $8
        RETURNING slug_token, title, description, date_from::text, date_to::text,
-                 is_open, avg_call_minutes, updated_at`,
+                 is_open, updated_at`,
       [
         patch.title ?? null,
         patch.description ?? null,
         patch.dateFrom ?? null,
         patch.dateTo ?? null,
         patch.isOpen ?? null,
-        patch.avgCallMinutes ?? null,
         Boolean(patch.rotateToken),
         patch.rotateToken ? randomBytes(8).toString("hex") : null,
         existing.rows[0].id,
@@ -192,7 +186,6 @@ export async function updateAvailabilityForm(patch: {
       dateFrom: String(r.date_from),
       dateTo: String(r.date_to),
       isOpen: Boolean(r.is_open),
-      avgCallMinutes: Number(r.avg_call_minutes ?? 10),
       updatedAt: String(r.updated_at),
     };
   } finally {
@@ -290,6 +283,7 @@ export async function volunteerDashboard(volunteerId: string, change?: Availabil
       date: String(c.date ?? res.data.today),
       startTime: String(c.start_time ?? "09:00"),
       endTime: String(c.end_time ?? "10:00"),
+      completedAt: c.completed_at ? String(c.completed_at) : null,
       status: (c.status === "completed" ? "completed" : "pending") as "pending" | "completed" | "assigned",
       full_name: String(c.full_name ?? "Unnamed applicant"),
       gender: String(c.gender ?? ""),

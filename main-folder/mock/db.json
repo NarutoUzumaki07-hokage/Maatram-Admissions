@@ -14168,7 +14168,7 @@
     },
     {
       "applicationId": "1003",
-      "status": "completed",
+      "status": "selected",
       "volunteerId": "pv-3",
       "volunteerName": "Divya Krishnan",
       "updatedAt": "2026-12-24T02:01:37.531Z"
@@ -14280,7 +14280,7 @@
     },
     {
       "applicationId": "MOCK-MAD-506",
-      "status": "completed",
+      "status": "selected",
       "volunteerId": "pv-m-102",
       "volunteerName": "Keerthi S.",
       "updatedAt": "2026-12-24T11:36:06.481Z"
@@ -14336,7 +14336,7 @@
     },
     {
       "applicationId": "MOCK-CHE-514",
-      "status": "completed",
+      "status": "selected",
       "volunteerId": "pv-1",
       "volunteerName": "Priya Raman",
       "updatedAt": "2026-12-24T11:36:06.482Z"
@@ -14378,7 +14378,7 @@
     },
     {
       "applicationId": "MOCK-COI-520",
-      "status": "completed",
+      "status": "selected",
       "volunteerId": "pv-m-108",
       "volunteerName": "Praveen K.",
       "updatedAt": "2026-12-24T11:36:06.483Z"
@@ -14420,7 +14420,7 @@
     },
     {
       "applicationId": "MOCK-ARI-526",
-      "status": "completed",
+      "status": "selected",
       "volunteerId": "pv-m-113",
       "volunteerName": "Vasanth P.",
       "updatedAt": "2026-12-24T11:36:06.483Z"

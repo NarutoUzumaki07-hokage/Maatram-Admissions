@@ -2,12 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   computeDayWeight,
-  computeSlotCapacity,
   computeWindowBounds,
   getWeekDates,
   layoutDaySlots,
   volunteerSchedule,
-  volunteerActivityWeeks,
   slotError,
   type VolunteerSlot,
 } from "./schedule.ts";
@@ -46,13 +44,12 @@ test("layoutDaySlots places overlapping slots in distinct lanes and non-overlapp
   assert.equal(byId.s4.totalLanes, 1);
 });
 
-test("week dates, day weights, and capacity behave as expected", () => {
+test("week dates and day weights behave as expected", () => {
   const week = getWeekDates("2026-12-22");
   assert.equal(week[0], "2026-12-21");
   assert.equal(week[6], "2026-12-27");
   assert.equal(computeDayWeight(1), 1);
   assert.ok(computeDayWeight(3) > computeDayWeight(2));
-  assert.equal(computeSlotCapacity(makeSlot("a", "18:00", "20:00"), 10), 12);
 });
 
 test("the volunteer queue uses owned slot IDs even when volunteer names match", () => {
@@ -66,18 +63,4 @@ test("the volunteer queue uses owned slot IDs even when volunteer names match", 
   assert.equal(slotError(makeSlot("c", "11:00", "11:30"), [slot], slot.date), null);
   assert.ok(slotError(makeSlot("c", "11:00", "11:20"), [], slot.date));
   assert.ok(slotError(slot, [], "2026-12-23"));
-});
-
-test("volunteer heatmap counts only recorded work and has numeric totals on empty days", () => {
-  const today = "2026-12-23";
-  const days = volunteerActivityWeeks({
-    today,
-    calls: ["assigned", "pending", "completed"].map(status => ({ date: today, status })),
-  }).flat();
-  assert.equal(days.length, 126);
-  const selected = days.find(day => day.key === today);
-  assert.ok(selected);
-  assert.deepEqual([selected.calls, selected.verified, selected.followUp], [2, 1, 1]);
-  assert.equal(days.reduce((sum, day) => sum + day.calls, 0), 2);
-  assert.ok(days.every(day => day.calls === day.verified + day.followUp));
 });

@@ -5,8 +5,8 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { volunteerNav } from "./nav";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CalendarDays, Check, CheckCircle2, Clock3, ClockPlus,
-  ChevronLeft, ChevronRight, Pencil, Plus, RefreshCw, Trash2, UserCheck, X,
+  ArrowLeft, CalendarDays, Check, CheckCircle2, Clock3, ClockPlus,
+  ChevronLeft, ChevronRight, Pencil, Phone, Plus, RefreshCw, Trash2, UserCheck, X,
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import ApplicantCard, { classifyGender } from "@/components/ApplicantCard";
@@ -14,8 +14,8 @@ import DashboardLogin from "@/components/DashboardLogin";
 import { MeadowBanner, PASTEL_PALETTE, SurfacePanel, type MeadowItem } from "@/components/ui";
 import { clearAdminSession } from "@/lib/auth/session";
 import type { AvailabilityChange, VolunteerDashboard } from "@/lib/server/scheduleStore";
-import { addDaysIso, computeWindowBounds, formatHourLabel, getWeekDates, formatTimeShort, SLOT_TONES, toMinutes, volunteerActivityWeeks } from "@/lib/tv/schedule";
-import { VerificationActivity } from "@/components/VerificationActivity";
+import { addDaysIso, computeWindowBounds, formatHourLabel, getWeekDates, formatTimeShort, SLOT_TONES, toMinutes } from "@/lib/tv/schedule";
+import { VerificationTimeline, type VerifiedTimelineItem } from "../tv-admin/VerificationTimeline";
 import { StudentAvatar } from "../tv-admin/StudentAvatar";
 
 type Slot = VolunteerDashboard["slots"][number];
@@ -34,92 +34,160 @@ function hours({ startTime, endTime }: Pick<Slot, "startTime" | "endTime">) {
   return `${formatTimeShort(startTime)} – ${formatTimeShort(endTime)}`;
 }
 
-function AvailabilityCalendar({ today, slots, anchor, navigate, busy, add, extend }: {
-  today: string; slots: Slot[]; anchor: string; navigate: (date: string) => void;
+function toIstParts(iso: string): { date: string; time: string } | null {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return null;
+  return {
+    date: new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(dt),
+    time: new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(dt),
+  };
+}
+
+function AvailabilityCalendar({ today, slots, calls, anchor, navigate, busy, add, extend, openCall, onClose }: {
+  today: string; slots: Slot[]; calls: Call[]; anchor: string; navigate: (date: string) => void;
   busy: boolean; add: (date: string) => void; extend: (slot: Slot) => void;
+  openCall: (callId: string) => void; onClose?: () => void;
 }) {
   const [daily, setDaily] = useState(false);
   const dates = daily ? [anchor] : getWeekDates(anchor);
-  const visible = slots.filter(slot => dates.includes(slot.date));
-  const { startHour, endHour } = computeWindowBounds(visible);
-  const ticks = Array.from({ length: endHour - startHour }, (_, i) => startHour + i);
-  const heading = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
-    .formatRange(new Date(dates[0]), new Date(dates[dates.length - 1]));
-  const control = secondary + " cursor-pointer disabled:cursor-default disabled:opacity-40 aria-pressed:bg-[#24211D] aria-pressed:text-white";
+  const visibleSlots = slots.filter(slot => dates.includes(slot.date) && slot.date >= today);
+  const completedEvents = calls
+    .filter(c => c.status === "completed" && c.completedAt)
+    .flatMap(c => {
+      const parts = toIstParts(c.completedAt!);
+      if (!parts || parts.date >= today || !dates.includes(parts.date)) return [];
+      return [{ call: c, date: parts.date, time: parts.time, startMin: toMinutes(parts.time) }];
+    });
+  const pseudoCompleted = completedEvents.map(ev => ({
+    date: ev.date,
+    startTime: ev.time,
+    endTime: `${String(Math.min(23, Math.floor((ev.startMin + 60) / 60))).padStart(2, "0")}:00`,
+  }));
+  const { startHour, endHour } = computeWindowBounds([...visibleSlots, ...pseudoCompleted]);
+  const ticks = Array.from({ length: Math.max(1, endHour - startHour) }, (_, i) => startHour + i);
+  const heading = dates.length
+    ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+        .formatRange(new Date(`${dates[0]}T00:00:00Z`), new Date(`${dates[dates.length - 1]}T00:00:00Z`))
+    : "";
+  const control = secondary + " cursor-pointer disabled:cursor-default disabled:opacity-40 aria-pressed:bg-[#24211D] aria-pressed:text-[#FFC20E]";
   const previous = addDaysIso(anchor, -dates.length);
+  const hourHeight = 64;
   return (
-    <div className="@container overflow-hidden rounded-[24px] border border-black/10 bg-[#FAF8F3]">
-      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2.5 @min-[40rem]:px-4">
-        <div className="flex items-center gap-3">
+    <div className="overflow-hidden rounded-[24px] border border-black/10 bg-[#FAF8F3]">
+      <header className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <span aria-hidden className="flex shrink-0 gap-1.5">
             <span className="size-2.5 rounded-full bg-[#FF5F57]"/>
             <span className="size-2.5 rounded-full bg-[#FEBC2E]"/>
             <span className="size-2.5 rounded-full bg-[#28C840]"/>
           </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-x-2" aria-live="polite">
-              <h2 className="font-serif text-lg font-semibold leading-6 @min-[40rem]:text-xl">{heading}</h2>
-              <span className="rounded-full bg-[#F6E6AC] px-2 py-0.5 text-[11px] font-medium text-[#4A3500]">
-                {visible.length} {visible.length === 1 ? "slot" : "slots"}
-              </span>
-            </div>
-            <p className="text-xs text-[#5C564E]">Use + to add. Select a slot to extend.</p>
-          </div>
+          <h2 className="font-serif text-lg font-semibold leading-6 sm:text-xl" aria-live="polite">{heading}</h2>
+          <span className="rounded-full bg-[#F6E6AC] px-2 py-0.5 text-[11px] font-medium text-[#4A3500]">
+            {visibleSlots.length} {visibleSlots.length === 1 ? "slot" : "slots"}
+          </span>
+          {daily && (
+            <button type="button" onClick={() => setDaily(false)} className={control}>
+              <ArrowLeft size={13}/> Back to Week
+            </button>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 @max-[30rem]:w-full @max-[30rem]:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5">
           <div className="flex gap-1">
-            <button className={control} aria-label="Previous period" disabled={dates[0] <= today}
-              onClick={() => navigate(previous < today ? today : previous)}><ChevronLeft size={16}/></button>
-            <button className={control} onClick={() => navigate(today)}>Today</button>
-            <button className={control} aria-label="Next period" onClick={() => navigate(addDaysIso(anchor, dates.length))}><ChevronRight size={16}/></button>
+            <button type="button" className={control} aria-label="Previous period"
+              onClick={() => navigate(previous)}><ChevronLeft size={15}/></button>
+            <button type="button" className={control} onClick={() => navigate(today)}>This Week</button>
+            <button type="button" className={control} aria-label="Next period"
+              onClick={() => navigate(addDaysIso(anchor, dates.length))}><ChevronRight size={15}/></button>
           </div>
           <div className="flex gap-1" role="group" aria-label="Calendar view">
-            <button className={control} aria-pressed={!daily} onClick={() => setDaily(false)}>Week</button>
-            <button className={control} aria-pressed={daily} onClick={() => setDaily(true)}>Day</button>
+            <button type="button" className={control} aria-pressed={!daily} onClick={() => setDaily(false)}>Week</button>
+            <button type="button" className={control} aria-pressed={daily} onClick={() => setDaily(true)}>Day</button>
           </div>
-          <button className={primary + " cursor-pointer @max-[30rem]:px-2.5!"} aria-label="Add availability" disabled={busy} onClick={() => add(anchor)}>
-            <Plus size={16}/><span className="@max-[30rem]:hidden">Add availability</span>
+          <button type="button" className={primary + " cursor-pointer px-2.5! py-2!"} title="Add" aria-label="Add availability" disabled={busy} onClick={() => add(anchor)}>
+            <Plus size={16}/>
           </button>
+          {onClose && (
+            <button type="button" className={control} aria-label="Close calendar" onClick={onClose}>
+              <X size={15}/>
+            </button>
+          )}
         </div>
       </header>
-      <div className="border-t border-black/10 @min-[56rem]:grid"
-        style={{ gridTemplateColumns: `64px repeat(${dates.length},minmax(0,1fr))` }}>
-        <div className="hidden text-right font-mono text-[11px] text-[#5C564E] @min-[56rem]:block">
-          <div className="h-16 p-3">IST</div>
-          {ticks.map(hour => <div key={hour} className="h-20 pr-2">{formatHourLabel(hour)}</div>)}
+      <div className="max-h-[72dvh] overflow-auto overscroll-contain border-t border-black/10">
+        <div className="grid" style={{ minWidth: daily ? undefined : 640, gridTemplateColumns: `54px repeat(${dates.length},minmax(0,1fr))` }}>
+          <div className="sticky left-0 z-[2] border-r border-black/[0.08] bg-[#FAF8F3] text-right font-mono text-[10px] text-[#5C564E]">
+            <div className="sticky top-0 z-[3] grid h-14 place-items-center border-b border-black/[0.08] bg-[#FAF8F3]">IST</div>
+            {ticks.map(hour => <div key={hour} style={{ height: hourHeight }} className="pr-2 pt-0.5">{formatHourLabel(hour)}</div>)}
+          </div>
+          {dates.map(date => {
+            const past = date < today;
+            const isToday = date === today;
+            const daySlots = past ? [] : visibleSlots.filter(s => s.date === date);
+            const dayCompleted = past ? completedEvents.filter(ev => ev.date === date) : [];
+            const completedByHour = new Map<number, typeof dayCompleted>();
+            for (const ev of dayCompleted) {
+              const h = Math.floor(ev.startMin / 60);
+              const list = completedByHour.get(h) ?? [];
+              list.push(ev);
+              completedByHour.set(h, list);
+            }
+            return (
+              <section key={date} className="min-w-0 border-r border-black/[0.08] last:border-r-0">
+                <div className={`sticky top-0 z-[1] flex h-14 items-center justify-between gap-1 border-b border-black/[0.08] px-2 ${isToday ? "bg-[#FDF7E3]/70" : "bg-[#FAF8F3]"}`}>
+                  <button type="button" className={`rounded-full px-1.5 py-1 text-[11px] font-semibold cursor-pointer hover:underline ${isToday ? "bg-[#244B34] text-white ring-2 ring-[#FFC20E] shadow-[0_0_12px_rgba(255,194,14,0.55)]" : "text-[#24211D]"}`}
+                    onClick={() => { navigate(date); setDaily(true); }}>{dayLabel(date)}</button>
+                  {past ? (
+                    <span className="rounded-full bg-[#EEF7F1] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#1F4430] tabular-nums">
+                      {dayCompleted.length}
+                    </span>
+                  ) : (
+                    <button type="button" title="Add" aria-label={`Add availability for ${dayLabel(date)}`} disabled={busy} onClick={() => add(date)}
+                      className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-black/10 bg-white hover:bg-[#FAF4DF] motion-safe:transition-colors"><Plus size={14}/></button>
+                  )}
+                </div>
+                <div className={`relative ${isToday ? "bg-[#FFFDF5]" : past ? "bg-[#F7F5EF]/60" : "bg-white"}`}>
+                  {ticks.map(hour => <div key={hour} style={{ height: hourHeight }} className="border-t border-black/[0.06] first:border-t-0"/>)}
+                  {past && Array.from(completedByHour.entries()).map(([hour, group]) => (
+                    <div key={hour} style={{ top: Math.max(0, (hour - startHour) * hourHeight + 2) }} className="absolute inset-x-1 z-10 space-y-1">
+                      {group.map(({ call, time }) => {
+                        const girl = classifyGender(call.gender) === "girl";
+                        return (
+                          <button key={call.id} type="button" onClick={() => openCall(call.id)}
+                            title={`${call.full_name} · ${call.mobile} · Verified ${formatTimeShort(time)} IST`}
+                            className={`flex w-full cursor-pointer flex-col rounded-xl border px-1.5 py-1 text-left hover:brightness-95 ${girl ? "border-[#E7C5D3] bg-[#FCF1F5] text-[#5E1F3A]" : "border-[#C8D8EB] bg-[#F2F7FD] text-[#1E3A5F]"}`}>
+                            <span className="truncate text-[10px] font-semibold leading-tight text-[#24211D]">{call.full_name}</span>
+                            <span className="inline-flex items-center gap-0.5 truncate font-mono text-[9px] tabular-nums opacity-85"><Phone size={8} className="shrink-0" aria-hidden/>{call.mobile || "—"}</span>
+                            <span className="font-mono text-[9px] opacity-75">{formatTimeShort(time)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  {!past && daySlots.map(s => {
+                    const tone = SLOT_TONES[s.color] ?? SLOT_TONES.blue;
+                    const minutes = toMinutes(s.endTime) - toMinutes(s.startTime);
+                    const maxed = s.endTime === "23:59";
+                    return (
+                      <button type="button" key={s.id} disabled={busy || maxed} onClick={() => extend(s)}
+                        aria-label={`${maxed ? "Ends at day limit" : "Extend"} ${dayLabel(date)}, ${hours(s)}, ${s.booked} booked`}
+                        style={{ backgroundColor: tone.bg, color: tone.ink, borderColor: tone.border,
+                          top: (toMinutes(s.startTime) - startHour * 60) * hourHeight / 60 + 1, height: Math.max(36, minutes * hourHeight / 60 - 2) }}
+                        className="absolute inset-x-0.5 flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-center text-xs enabled:cursor-pointer enabled:hover:brightness-95 motion-safe:transition">
+                        <strong className="text-[10px] leading-3">{hours(s)}</strong>
+                        {!maxed && minutes >= 50 && <span className="flex items-center gap-0.5 text-[10px]"><ClockPlus size={11}/>Extend</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
-        {dates.map(date => {
-          const daySlots = visible.filter(s => s.date === date);
-          const past = date < today;
-          return (
-            <section key={date} className="border-black/10 @max-[56rem]:border-b @min-[56rem]:border-l">
-              <div className="flex h-14 items-center justify-between gap-1 px-3 @min-[56rem]:h-16 @min-[56rem]:px-1">
-                <button className={`rounded-full px-1.5 py-1 text-xs font-semibold enabled:cursor-pointer enabled:hover:underline ${date === today ? "bg-[#244B34] text-white" : "disabled:text-[#6B655D]"}`}
-                  disabled={past} onClick={() => { navigate(date); setDaily(true); }}>{dayLabel(date)}</button>
-                {!past && <button aria-label={`Add availability for ${dayLabel(date)}`} disabled={busy} onClick={() => add(date)}
-                  className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-black/10 bg-white hover:bg-[#FAF4DF] motion-safe:transition-colors"><Plus size={15}/></button>}
-              </div>
-              <div className={`relative grid gap-1 px-2 @max-[56rem]:has-[button]:py-2 @min-[56rem]:block @min-[56rem]:px-0 ${past ? "bg-black/[.03]" : "bg-white"}`}>
-                {ticks.map(hour => <div key={hour} className="hidden h-20 border-t border-black/10 @min-[56rem]:block"/>)}
-                {daySlots.map(s => {
-                  const tone = SLOT_TONES[s.color] ?? SLOT_TONES.blue;
-                  const minutes = toMinutes(s.endTime) - toMinutes(s.startTime);
-                  const maxed = s.endTime === "23:59";
-                  return (
-                    <button key={s.id} disabled={busy || maxed} onClick={() => extend(s)}
-                      aria-label={`${maxed ? "Ends at day limit" : "Extend"} ${dayLabel(date)}, ${hours(s)}, ${s.booked} booked`}
-                      style={{ backgroundColor: tone.bg, color: tone.ink, borderColor: tone.border,
-                        top: (toMinutes(s.startTime) - startHour * 60) * 80 / 60 + 1, height: minutes * 80 / 60 - 2 }}
-                      className="flex items-center justify-between gap-1 rounded-xl border px-2 text-left text-xs enabled:cursor-pointer enabled:hover:brightness-95 motion-safe:transition @max-[56rem]:h-12! @min-[56rem]:absolute @min-[56rem]:inset-x-0.5 @min-[56rem]:flex-col @min-[56rem]:justify-center @min-[56rem]:px-1 @min-[56rem]:text-center">
-                      <strong className="text-[11px] leading-3">{hours(s)}</strong>
-                      {!maxed && <span className={`flex items-center gap-1 text-[11px] ${minutes < 50 ? "@min-[56rem]:hidden" : ""}`}><ClockPlus size={13}/>Extend</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
       </div>
     </div>
   );
@@ -160,6 +228,7 @@ function VolunteerDashboardInner() {
   const [showAllCalls, setShowAllCalls] = useState(false);
   const [showUpcomingSlots, setShowUpcomingSlots] = useState(false);
   const [showAllSide, setShowAllSide] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const queue = useRef<HTMLDivElement>(null);
 
@@ -214,7 +283,20 @@ function VolunteerDashboardInner() {
     return () => node.close();
   }, [editor]);
 
-  const weeks = useMemo(() => data ? volunteerActivityWeeks(data) : [], [data]);
+  const timelineItems = useMemo<VerifiedTimelineItem[]>(
+    () =>
+      (data?.calls ?? [])
+        .filter((c) => c.status === "completed" && c.completedAt)
+        .map((c) => ({
+          application_id: c.id,
+          full_name: c.full_name,
+          mobile: c.mobile,
+          gender: c.gender,
+          volunteer_name: data?.name ?? null,
+          completed_at: c.completedAt!,
+        })),
+    [data]
+  );
 
   if (!data && busy) return <p role="status" className="p-6 text-sm text-[#6B655D]">Opening volunteer dashboard…</p>;
   if (!data) return <DashboardLogin loading={busy} error={error} volunteer
@@ -263,9 +345,10 @@ function VolunteerDashboardInner() {
       </button>}>
       {error && !editor && <p role="alert" className="rounded-xl bg-[#FDF1EB] p-3 text-sm text-[#6E2E1C]">{error}</p>}
       {availability ? (
-        <AvailabilityCalendar today={today} slots={slots} anchor={date || today} navigate={setDate} busy={busy}
+        <AvailabilityCalendar today={today} slots={slots} calls={calls} anchor={date || today} navigate={setDate} busy={busy}
           add={day => { setDate(day); setEditor({ action: "add" }); }}
-          extend={slot => setEditor({ action: "extend", slot })}/>
+          extend={slot => setEditor({ action: "extend", slot })}
+          openCall={callId => setInterview(callId)}/>
       ) : <>
       {students ? (
         <div role="group" aria-label="Assignment status" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -388,9 +471,34 @@ function VolunteerDashboardInner() {
             </div>
           </SurfacePanel>
         ) : (
-        <SurfacePanel title="Availability" subtitle="Choose a time slot to see that day’s applicants" className="flex h-full flex-col">
-          <button className={primary + " w-full"} disabled={busy} onClick={() => setEditor({ action: "add" })}><Plus size={15}/> Add availability</button>
-          <section className="mt-5 space-y-2.5">
+        <section className="flex h-full flex-col rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] p-5 sm:p-6">
+          <header className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-serif text-[26px] font-semibold leading-none tracking-tight text-[#24211D]">
+                Availability
+              </h2>
+              <button
+                type="button"
+                aria-label="Open availability calendar"
+                title="Open calendar"
+                onClick={() => setCalendarOpen(true)}
+                className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-black/10 bg-white text-[#24211D] hover:bg-[#FDF7E3] motion-safe:transition-colors"
+              >
+                <CalendarDays size={15} />
+              </button>
+            </div>
+            <button
+              type="button"
+              aria-label="Add availability"
+              title="Add"
+              disabled={busy}
+              onClick={() => setEditor({ action: "add" })}
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-[#FFC20E] text-[#24211D] hover:bg-[#EAB000] disabled:opacity-50 motion-safe:transition-colors"
+            >
+              <Plus size={18} strokeWidth={2.4} />
+            </button>
+          </header>
+          <section className="space-y-2.5">
             <h3 className="font-serif text-lg font-semibold">Today</h3>
             {!todaySlots.length && <p className="text-xs text-[#6B655D]">No slots scheduled</p>}
             {todaySlots.map(s => {
@@ -465,11 +573,15 @@ function VolunteerDashboardInner() {
               )}
             </section>
           )}
-        </SurfacePanel>
+        </section>
         )}
       </div>
       {!students && <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_316px]">
-        <VerificationActivity today={today} weeks={weeks} />
+        <VerificationTimeline
+          today={today}
+          items={timelineItems}
+          onSelect={(appId) => setInterview(appId)}
+        />
         <SurfacePanel title="Completed" subtitle={`${completed.length} completed assignments`}>
           <div className="space-y-2.5">
             {completed.map(call => (
@@ -525,6 +637,39 @@ function VolunteerDashboardInner() {
           </form>
         )}
       </dialog>
+      {calendarOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#24211D]/30 p-3 sm:p-5 backdrop-blur-sm"
+          onClick={() => setCalendarOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Availability and verification calendar"
+            onClick={(e) => e.stopPropagation()}
+            className="w-[96vw] max-w-[1260px]"
+          >
+            <AvailabilityCalendar
+              today={today}
+              slots={slots}
+              calls={calls}
+              anchor={date || today}
+              navigate={setDate}
+              busy={busy}
+              add={(day) => {
+                setDate(day);
+                setEditor({ action: "add" });
+              }}
+              extend={(s) => setEditor({ action: "extend", slot: s })}
+              openCall={(callId) => {
+                setCalendarOpen(false);
+                setInterview(callId);
+              }}
+              onClose={() => setCalendarOpen(false)}
+            />
+          </div>
+        </div>
+      )}
       {interview && <InterviewDialog key={interview} id={interview} onClose={saved => {
         setInterview(undefined);
         if (id) router.replace("/volunteer/students");

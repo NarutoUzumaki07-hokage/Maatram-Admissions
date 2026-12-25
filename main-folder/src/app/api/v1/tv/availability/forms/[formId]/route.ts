@@ -6,7 +6,6 @@ const patchSchema = z.object({
   title: z.string().trim().min(1).max(140).optional(),
   description: z.string().max(600).optional(),
   isOpen: z.boolean().optional(),
-  avgCallMinutes: z.number().int().min(5).max(60).optional(),
   rotateToken: z.boolean().optional(),
 });
 

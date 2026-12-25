@@ -18,7 +18,6 @@ const createSchema = z.object({
   dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   dateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   timezone: z.string().min(1).max(60).optional(),
-  avgCallMinutes: z.number().int().min(5).max(60).optional(),
   fields: z.array(fieldSchema).max(30).optional(),
 });
 

@@ -9,7 +9,7 @@ export function SurfacePanel({
   className = "",
   children,
 }: {
-  title?: string;
+  title?: ReactNode;
   subtitle?: ReactNode;
   headerRight?: ReactNode;
   className?: string;

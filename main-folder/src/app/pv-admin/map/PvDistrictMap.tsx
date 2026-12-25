@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import {
-  GeoJSON,
   MapContainer,
   Marker,
   Polyline,
-  TileLayer,
   Tooltip,
+  useMap,
   useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
@@ -41,7 +40,7 @@ export interface MapStudent {
   gender: "boy" | "girl" | "neutral";
   mobile: string;
   district: string;
-  status: "pending" | "assigned" | "completed";
+  status: "pending" | "assigned" | "completed" | "selected";
   volunteerId: string;
   flagCount: number;
   stream: string | null;
@@ -85,24 +84,38 @@ function getZoomTier(zoom: number): ZoomTier {
 
 function getStudentIcon(
   gender: MapStudent["gender"],
+  status: MapStudent["status"],
   isSelected: boolean,
   tier: ZoomTier,
   opacity: number,
 ) {
-  return getCachedIcon(`pv-s2-${gender}-${isSelected}-${tier}-${opacity}`, () => {
+  return getCachedIcon(`pv-s3-${gender}-${status}-${isSelected}-${tier}-${opacity}`, () => {
     const effective: ZoomTier = isSelected && tier === "compact" ? "medium" : tier;
     const isGirl = gender === "girl";
     const accent = isGirl ? "#EC4899" : gender === "boy" ? "#2563EB" : "#94846D";
     const bg = isGirl ? "#FFF0F7" : gender === "boy" ? "#EFF6FF" : "#F7F4EE";
+    const stageRing =
+      status === "selected"
+        ? "0 0 0 2.5px #5A8F6B"
+        : status === "completed"
+          ? "0 0 0 2px #8474B4"
+          : status === "assigned"
+            ? "0 0 0 2px #FFC20E"
+            : "";
     const ring = isSelected
       ? "0 0 0 2px #FFFFFF, 0 0 0 4.5px #1F4430"
-      : "0 1px 4px rgba(38,33,27,0.2)";
+      : stageRing || "0 1px 4px rgba(38,33,27,0.2)";
+
+    const starBadge =
+      status === "selected"
+        ? `<span style="position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:9999px;background:#1F4430;color:#EEF7F1;border:1.5px solid #FFFFFF;font-size:8px;line-height:10px;text-align:center;font-weight:700;">★</span>`
+        : "";
 
     if (effective === "compact") {
       const size = isSelected ? 16 : 12;
       return L.divIcon({
         className: "pv-map-marker",
-        html: `<div style="width:${size}px;height:${size}px;background:${accent};border:2px solid #FFFFFF;border-radius:9999px;box-shadow:${ring};opacity:${opacity};cursor:pointer;"></div>`,
+        html: `<div style="position:relative;width:${size}px;height:${size}px;background:${accent};border:2px solid #FFFFFF;border-radius:9999px;box-shadow:${ring};opacity:${opacity};cursor:pointer;">${starBadge}</div>`,
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
       });
@@ -123,7 +136,7 @@ function getStudentIcon(
 
     return L.divIcon({
       className: "pv-map-marker",
-      html: `<div style="width:${size}px;height:${size}px;background:${bg};border:2px solid ${accent};border-radius:10px;box-shadow:${ring};opacity:${opacity};display:flex;align-items:center;justify-content:center;cursor:pointer;">${svg}</div>`,
+      html: `<div style="position:relative;width:${size}px;height:${size}px;background:${bg};border:2px solid ${accent};border-radius:10px;box-shadow:${ring};opacity:${opacity};display:flex;align-items:center;justify-content:center;cursor:pointer;">${svg}${starBadge}</div>`,
       iconSize: [size, size],
       iconAnchor: [size / 2, size / 2],
     });
@@ -160,11 +173,91 @@ function getVolunteerIcon(isSelected: boolean, tier: ZoomTier, opacity: number) 
 
 function isMapAlive(map: L.Map): boolean {
   try {
-    const internal = map as unknown as { _mapPane?: HTMLElement | null; _container?: HTMLElement | null };
-    return Boolean(internal._mapPane && internal._container?.isConnected);
+    const internal = map as unknown as {
+      _loaded?: boolean;
+      _mapPane?: HTMLElement | null;
+      _panes?: {
+        tilePane?: HTMLElement | null;
+        overlayPane?: HTMLElement | null;
+        markerPane?: HTMLElement | null;
+        tooltipPane?: HTMLElement | null;
+      };
+      _container?: HTMLElement | null;
+    };
+    return Boolean(
+      internal._loaded &&
+        internal._mapPane &&
+        internal._panes?.tilePane &&
+        internal._panes?.overlayPane &&
+        internal._panes?.markerPane &&
+        internal._panes?.tooltipPane &&
+        internal._container?.isConnected,
+    );
   } catch {
     return false;
   }
+}
+
+function MapOverlaysGate({ children }: { children: React.ReactNode }) {
+  const map = useMap();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let rafId = 0;
+    const markReady = () => {
+      if (active && isMapAlive(map)) setReady(true);
+    };
+    map.whenReady(() => {
+      // Wait one frame so React 19 Strict Mode unmount completes before overlays attach.
+      rafId = requestAnimationFrame(markReady);
+    });
+    return () => {
+      active = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      setReady(false);
+    };
+  }, [map]);
+
+  return ready ? <>{children}</> : null;
+}
+
+function SafeTileLayer() {
+  const map = useMap();
+  useEffect(() => {
+    if (!isMapAlive(map)) return;
+    const layer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    });
+    layer.addTo(map);
+    return () => {
+      if (isMapAlive(map) && map.hasLayer(layer)) map.removeLayer(layer);
+    };
+  }, [map]);
+  return null;
+}
+
+function DistrictBoundaryLayer({ data }: { data: GeoJsonObject }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!isMapAlive(map)) return;
+    const layer = L.geoJSON(data, {
+      style: () => ({
+        color: "#24211D",
+        weight: 2,
+        dashArray: "5, 5",
+        fillColor: "#5A8F6B",
+        fillOpacity: 0.08,
+        lineCap: "round",
+        lineJoin: "round",
+      }),
+    });
+    layer.addTo(map);
+    return () => {
+      if (isMapAlive(map) && map.hasLayer(layer)) map.removeLayer(layer);
+    };
+  }, [map, data]);
+  return null;
 }
 
 function MapController({
@@ -346,6 +439,7 @@ export default function PvDistrictMap({
   onSelectStudent,
   onSelectVolunteer,
   onOpenStudentDetails,
+  onToggleSelectedStatus,
   onClearSelection,
 }: {
   district: string;
@@ -358,6 +452,7 @@ export default function PvDistrictMap({
   onSelectStudent: (id: string | null) => void;
   onSelectVolunteer: (id: string | null) => void;
   onOpenStudentDetails: (id: string) => void;
+  onToggleSelectedStatus?: (id: string) => void;
   onClearSelection: () => void;
 }) {
   const [recenterCount, setRecenterCount] = useState(0);
@@ -365,6 +460,7 @@ export default function PvDistrictMap({
   const [isDimmed, setIsDimmed] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
   const [showDefaultLines, setShowDefaultLines] = useState(true);
+  const [stageFilter, setStageFilter] = useState<"all" | MapStudent["status"]>("all");
   const [currentZoom, setCurrentZoom] = useState(10);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [loadedBoundary, setLoadedBoundary] = useState<{
@@ -475,8 +571,31 @@ export default function PvDistrictMap({
     setTimeout(() => setCopiedPhone(false), 1500);
   }
 
+  const containerWrapRef = useRef<HTMLDivElement>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const mapInstanceKey = useId();
+
+  useEffect(() => {
+    const wrap = containerWrapRef.current;
+    const clearStaleIds = () => {
+      wrap?.querySelectorAll<HTMLElement & { _leaflet_id?: number }>(".leaflet-container").forEach((el) => {
+        delete el._leaflet_id;
+      });
+    };
+    clearStaleIds();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setMapReady(true);
+    });
+    return () => {
+      cancelled = true;
+      setMapReady(false);
+      clearStaleIds();
+    };
+  }, []);
+
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3]">
+    <div ref={containerWrapRef} className="relative h-full w-full overflow-hidden rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3]">
       {/* Floating top-left controls (DistrictPicker lives above Leaflet at z-[1200]) */}
       {topLeftSlot && (
         <div className="absolute left-3 top-3 z-[1200] max-w-[calc(100%-24px)]">
@@ -484,27 +603,66 @@ export default function PvDistrictMap({
         </div>
       )}
 
-      {/* Editorial Legend Pill (Top-right) */}
-      <div className="absolute right-3 top-3 z-[900] hidden items-center gap-2.5 rounded-full border border-[rgba(38,33,27,0.12)] bg-[#FAF8F3]/95 px-3.5 py-2 backdrop-blur-sm md:flex">
-        <span className="font-mono text-[10px] font-semibold text-[#5C564E] tabular-nums">
-          {panelOpen ? "70%" : "100%"} · {currentZoom.toFixed(1)}×
-        </span>
-        <span aria-hidden="true" className="h-3.5 w-px bg-[rgba(38,33,27,0.14)]" />
-        <div className="flex shrink-0 items-center gap-2.5 text-[11px] font-medium text-[#5C564E]">
-          <span className="inline-flex items-center gap-1" title="Boy student">
-            <i className="size-2.5 rounded-[3px] border border-[#2563EB] bg-[#EFF6FF]" />
-            Boy
+      {/* Editorial Legend + Stage Filter Pills (Top-right) */}
+      <div className="absolute right-3 top-3 z-[900] hidden flex-col items-end gap-1.5 md:flex">
+        <div className="flex items-center gap-2.5 rounded-full border border-[rgba(38,33,27,0.12)] bg-[#FAF8F3]/95 px-3.5 py-2 backdrop-blur-sm">
+          <span className="font-mono text-[10px] font-semibold text-[#5C564E] tabular-nums">
+            {panelOpen ? "70%" : "100%"} · {currentZoom.toFixed(1)}×
           </span>
-          <span className="inline-flex items-center gap-1" title="Girl student">
-            <i className="size-2.5 rounded-[3px] border border-[#EC4899] bg-[#FFF0F7]" />
-            Girl
-          </span>
-          <span className="inline-flex items-center gap-1" title="PV Volunteer">
-            <i className="grid size-4 place-items-center rounded-full border border-[#24211D] bg-[#FFC20E] font-mono text-[9px] font-bold text-[#24211D]">
-              V
-            </i>
-            Vol
-          </span>
+          <span aria-hidden="true" className="h-3.5 w-px bg-[rgba(38,33,27,0.14)]" />
+          <div className="flex shrink-0 items-center gap-2.5 text-[11px] font-medium text-[#5C564E]">
+            <span className="inline-flex items-center gap-1" title="Boy student">
+              <i className="size-2.5 rounded-[3px] border border-[#2563EB] bg-[#EFF6FF]" />
+              Boy
+            </span>
+            <span className="inline-flex items-center gap-1" title="Girl student">
+              <i className="size-2.5 rounded-[3px] border border-[#EC4899] bg-[#FFF0F7]" />
+              Girl
+            </span>
+            <span className="inline-flex items-center gap-1" title="PV Volunteer">
+              <i className="grid size-4 place-items-center rounded-full border border-[#24211D] bg-[#FFC20E] font-mono text-[9px] font-bold text-[#24211D]">
+                V
+              </i>
+              Vol
+            </span>
+            <span className="inline-flex items-center gap-1" title="Selected scholar">
+              <i className="grid size-3.5 place-items-center rounded-full bg-[#1F4430] text-[8px] font-bold text-[#EEF7F1]">
+                ★
+              </i>
+              Selected
+            </span>
+          </div>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Filter map pins by stage"
+          className="inline-flex items-center gap-0.5 rounded-full border border-[rgba(38,33,27,0.1)] bg-[#FAF8F3]/95 p-0.5 text-[10px] backdrop-blur-sm"
+        >
+          {(
+            [
+              { id: "all", label: "All" },
+              { id: "pending", label: "TV Verified" },
+              { id: "assigned", label: "Assigned" },
+              { id: "completed", label: "PV Done" },
+              { id: "selected", label: "Selected" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={stageFilter === item.id}
+              onClick={() => setStageFilter(item.id)}
+              className={`rounded-full px-2.5 py-1 font-medium cursor-pointer motion-safe:transition-colors ${
+                stageFilter === item.id
+                  ? "bg-[#24211D] text-[#FFC20E]"
+                  : "text-[#5C564E] hover:text-[#24211D]"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -607,14 +765,29 @@ export default function PvDistrictMap({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onOpenStudentDetails(selectedStudent.id)}
-            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#FFC20E] px-3 py-2 text-xs font-semibold text-[#24211D] hover:bg-[#EAB000] cursor-pointer"
-          >
-            <FileText size={13} aria-hidden="true" />
-            TV Checklist, OCR &amp; Form
-          </button>
+          <div className="mt-2.5 flex items-center gap-1.5">
+            {onToggleSelectedStatus && (
+              <button
+                type="button"
+                onClick={() => onToggleSelectedStatus(selectedStudent.id)}
+                className={`flex-1 rounded-full border px-2.5 py-2 text-[11px] font-semibold cursor-pointer motion-safe:transition-colors ${
+                  selectedStudent.status === "selected"
+                    ? "border-[#B2CCB9] bg-[#EEF7F1] text-[#1F4430] hover:bg-[#DCEEE2]"
+                    : "border-[rgba(38,33,27,0.14)] bg-white text-[#24211D] hover:bg-[#EEF7F1]"
+                }`}
+              >
+                {selectedStudent.status === "selected" ? "★ Selected" : "Select Scholar"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenStudentDetails(selectedStudent.id)}
+              className="flex flex-1 items-center justify-center gap-1 rounded-full bg-[#FFC20E] px-2.5 py-2 text-[11px] font-semibold text-[#24211D] hover:bg-[#EAB000] cursor-pointer"
+            >
+              <FileText size={12} aria-hidden="true" />
+              Checklist &amp; Docs
+            </button>
+          </div>
         </div>
       )}
 
@@ -703,8 +876,9 @@ export default function PvDistrictMap({
         )}
       </div>
 
+      {mapReady && (
       <MapContainer
-        key={`pv-map-${district}`}
+        key={mapInstanceKey}
         center={boundary?.urbanCenter ?? [13.055, 80.225]}
         zoom={10}
         minZoom={8}
@@ -732,26 +906,12 @@ export default function PvDistrictMap({
           onClearFocus={onClearSelection}
         />
 
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <SafeTileLayer />
 
-        {districtGeoJson && (
-          <GeoJSON
-            key={`boundary-${district}`}
-            data={districtGeoJson}
-            style={() => ({
-              color: "#24211D",
-              weight: 2,
-              dashArray: "5, 5",
-              fillColor: "#5A8F6B",
-              fillOpacity: 0.08,
-              lineCap: "round",
-              lineJoin: "round",
-            })}
-          />
-        )}
+        <MapOverlaysGate>
+          {districtGeoJson && (
+            <DistrictBoundaryLayer key={`boundary-${district}`} data={districtGeoJson} />
+          )}
 
         {showLines &&
           connections.map((conn) => {
@@ -800,13 +960,15 @@ export default function PvDistrictMap({
             );
           })}
 
-        {students.map((student) => {
+        {students
+          .filter((s) => stageFilter === "all" || s.status === stageFilter)
+          .map((student) => {
           const isSelected = selectedStudentId === student.id;
           return (
             <Marker
               key={student.id}
               position={[student.lat, student.lng]}
-              icon={getStudentIcon(student.gender, isSelected, zoomTier, markerOpacity)}
+              icon={getStudentIcon(student.gender, student.status, isSelected, zoomTier, markerOpacity)}
               eventHandlers={{
                 click: (e) => {
                   L.DomEvent.stopPropagation(e);
@@ -885,7 +1047,9 @@ export default function PvDistrictMap({
             </Marker>
           );
         })}
+        </MapOverlaysGate>
       </MapContainer>
+      )}
     </div>
   );
 }

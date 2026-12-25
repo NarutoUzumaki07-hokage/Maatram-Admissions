@@ -35,12 +35,16 @@ export default function PvResultDialog({
   meta,
   accessCode,
   adminEmail,
+  backLabel,
+  onBack,
   onClose,
 }: {
   app: Application;
   meta: PvMeta;
   accessCode?: string;
   adminEmail?: string;
+  backLabel?: string;
+  onBack?: () => void;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -55,7 +59,7 @@ export default function PvResultDialog({
 
   useEffect(() => {
     const node = dialogRef.current!;
-    node.showModal();
+    if (!node.open) node.showModal();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -90,6 +94,16 @@ export default function PvResultDialog({
           <i className="size-3 rounded-full bg-[#EDBC51]" />
           <i className="size-3 rounded-full bg-[#7FB293]" />
         </span>
+
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="rounded-full border border-[rgba(38,33,27,0.12)] bg-white px-3 py-1 text-xs font-semibold text-[#24211D] hover:bg-[#F7F4EE]"
+          >
+            ← {backLabel || "Back"}
+          </button>
+        )}
 
         <nav aria-label="Popup breadcrumb" className="mr-auto flex min-w-0 flex-wrap items-center gap-1 text-xs">
           <button

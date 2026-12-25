@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  ArrowLeft,
+  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -10,11 +12,11 @@ import {
   ExternalLink,
   FilePenLine,
   Link2,
-  MapPin,
   Phone,
   Plus,
   RefreshCw,
   Trash2,
+  Trophy,
   UserCheck,
   X,
 } from "lucide-react";
@@ -25,7 +27,6 @@ import {
   SLOT_TONES,
   addDaysIso,
   computeDayWeight,
-  computeSlotCapacity,
   computeWindowBounds,
   formatHourLabel,
   formatTimeShort,
@@ -39,6 +40,7 @@ import type { Application } from "@/app/dashboard/data";
 import { normalizePhone } from "@/lib/tv/volunteers";
 import { TV_NAV } from "../nav";
 import { StudentAvatar } from "../StudentAvatar";
+import VerifiedChecklistModal from "../VerifiedChecklistModal";
 
 interface SchedulePayload {
   form: AvailabilityFormConfig | null;
@@ -47,9 +49,62 @@ interface SchedulePayload {
   applications: Application[];
 }
 
+interface TvDashboardItem {
+  application_id: string;
+  full_name: string | null;
+  mobile: string | null;
+  gender: string | null;
+  tv_stage: "unassigned" | "assigned" | "completed";
+  volunteer_id: string | null;
+  volunteer_name: string | null;
+  completed_at: string | null;
+}
+
+interface TvVolunteerRank {
+  id: string;
+  name: string;
+  phone: string | null;
+  color: string | null;
+  assigned_count: number;
+  completed_count: number;
+}
+
+interface CompletedTimelineEvent {
+  applicationId: string;
+  fullName: string;
+  mobile: string;
+  gender: string | null;
+  volunteerId: string | null;
+  volunteerName: string | null;
+  date: string;
+  time: string;
+  startMin: number;
+}
+
 const HOUR_PX = 58;
-// shortcut: pinned to seeded mock week; switch to new Date() in IST when connected to live DB
-const TODAY_ISO = "2026-12-22";
+
+function istTodayIso(): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
+}
+
+function toIstParts(iso: string): { date: string; time: string } | null {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return null;
+  return {
+    date: new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(dt),
+    time: new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(dt),
+  };
+}
+
+function toMin(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+}
 
 function formatShortDay(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -100,16 +155,21 @@ function TvScheduleInner() {
   const filterVolunteerParam = searchParams.get("volunteer")?.trim() ?? "";
   const filterNameParam = searchParams.get("name")?.trim() ?? "";
   const filterPhoneParam = normalizePhone(searchParams.get("phone"));
+
   const [authed, setAuthed] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
   const [payload, setPayload] = useState<SchedulePayload | null>(null);
+  const [dashboardItems, setDashboardItems] = useState<TvDashboardItem[]>([]);
+  const [rankedVolunteers, setRankedVolunteers] = useState<TvVolunteerRank[]>([]);
+  const [todayIso, setTodayIso] = useState<string>("");
   const [refreshing, setRefreshing] = useState(false);
   const [actionError, setActionError] = useState("");
 
-  const [anchorDate, setAnchorDate] = useState(TODAY_ISO);
+  const [anchorOverride, setAnchorOverride] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"week" | "day">("week");
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [assignedFilter, setAssignedFilter] = useState<"today" | "upcoming">("today");
   const [dragSlotId, setDragSlotId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [formMenuOpen, setFormMenuOpen] = useState(false);
@@ -117,16 +177,29 @@ function TvScheduleInner() {
   const [savingForm, setSavingForm] = useState(false);
   const [formDraft, setFormDraft] = useState<Partial<AvailabilityFormConfig>>({});
 
+  const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null);
+  const [checklistHeaders, setChecklistHeaders] = useState<Record<string, string>>({});
+  const [creds, setCreds] = useState<{ secret: string; email: string }>({ secret: "", email: "" });
+
   const secretRef = useRef("");
   const emailRef = useRef("");
+  const anchorDate = anchorOverride ?? todayIso;
 
-  async function loadSchedule(secret: string, email = emailRef.current) {
+  function authHeaders(secret: string, email: string): Record<string, string> {
+    const h: Record<string, string> = { Authorization: "Bearer " + secret };
+    if (email) h["X-Admin-Email"] = email;
+    return h;
+  }
+
+  async function loadSchedule(secret: string, email: string) {
     setRefreshing(true);
     setActionError("");
     try {
-      const headers: Record<string, string> = { Authorization: "Bearer " + secret };
-      if (email) headers["X-Admin-Email"] = email;
-      const res = await fetch("/api/tv/schedule", { headers, cache: "no-store" });
+      const headers = authHeaders(secret, email);
+      const [res, dashRes] = await Promise.all([
+        fetch("/api/tv/schedule", { headers, cache: "no-store" }),
+        fetch("/api/v1/tv/dashboard", { headers, cache: "no-store" }),
+      ]);
       if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 503) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
         clearAdminSession();
@@ -137,14 +210,32 @@ function TvScheduleInner() {
       }
       if (!res.ok) throw new Error();
       const data = (await res.json()) as SchedulePayload;
+      if (dashRes.ok) {
+        const dashBody = (await dashRes.json()) as {
+          today?: string;
+          items?: TvDashboardItem[];
+          volunteers?: TvVolunteerRank[];
+        };
+        if (dashBody.today) setTodayIso(dashBody.today);
+        setDashboardItems(dashBody.items ?? []);
+        setRankedVolunteers(
+          [...(dashBody.volunteers ?? [])].sort(
+            (a, b) =>
+              b.completed_count - a.completed_count ||
+              b.assigned_count - a.assigned_count ||
+              a.name.localeCompare(b.name)
+          )
+        );
+      }
       secretRef.current = secret;
       emailRef.current = email;
+      setCreds({ secret, email });
       saveAdminSession({ email, secret, role: "tv_admin" });
       setPayload(data);
       setAuthed(true);
       return true;
     } catch {
-      setActionError("Could not load schedule. Check the mock server and retry.");
+      setActionError("Could not load schedule. Check the server connection and retry.");
       return false;
     } finally {
       setRefreshing(false);
@@ -154,12 +245,14 @@ function TvScheduleInner() {
 
   useEffect(() => {
     const saved = readAdminSession();
-    if (saved) {
-      queueMicrotask(() => {
+    queueMicrotask(() => {
+      setTodayIso(istTodayIso());
+      if (saved) {
         setAuthLoading(true);
         void loadSchedule(saved.secret, saved.email);
-      });
-    }
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -175,48 +268,94 @@ function TvScheduleInner() {
   }, []);
 
   const visibleDates = useMemo(
-    () => (viewMode === "day" ? [anchorDate] : getWeekDates(anchorDate)),
+    () => (!anchorDate ? [] : viewMode === "day" ? [anchorDate] : getWeekDates(anchorDate)),
     [viewMode, anchorDate]
   );
 
-  const visibleSlots = useMemo(() => {
-    const set = new Set(visibleDates);
-    return (payload?.slots ?? []).filter((s) => {
-      if (!set.has(s.date)) return false;
-      if (!filterVolunteerParam && !filterNameParam && !filterPhoneParam) return true;
-      const slotPhone = normalizePhone(s.phone);
-      if (filterPhoneParam && slotPhone) return slotPhone === filterPhoneParam;
-      if (filterNameParam) {
-        return s.volunteerName.trim().toLowerCase() === filterNameParam.toLowerCase();
-      }
-      return s.volunteerName.trim().toLowerCase().includes(filterVolunteerParam.toLowerCase());
-    });
-  }, [payload, visibleDates, filterVolunteerParam, filterNameParam, filterPhoneParam]);
-
+  const hasVolunteerFilter = Boolean(filterVolunteerParam || filterNameParam || filterPhoneParam);
   const activeVolunteerFilterLabel =
     filterNameParam || filterVolunteerParam || filterPhoneParam;
 
-  const { startHour, endHour } = useMemo(
-    () => computeWindowBounds(visibleSlots),
-    [visibleSlots]
-  );
+  function matchesVolunteerFilter(name: string | null | undefined, phone?: string | null) {
+    if (!hasVolunteerFilter) return true;
+    const normPhone = normalizePhone(phone);
+    if (filterPhoneParam && normPhone) return normPhone === filterPhoneParam;
+    if (filterNameParam) {
+      return (name ?? "").trim().toLowerCase() === filterNameParam.toLowerCase();
+    }
+    return (name ?? "").trim().toLowerCase().includes(filterVolunteerParam.toLowerCase());
+  }
+
+  const visibleSlots = useMemo(() => {
+    const set = new Set(visibleDates);
+    return (payload?.slots ?? []).filter(
+      (s) => set.has(s.date) && matchesVolunteerFilter(s.volunteerName, s.phone)
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payload, visibleDates, filterVolunteerParam, filterNameParam, filterPhoneParam]);
+
+  const completedEvents = useMemo<CompletedTimelineEvent[]>(() => {
+    const out: CompletedTimelineEvent[] = [];
+    const volPhoneById = new Map(rankedVolunteers.map((v) => [v.id, v.phone ?? ""]));
+    for (const item of dashboardItems) {
+      if (item.tv_stage !== "completed" || !item.completed_at) continue;
+      if (hasVolunteerFilter) {
+        const volPhone = item.volunteer_id ? volPhoneById.get(item.volunteer_id) : "";
+        if (!matchesVolunteerFilter(item.volunteer_name, volPhone)) continue;
+      }
+      const parts = toIstParts(item.completed_at);
+      if (!parts) continue;
+      out.push({
+        applicationId: item.application_id,
+        fullName: item.full_name || `#${item.application_id}`,
+        mobile: item.mobile || "—",
+        gender: item.gender,
+        volunteerId: item.volunteer_id,
+        volunteerName: item.volunteer_name,
+        date: parts.date,
+        time: parts.time,
+        startMin: toMin(parts.time),
+      });
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dashboardItems, rankedVolunteers, filterVolunteerParam, filterNameParam, filterPhoneParam]);
+
+  const visibleCompleted = useMemo(() => {
+    const set = new Set(visibleDates);
+    return completedEvents.filter((ev) => set.has(ev.date));
+  }, [completedEvents, visibleDates]);
+
+  const { startHour, endHour } = useMemo(() => {
+    const pseudoSlots = visibleCompleted.map((ev) => ({
+      date: ev.date,
+      startTime: ev.time,
+      endTime: `${String(Math.min(23, Math.floor((ev.startMin + 60) / 60))).padStart(2, "0")}:00`,
+    }));
+    return computeWindowBounds([...visibleSlots, ...pseudoSlots]);
+  }, [visibleSlots, visibleCompleted]);
+
   const hours = useMemo(
-    () => Array.from({ length: endHour - startHour }, (_, i) => startHour + i),
+    () => Array.from({ length: Math.max(1, endHour - startHour) }, (_, i) => startHour + i),
     [startHour, endHour]
   );
 
   const dayLayouts = useMemo(() => {
     return visibleDates.map((date) => {
-      const daySlots = visibleSlots.filter((s) => s.date === date);
+      const isPast = date < todayIso;
+      const daySlots = isPast ? [] : visibleSlots.filter((s) => s.date === date);
+      const dayCompleted = visibleCompleted.filter((ev) => ev.date === date);
       const layout = layoutDaySlots(daySlots);
       return {
         date,
+        isPast,
         slots: daySlots,
+        completed: dayCompleted,
         ...layout,
-        weight: computeDayWeight(layout.peakConcurrent),
+        weight: computeDayWeight(Math.max(layout.peakConcurrent, dayCompleted.length > 0 ? 1 : 0)),
       };
     });
-  }, [visibleDates, visibleSlots]);
+  }, [visibleDates, visibleSlots, visibleCompleted, todayIso]);
 
   const assignmentsBySlot = useMemo(() => {
     const map: Record<string, TvScheduleAssignment[]> = {};
@@ -237,6 +376,12 @@ function TvScheduleInner() {
     return map;
   }, [payload]);
 
+  const slotById = useMemo(() => {
+    const map: Record<string, VolunteerSlot> = {};
+    for (const s of payload?.slots ?? []) map[s.id] = s;
+    return map;
+  }, [payload]);
+
   const unassignedApps = useMemo(
     () => (payload?.applications ?? []).filter((a) => !assignedAppIds.has(a.id)),
     [payload, assignedAppIds]
@@ -246,6 +391,43 @@ function TvScheduleInner() {
     () => (payload?.slots ?? []).find((s) => s.id === selectedSlotId) ?? null,
     [payload, selectedSlotId]
   );
+
+  const selectedVolunteerInfo = useMemo(() => {
+    if (!selectedSlot) return null;
+    const rankIdx = rankedVolunteers.findIndex(
+      (v) =>
+        (selectedSlot.volunteerId && v.id === selectedSlot.volunteerId) ||
+        v.name.trim().toLowerCase() === selectedSlot.volunteerName.trim().toLowerCase()
+    );
+    const volSlots = (payload?.slots ?? [])
+      .filter((s) => {
+        if (selectedSlot.volunteerId && s.volunteerId) {
+          return s.volunteerId === selectedSlot.volunteerId;
+        }
+        return s.volunteerName.trim().toLowerCase() === selectedSlot.volunteerName.trim().toLowerCase();
+      })
+      .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
+    const volSlotIds = new Set(volSlots.map((s) => s.id));
+    const upcomingSlots = volSlots.filter((s) => s.date >= todayIso);
+    const volAssignments = (payload?.assignments ?? []).filter((a) => volSlotIds.has(a.slotId));
+    const filteredAssigned = volAssignments.filter((a) => {
+      const slot = slotById[a.slotId];
+      if (!slot) return false;
+      return assignedFilter === "today" ? slot.date === todayIso : slot.date > todayIso;
+    });
+    const verifiedCount = completedEvents.filter(
+      (ev) =>
+        (selectedSlot.volunteerId && ev.volunteerId === selectedSlot.volunteerId) ||
+        (ev.volunteerName ?? "").trim().toLowerCase() === selectedSlot.volunteerName.trim().toLowerCase()
+    ).length;
+
+    return {
+      rank: rankIdx >= 0 ? rankIdx + 1 : null,
+      upcomingSlots,
+      filteredAssigned,
+      verifiedCount,
+    };
+  }, [selectedSlot, rankedVolunteers, payload, slotById, assignedFilter, todayIso, completedEvents]);
 
   function shareUrl(token?: string) {
     if (!token || typeof window === "undefined") return "";
@@ -266,26 +448,33 @@ function TvScheduleInner() {
     setEditModalOpen(true);
   }
 
+  function openVolunteerCalendar(name: string, phone: string) {
+    setSelectedSlotId(null);
+    const params = new URLSearchParams();
+    params.set("name", name);
+    if (phone) params.set("phone", phone);
+    router.push(`/tv-admin/schedule?${params.toString()}`);
+  }
+
+  function openChecklist(applicationId: string) {
+    setChecklistHeaders(authHeaders(creds.secret, creds.email));
+    setActiveChecklistId(applicationId);
+  }
+
   async function saveFormChanges(rotateToken = false) {
     if (!payload?.form) return;
     setSavingForm(true);
     setActionError("");
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + secretRef.current,
-      };
-      if (emailRef.current) headers["X-Admin-Email"] = emailRef.current;
       const res = await fetch("/api/tv/form", {
         method: "PATCH",
-        headers,
+        headers: { ...authHeaders(creds.secret, creds.email), "Content-Type": "application/json" },
         body: JSON.stringify({
           title: formDraft.title,
           description: formDraft.description,
           dateFrom: formDraft.dateFrom,
           dateTo: formDraft.dateTo,
           isOpen: formDraft.isOpen,
-          avgCallMinutes: Number(formDraft.avgCallMinutes || 10),
           rotateToken,
         }),
       });
@@ -304,14 +493,9 @@ function TvScheduleInner() {
 
   async function handleAssign(applicationId: string, slotId: string) {
     setActionError("");
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + secretRef.current,
-    };
-    if (emailRef.current) headers["X-Admin-Email"] = emailRef.current;
     const res = await fetch("/api/tv/assignments", {
       method: "POST",
-      headers,
+      headers: { ...authHeaders(creds.secret, creds.email), "Content-Type": "application/json" },
       body: JSON.stringify({ applicationId, slotId }),
     });
     const body = (await res.json().catch(() => null)) as { assignment?: TvScheduleAssignment; error?: string } | null;
@@ -326,11 +510,9 @@ function TvScheduleInner() {
 
   async function handleUnassign(assignmentId: string) {
     setActionError("");
-    const headers: Record<string, string> = { Authorization: "Bearer " + secretRef.current };
-    if (emailRef.current) headers["X-Admin-Email"] = emailRef.current;
     const res = await fetch(`/api/tv/assignments/${encodeURIComponent(assignmentId)}`, {
       method: "DELETE",
-      headers,
+      headers: authHeaders(creds.secret, creds.email),
     });
     if (!res.ok) {
       setActionError("Could not unassign applicant.");
@@ -364,89 +546,45 @@ function TvScheduleInner() {
     );
   }
 
-  const gridTemplate = `56px ${dayLayouts.map((d) => `minmax(120px, ${d.weight}fr)`).join(" ")}`;
-  const avgCallMinutes = payload?.form?.avgCallMinutes ?? 10;
+  const gridTemplate = `52px ${dayLayouts.map((d) => `minmax(120px, ${d.weight}fr)`).join(" ")}`;
   const slotTone = selectedSlot ? (SLOT_TONES[selectedSlot.color] ?? SLOT_TONES.blue) : SLOT_TONES.blue;
-  const assignedList = selectedSlot ? (assignmentsBySlot[selectedSlot.id] ?? []) : [];
-  const cap = selectedSlot ? computeSlotCapacity(selectedSlot, avgCallMinutes) : 1;
-  const pct = Math.min(100, Math.round((assignedList.length / cap) * 100));
 
   return (
     <AppShell
       title="Volunteer Schedule"
-      subtitle="Collect volunteer availability and assign OCR-verified calls"
+      subtitle="Collect volunteer availability and inspect completed verifications"
       roleLabel="TV Admin"
       navItems={TV_NAV}
       onLogout={handleLogout}
       hideHeader
     >
-      {/* Top Editorial Calendar Header (matches reference screenshot) */}
+      {/* Simple Top Bar with Back Arrow */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-[#24211D] leading-none">
-            {formatRangeHeading(visibleDates)}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            aria-label="Back to previous page"
+            onClick={() => router.back()}
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-[rgba(38,33,27,0.12)] bg-white text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer motion-safe:transition-colors"
+          >
+            <ArrowLeft size={16} />
+          </button>
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#24211D] leading-none">
+            Volunteer Schedule
           </h1>
-          <span className="rounded-full bg-[#FAF4DF] border border-[#E5CD84] px-2.5 py-0.5 text-[11px] font-medium text-[#4A3500] tabular-nums">
-            {formatHourLabel(startHour)} – {formatHourLabel(endHour)}
-          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* < Today > Navigation */}
-          <div className="inline-flex items-center rounded-full border border-[rgba(38,33,27,0.1)] bg-white p-0.5">
-            <button
-              type="button"
-              aria-label={viewMode === "week" ? "Previous week" : "Previous day"}
-              onClick={() => setAnchorDate((d) => addDaysIso(d, viewMode === "week" ? -7 : -1))}
-              className="grid size-8 place-items-center rounded-full text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] cursor-pointer"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setAnchorDate(TODAY_ISO)}
-              className="px-3 py-1 rounded-full text-xs font-medium text-[#24211D] hover:bg-[#F7F4EE] cursor-pointer"
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              aria-label={viewMode === "week" ? "Next week" : "Next day"}
-              onClick={() => setAnchorDate((d) => addDaysIso(d, viewMode === "week" ? 7 : 1))}
-              className="grid size-8 place-items-center rounded-full text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] cursor-pointer"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-
-          {/* Week / Day Toggle */}
-          <div className="inline-flex items-center rounded-full border border-[rgba(38,33,27,0.1)] bg-white p-0.5 text-xs font-medium">
-            {(["week", "day"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setViewMode(m)}
-                className={`rounded-full px-3 py-1.5 capitalize cursor-pointer motion-safe:transition-colors ${
-                  viewMode === m ? "bg-[#F7F4EE] text-[#24211D]" : "text-[#6B655D] hover:text-[#24211D]"
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-
-          {/* Refresh */}
           <button
             type="button"
             disabled={refreshing}
-            onClick={() => void loadSchedule(secretRef.current)}
+            onClick={() => void loadSchedule(creds.secret, creds.email)}
             aria-label="Refresh schedule"
             className="grid size-9 place-items-center rounded-full border border-[rgba(38,33,27,0.1)] bg-white text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] cursor-pointer disabled:opacity-50"
           >
             <RefreshCw size={15} className={refreshing ? "motion-safe:animate-spin" : ""} />
           </button>
 
-          {/* Availability Form Split Control (Edit Form + Copy Link) */}
           <div className="relative">
             <button
               type="button"
@@ -465,7 +603,7 @@ function TvScheduleInner() {
                   type="button"
                   role="menuitem"
                   onClick={openEditModal}
-                  className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left text-xs font-medium text-[#24211D] hover:bg-white/80 cursor-pointer motion-safe:transition-colors"
+                  className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left text-xs font-medium text-[#24211D] hover:bg-white/80 cursor-pointer"
                 >
                   <FilePenLine size={15} className="text-[#5C564E]" />
                   <span>Edit form details</span>
@@ -474,13 +612,9 @@ function TvScheduleInner() {
                   type="button"
                   role="menuitem"
                   onClick={handleCopyLink}
-                  className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left text-xs font-medium text-[#24211D] hover:bg-white/80 cursor-pointer motion-safe:transition-colors"
+                  className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left text-xs font-medium text-[#24211D] hover:bg-white/80 cursor-pointer"
                 >
-                  {copied ? (
-                    <Check size={15} className="text-[#1F4430]" />
-                  ) : (
-                    <Copy size={15} className="text-[#5C564E]" />
-                  )}
+                  {copied ? <Check size={15} className="text-[#1F4430]" /> : <Copy size={15} className="text-[#5C564E]" />}
                   <span>{copied ? "Link copied!" : "Copy shareable link"}</span>
                 </button>
                 {payload?.form?.slugToken && (
@@ -488,7 +622,7 @@ function TvScheduleInner() {
                     href={`/volunteer/availability/${encodeURIComponent(payload.form.slugToken)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left text-xs font-medium text-[#1E3E5E] hover:bg-[#E7F0F9] motion-safe:transition-colors"
+                    className="flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left text-xs font-medium text-[#1E3E5E] hover:bg-[#E7F0F9]"
                   >
                     <ExternalLink size={15} />
                     <span>Open public form</span>
@@ -503,16 +637,16 @@ function TvScheduleInner() {
       {activeVolunteerFilterLabel && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-[#B2CCB9] bg-[#EEF7F1] px-4 py-2.5 text-xs font-medium text-[#1F4430]">
           <span>
-            Showing availability only for{" "}
+            Viewing calendar for{" "}
             <strong className="font-serif text-[14px] font-semibold">{activeVolunteerFilterLabel}</strong>
-            <span className="ml-2 font-mono text-[11px] opacity-80 tabular-nums">
-              ({visibleSlots.length} slot{visibleSlots.length === 1 ? "" : "s"} this view)
+            <span className="ml-2 font-mono text-[11px] opacity-85 tabular-nums">
+              ({visibleSlots.length} open slot{visibleSlots.length === 1 ? "" : "s"} · {visibleCompleted.length} verified this view)
             </span>
           </span>
           <button
             type="button"
             onClick={() => router.push("/tv-admin/schedule")}
-            className="inline-flex items-center gap-1 rounded-full border border-[#9CC0A7] bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#1F4430] hover:bg-white cursor-pointer motion-safe:transition-colors"
+            className="inline-flex items-center gap-1 rounded-full border border-[#9CC0A7] bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#1F4430] hover:bg-white cursor-pointer"
           >
             <X size={12} />
             Show all volunteers
@@ -529,184 +663,516 @@ function TvScheduleInner() {
         </div>
       )}
 
-      {/* Main Rounded Calendar Card (SurfacePanel editorial shell) */}
-      <div className="overflow-x-auto rounded-[24px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3]">
-        <div className="min-w-[780px]">
-          {/* Day Headers */}
-          <div
-            className="grid border-b border-[rgba(38,33,27,0.08)] bg-[#FAF8F3]"
-            style={{ gridTemplateColumns: gridTemplate }}
-          >
-            <div className="px-2 py-3.5 text-right font-mono text-[10px] font-medium text-[#6B655D]">IST</div>
-            {dayLayouts.map((d) => {
-              const info = formatShortDay(d.date);
-              const isToday = d.date === TODAY_ISO;
-              return (
-                <button
-                  key={d.date}
-                  type="button"
-                  onClick={() => {
-                    setAnchorDate(d.date);
-                    setViewMode((m) => (m === "day" && anchorDate === d.date ? "week" : "day"));
-                  }}
-                  className="flex flex-col items-center gap-1 border-l border-[rgba(38,33,27,0.08)] py-3 hover:bg-[#FDFCF9]/75 cursor-pointer motion-safe:transition-colors"
-                >
-                  <span className="text-[10px] font-semibold tracking-wider text-[#6B655D]">
-                    {info.weekday}
-                  </span>
-                  <span
-                    className={`grid size-8 place-items-center rounded-full font-serif text-lg font-semibold leading-none tabular-nums ${
-                      isToday ? "bg-[#467355] text-white" : "text-[#24211D]"
-                    }`}
-                  >
-                    {info.day}
-                  </span>
-                  <div className="flex min-h-[8px] items-center justify-center gap-1">
-                    {d.slots.slice(0, 6).map((s) => (
-                      <span
-                        key={s.id}
-                        aria-hidden="true"
-                        className="size-1.5 rounded-full"
-                        style={{ backgroundColor: (SLOT_TONES[s.color] ?? SLOT_TONES.blue).dot }}
-                      />
-                    ))}
-                  </div>
-                </button>
-              );
-            })}
+      {/* Mac Pop-up Terminal–style Calendar */}
+      <div className="overflow-hidden rounded-[24px] border border-black/10 bg-[#FAF8F3]">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] px-4 py-2.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <span aria-hidden className="flex shrink-0 gap-1.5">
+              <span className="size-2.5 rounded-full bg-[#FF5F57]" />
+              <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
+              <span className="size-2.5 rounded-full bg-[#28C840]" />
+            </span>
+            <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#24211D] leading-none">
+              {formatRangeHeading(visibleDates)}
+            </h2>
+            <span className="hidden rounded-full bg-[#F6E6AC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4A3500] tabular-nums sm:inline">
+              {formatHourLabel(startHour)} – {formatHourLabel(endHour)} IST
+            </span>
+            {viewMode === "day" && (
+              <button
+                type="button"
+                onClick={() => setViewMode("week")}
+                className="inline-flex items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer"
+              >
+                <ArrowLeft size={12} />
+                Back to Week
+              </button>
+            )}
           </div>
 
-          {/* Time Grid Body */}
-          <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
-            {/* Time Gutter */}
-            <div className="relative bg-[#FAF8F3]">
-              {hours.map((h) => (
-                <div
-                  key={h}
-                  className="pr-2.5 text-right font-mono text-[10px] font-medium text-[#6B655D] tabular-nums"
-                  style={{ height: HOUR_PX }}
-                >
-                  <span className="-top-2 relative">{formatHourLabel(h)}</span>
-                </div>
-              ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* < This Week > Navigation */}
+            <div className="inline-flex items-center rounded-full border border-black/10 bg-white p-0.5">
+              <button
+                type="button"
+                aria-label={viewMode === "week" ? "Previous week" : "Previous day"}
+                title={viewMode === "week" ? "Previous week" : "Previous day"}
+                onClick={() => setAnchorOverride(addDaysIso(anchorDate, viewMode === "week" ? -7 : -1))}
+                className="grid size-7 place-items-center rounded-full text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] cursor-pointer"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAnchorOverride(null);
+                  setViewMode("week");
+                }}
+                className="px-2.5 py-1 rounded-full text-xs font-medium text-[#24211D] hover:bg-[#F7F4EE] cursor-pointer"
+              >
+                This Week
+              </button>
+              <button
+                type="button"
+                aria-label={viewMode === "week" ? "Next week" : "Next day"}
+                title={viewMode === "week" ? "Next week" : "Next day"}
+                onClick={() => setAnchorOverride(addDaysIso(anchorDate, viewMode === "week" ? 7 : 1))}
+                className="grid size-7 place-items-center rounded-full text-[#5C564E] hover:bg-[#F7F4EE] hover:text-[#24211D] cursor-pointer"
+              >
+                <ChevronRight size={15} />
+              </button>
             </div>
 
-            {/* Day Columns */}
-            {dayLayouts.map((day) => {
-              const isToday = day.date === TODAY_ISO;
-              return (
-                <div
-                  key={day.date}
-                  className={`relative border-l border-[rgba(38,33,27,0.08)] ${
-                    isToday ? "bg-[#FDFCF9]" : "bg-[#FDFCFA]"
-                  }`}
-                  style={{ height: hours.length * HOUR_PX }}
+            <div className="inline-flex items-center rounded-full border border-black/10 bg-white p-0.5 text-xs font-medium">
+              {(["week", "day"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={viewMode === m}
+                  onClick={() => setViewMode(m)}
+                  className="rounded-full px-2.5 py-1 capitalize cursor-pointer text-[#5C564E] aria-pressed:bg-[#24211D] aria-pressed:text-[#FFC20E] motion-safe:transition-colors"
                 >
-                  {/* Hour Horizontal Hairlines */}
-                  {hours.map((h) => (
-                    <div
-                      key={h}
-                      className="border-b border-[rgba(38,33,27,0.06)]"
-                      style={{ height: HOUR_PX }}
-                    />
-                  ))}
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+        </header>
 
-                  {/* Volunteer Availability Blocks (PastelTile editorial language) */}
-                  {day.items.map((item) => {
-                    const topPx = ((item.startMin - startHour * 60) / 60) * HOUR_PX + 2;
-                    const heightPx = Math.max(
-                      46,
-                      ((item.endMin - item.startMin) / 60) * HOUR_PX - 4
-                    );
-                    // shortcut: caps visible overlap lanes at 3; add "+N more" popover if 4+ volunteers overlap routinely
-                    const laneCount = Math.min(item.totalLanes, 3);
-                    const laneIdx = Math.min(item.lane, 2);
-                    const widthPct = 100 / laneCount;
-                    const leftPct = laneIdx * widthPct;
-                    const slotAssignments = assignmentsBySlot[item.slot.id] ?? [];
-                    const capacity = computeSlotCapacity(item.slot, avgCallMinutes);
-                    const fillPct = Math.min(100, Math.round((slotAssignments.length / capacity) * 100));
-                    const tone = SLOT_TONES[item.slot.color] ?? SLOT_TONES.blue;
-                    const isDragTarget = dragSlotId === item.slot.id;
-                    const isSelected = selectedSlotId === item.slot.id;
-
-                    return (
-                      <button
-                        key={item.slot.id}
-                        type="button"
-                        onClick={() => setSelectedSlotId(item.slot.id)}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setDragSlotId(item.slot.id);
-                        }}
-                        onDragLeave={() => setDragSlotId((prev) => (prev === item.slot.id ? null : prev))}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          setDragSlotId(null);
-                          const appId = e.dataTransfer.getData("text/plain");
-                          if (appId) void handleAssign(appId, item.slot.id);
-                        }}
-                        style={{
-                          top: topPx,
-                          height: heightPx,
-                          left: `calc(${leftPct}% + 3px)`,
-                          width: `calc(${widthPct}% - 6px)`,
-                          backgroundColor: tone.bg,
-                          borderColor: tone.border,
-                          color: tone.ink,
-                        }}
-                        className={`absolute z-10 overflow-hidden rounded-[16px] border p-2 text-left flex flex-col justify-between cursor-pointer motion-safe:transition-[border-color,box-shadow,background-color] duration-200 ${
-                          isDragTarget
-                            ? "ring-2 ring-[#FFC20E] ring-offset-1"
-                            : isSelected
-                              ? "ring-2 ring-[#24211D]/30 ring-offset-1"
-                              : "hover:border-[rgba(38,33,27,0.22)]"
-                        }`}
-                      >
-                        {/* Liquid-fill progress band proportional to assigned / capacity */}
-                        {fillPct > 0 && (
-                          <div
+        <div className="overflow-x-auto">
+          <div className="min-w-[780px]">
+            {/* Day Headers */}
+            <div
+              className="grid border-b border-[rgba(38,33,27,0.08)] bg-[#FAF8F3]"
+              style={{ gridTemplateColumns: gridTemplate }}
+            >
+              <div className="px-2 py-3 text-right font-mono text-[10px] font-medium text-[#6B655D]">
+                IST
+              </div>
+              {dayLayouts.map((d) => {
+                const info = formatShortDay(d.date);
+                const isToday = d.date === todayIso;
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    onClick={() => {
+                      setAnchorOverride(d.date);
+                      setViewMode((m) => (m === "day" && anchorDate === d.date ? "week" : "day"));
+                    }}
+                    className={`flex flex-col items-center gap-1 border-l border-[rgba(38,33,27,0.08)] py-2.5 cursor-pointer motion-safe:transition-colors ${
+                      isToday ? "bg-[#FDF7E3]/55" : "hover:bg-[#FDFCF9]/75"
+                    }`}
+                  >
+                    <span className="text-[10px] font-semibold tracking-wider text-[#6B655D]">
+                      {info.weekday}
+                    </span>
+                    <span
+                      className={`grid size-8 place-items-center rounded-full font-serif text-lg font-semibold leading-none tabular-nums ${
+                        isToday
+                          ? "bg-[#244B34] text-white ring-2 ring-[#FFC20E] shadow-[0_0_14px_rgba(255,194,14,0.65)]"
+                          : "text-[#24211D]"
+                      }`}
+                    >
+                      {info.day}
+                    </span>
+                    <div className="flex min-h-[14px] items-center justify-center gap-1">
+                      {d.isPast ? (
+                        <span className="rounded-full bg-[#EEF7F1] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#1F4430] tabular-nums">
+                          {d.completed.length} verified
+                        </span>
+                      ) : (
+                        d.slots.slice(0, 6).map((s) => (
+                          <span
+                            key={s.id}
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 motion-safe:transition-[height] duration-300 ease-out"
-                            style={{
-                              height: `${Math.max(14, fillPct)}%`,
-                              backgroundColor: tone.fill,
-                            }}
+                            className="size-1.5 rounded-full"
+                            style={{ backgroundColor: (SLOT_TONES[s.color] ?? SLOT_TONES.blue).dot }}
                           />
-                        )}
+                        ))
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-                        <div className="relative z-10 min-w-0">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              aria-hidden="true"
-                              className="size-1.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: tone.dot }}
-                            />
-                            <span
-                              className="truncate font-serif text-[13px] font-semibold leading-tight"
-                              style={{ color: tone.ink }}
-                            >
-                              {item.slot.volunteerName}
-                            </span>
-                          </div>
+            {/* Hourly Time Grid */}
+            <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
+              <div className="relative bg-[#FAF8F3]">
+                {hours.map((h) => (
+                  <div
+                    key={h}
+                    className="pr-2 text-right font-mono text-[10px] font-medium text-[#6B655D] tabular-nums"
+                    style={{ height: HOUR_PX }}
+                  >
+                    <span className="-top-2 relative">{formatHourLabel(h)}</span>
+                  </div>
+                ))}
+              </div>
+
+              {dayLayouts.map((day) => {
+                const isToday = day.date === todayIso;
+                // Group completed timeline events by hour on past/completed days
+                const completedByHour = new Map<number, CompletedTimelineEvent[]>();
+                if (day.isPast) {
+                  for (const ev of day.completed) {
+                    const h = Math.floor(ev.startMin / 60);
+                    const list = completedByHour.get(h) ?? [];
+                    list.push(ev);
+                    completedByHour.set(h, list);
+                  }
+                }
+
+                return (
+                  <div
+                    key={day.date}
+                    className={`relative border-l border-[rgba(38,33,27,0.08)] ${
+                      isToday
+                        ? "bg-[#FFFDF5] shadow-[inset_0_0_0_1px_rgba(255,194,14,0.35)]"
+                        : day.isPast
+                          ? "bg-[#F7F5EF]/60"
+                          : "bg-[#FDFCFA]"
+                    }`}
+                    style={{ height: hours.length * HOUR_PX }}
+                  >
+                    {hours.map((h) => (
+                      <div
+                        key={h}
+                        className="border-b border-[rgba(38,33,27,0.06)]"
+                        style={{ height: HOUR_PX }}
+                      />
+                    ))}
+
+                    {/* COMPLETED DAYS: Student Verification Timeline */}
+                    {day.isPast &&
+                      Array.from(completedByHour.entries()).map(([hour, group]) => {
+                        const topPx = Math.max(0, (hour - startHour) * HOUR_PX + 2);
+                        return (
                           <div
-                            className="mt-0.5 truncate font-mono text-[10px] tabular-nums opacity-80"
-                            style={{ color: tone.ink }}
+                            key={hour}
+                            style={{ top: topPx }}
+                            className="absolute inset-x-1 z-10 space-y-1"
                           >
-                            {formatTimeShort(item.slot.startTime)} – {formatTimeShort(item.slot.endTime)}
+                            {group.map((ev) => {
+                              const girl = isGirl(ev.gender);
+                              return (
+                                <button
+                                  key={ev.applicationId}
+                                  type="button"
+                                  onClick={() => openChecklist(ev.applicationId)}
+                                  title={`${ev.fullName} · ${ev.mobile} · Verified ${formatTimeShort(ev.time)} IST`}
+                                  className={`flex w-full flex-col rounded-xl border px-2 py-1 text-left cursor-pointer hover:brightness-95 ${
+                                    girl
+                                      ? "border-[#E7C5D3] bg-[#FCF1F5] text-[#5E1F3A]"
+                                      : "border-[#C8D8EB] bg-[#F2F7FD] text-[#1E3A5F]"
+                                  }`}
+                                >
+                                  <span className="truncate text-[10px] font-semibold leading-tight text-[#24211D]">
+                                    {ev.fullName}
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 truncate font-mono text-[9px] tabular-nums opacity-85">
+                                    <Phone size={8} className="shrink-0" aria-hidden />
+                                    {ev.mobile}
+                                  </span>
+                                  <span className="font-mono text-[9px] font-medium opacity-75">
+                                    {formatTimeShort(ev.time)}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+
+                    {/* UPCOMING / TODAY: Volunteer Availability Blocks (NO slot capacity!) */}
+                    {!day.isPast &&
+                      day.items.map((item) => {
+                        const topPx = ((item.startMin - startHour * 60) / 60) * HOUR_PX + 2;
+                        const heightPx = Math.max(
+                          48,
+                          ((item.endMin - item.startMin) / 60) * HOUR_PX - 4
+                        );
+                        const laneCount = Math.min(item.totalLanes, 3);
+                        const laneIdx = Math.min(item.lane, 2);
+                        const widthPct = 100 / laneCount;
+                        const leftPct = laneIdx * widthPct;
+                        const slotAssignments = assignmentsBySlot[item.slot.id] ?? [];
+                        const tone = SLOT_TONES[item.slot.color] ?? SLOT_TONES.blue;
+                        const isDragTarget = dragSlotId === item.slot.id;
+                        const isSelected = selectedSlotId === item.slot.id;
+
+                        return (
+                          <button
+                            key={item.slot.id}
+                            type="button"
+                            onClick={() => {
+                              setAssignedFilter(item.slot.date === todayIso ? "today" : "upcoming");
+                              setSelectedSlotId(item.slot.id);
+                            }}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              setDragSlotId(item.slot.id);
+                            }}
+                            onDragLeave={() => setDragSlotId((prev) => (prev === item.slot.id ? null : prev))}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setDragSlotId(null);
+                              const appId = e.dataTransfer.getData("text/plain");
+                              if (appId) void handleAssign(appId, item.slot.id);
+                            }}
+                            style={{
+                              top: topPx,
+                              height: heightPx,
+                              left: `calc(${leftPct}% + 3px)`,
+                              width: `calc(${widthPct}% - 6px)`,
+                              backgroundColor: tone.bg,
+                              borderColor: tone.border,
+                              color: tone.ink,
+                            }}
+                            className={`absolute z-10 overflow-hidden rounded-[16px] border p-2 text-left flex flex-col justify-between cursor-pointer motion-safe:transition-[border-color,box-shadow] duration-200 ${
+                              isDragTarget
+                                ? "ring-2 ring-[#FFC20E] ring-offset-1"
+                                : isSelected
+                                  ? "ring-2 ring-[#24211D]/35 ring-offset-1"
+                                  : "hover:border-[rgba(38,33,27,0.25)]"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span
+                                  aria-hidden="true"
+                                  className="size-1.5 shrink-0 rounded-full"
+                                  style={{ backgroundColor: tone.dot }}
+                                />
+                                <span className="truncate font-serif text-[13px] font-semibold leading-tight text-[#24211D]">
+                                  {item.slot.volunteerName}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 truncate font-mono text-[10px] tabular-nums opacity-80">
+                                {formatTimeShort(item.slot.startTime)} – {formatTimeShort(item.slot.endTime)}
+                              </div>
+                            </div>
+
+                            {slotAssignments.length > 0 && (
+                              <div className="flex items-center -space-x-1 pt-1">
+                                {slotAssignments.slice(0, 3).map((a) => {
+                                  const stu = appsById[a.applicationId];
+                                  const girl = isGirl(stu?.gender);
+                                  return (
+                                    <span
+                                      key={a.id}
+                                      title={stu?.full_name ?? `#${a.applicationId}`}
+                                      className={`size-4.5 rounded-full border border-white/90 grid place-items-center text-[8px] font-bold ${
+                                        girl ? "bg-[#F1C9D8] text-[#5E1F3A]" : "bg-[#CEDFF2] text-[#1E3A5F]"
+                                      }`}
+                                    >
+                                      {(stu?.full_name?.[0] ?? "S").toUpperCase()}
+                                    </span>
+                                  );
+                                })}
+                                {slotAssignments.length > 3 && (
+                                  <span className="size-4.5 rounded-full border border-white/90 bg-white/85 grid place-items-center font-mono text-[8px] font-semibold text-[#5C564E]">
+                                    +{slotAssignments.length - 3}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Redesigned Volunteer Sidebar / Drawer */}
+      {selectedSlot && selectedVolunteerInfo && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-[#24211D]/20 backdrop-blur-[2px]"
+          onClick={() => setSelectedSlotId(null)}
+        >
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Volunteer details for ${selectedSlot.volunteerName}`}
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-[460px] flex-col border-l border-[rgba(38,33,27,0.12)] bg-[#FDFCF9]"
+          >
+            {/* Header: Name, Phone, Leaderboard Rank */}
+            <div className="flex items-start justify-between gap-3 border-b border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] px-5 py-4 shrink-0">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: slotTone.dot }}
+                  />
+                  <h2 className="font-serif text-[24px] font-semibold leading-none tracking-tight text-[#24211D] truncate">
+                    {selectedSlot.volunteerName}
+                  </h2>
+                  {selectedVolunteerInfo.rank != null && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#E5CD84] bg-[#FDF7E3] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#4F3700] tabular-nums">
+                      <Trophy size={11} />
+                      #{selectedVolunteerInfo.rank}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(38,33,27,0.09)] bg-white/85 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#24211D] tabular-nums">
+                    <Phone size={11} aria-hidden="true" className="text-[#5C564E]" />
+                    {selectedSlot.phone || "No phone"}
+                  </span>
+                  <span className="rounded-full border border-[#B2CCB9] bg-[#EEF7F1] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1F4430] tabular-nums">
+                    {selectedVolunteerInfo.verifiedCount} verified
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close volunteer sidebar"
+                onClick={() => setSelectedSlotId(null)}
+                className="grid size-9 shrink-0 place-items-center rounded-full border border-[rgba(38,33,27,0.12)] bg-white/80 text-[#24211D] hover:bg-white cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              {/* Assigned Section: Small Card + Today / Upcoming Dropdown + 2-col Square Card Grid */}
+              <section className="space-y-3">
+                <div className="flex items-center justify-between gap-2 rounded-[16px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] px-3.5 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-serif text-[18px] font-semibold leading-none text-[#24211D]">
+                      Assigned
+                    </h3>
+                    <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#5C564E] tabular-nums border border-black/[0.08]">
+                      {selectedVolunteerInfo.filteredAssigned.length}
+                    </span>
+                  </div>
+                  <select
+                    aria-label="Filter assigned students"
+                    value={assignedFilter}
+                    onChange={(e) => setAssignedFilter(e.target.value as "today" | "upcoming")}
+                    className="rounded-full border border-black/15 bg-white px-3 py-1 text-xs font-semibold text-[#24211D] cursor-pointer"
+                  >
+                    <option value="today">Today</option>
+                    <option value="upcoming">Upcoming</option>
+                  </select>
+                </div>
+
+                {selectedVolunteerInfo.filteredAssigned.length === 0 ? (
+                  <div className="rounded-[18px] border border-dashed border-[rgba(38,33,27,0.16)] bg-[#FAF8F3]/60 px-4 py-5 text-center text-xs text-[#6B655D]">
+                    No students assigned for {assignedFilter}.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {selectedVolunteerInfo.filteredAssigned.map((a) => {
+                      const stu = appsById[a.applicationId];
+                      const gender = classifyGender(stu?.gender);
+                      const cardTone =
+                        gender === "girl"
+                          ? { bg: "#FCF1F5", fill: "#F1C9D8", border: "#E7C5D3", ink: "#5E1F3A" }
+                          : gender === "boy"
+                            ? { bg: "#F2F7FD", fill: "#CEDFF2", border: "#C8D8EB", ink: "#1E3A5F" }
+                            : { bg: "#F7F4EE", fill: "#E2D9C9", border: "#D8CEBE", ink: "#4A3F31" };
+                      return (
+                        <div
+                          key={a.id}
+                          style={{
+                            background: `linear-gradient(155deg, ${cardTone.bg} 0%, ${cardTone.fill} 100%)`,
+                            borderColor: cardTone.border,
+                            color: cardTone.ink,
+                          }}
+                          className="flex aspect-square min-w-0 flex-col justify-between rounded-[18px] border p-3"
+                        >
+                          <div className="flex items-start justify-between gap-1">
+                            <StudentAvatar gender={gender} className="h-11 w-9 shrink-0" />
+                            <button
+                              type="button"
+                              aria-label={`Remove ${stu?.full_name ?? a.applicationId}`}
+                              onClick={() => void handleUnassign(a.id)}
+                              className="grid size-7 shrink-0 place-items-center rounded-full border border-white/80 bg-white/80 text-[#6E2E1C] hover:bg-white cursor-pointer"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                          <div className="min-w-0">
+                            <div className="truncate font-serif text-[14px] font-semibold leading-tight text-[#24211D]">
+                              {stu?.full_name ?? `#${a.applicationId}`}
+                            </div>
+                            <div className="mt-0.5 truncate font-mono text-[10px] font-medium tabular-nums">
+                              {stu?.mobile ?? "No phone"}
+                            </div>
                           </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
 
-                        <div className="relative z-10 flex items-center justify-between gap-1 pt-1">
-                          <div className="flex items-center -space-x-1">
-                            {slotAssignments.slice(0, 4).map((a) => {
+              {/* Upcoming Availability Section */}
+              <section className="space-y-2.5">
+                <header className="flex items-center justify-between gap-2 border-b border-[rgba(38,33,27,0.08)] pb-2">
+                  <h3 className="font-serif text-[18px] font-semibold leading-none text-[#24211D]">
+                    Upcoming Availability
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => openVolunteerCalendar(selectedSlot.volunteerName, selectedSlot.phone)}
+                    className="inline-flex items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer"
+                  >
+                    <CalendarDays size={12} />
+                    Open calendar
+                  </button>
+                </header>
+
+                {selectedVolunteerInfo.upcomingSlots.length === 0 ? (
+                  <p className="text-xs text-[#6B655D]">No upcoming availability slots.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedVolunteerInfo.upcomingSlots.map((slot) => {
+                      const d = formatShortDay(slot.date);
+                      const slotAsgns = assignmentsBySlot[slot.id] ?? [];
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          onClick={() => openVolunteerCalendar(slot.volunteerName, slot.phone)}
+                          style={{
+                            backgroundColor: slotTone.bg,
+                            borderColor: slotTone.border,
+                            color: slotTone.ink,
+                          }}
+                          className="flex w-full items-center justify-between gap-2 rounded-[16px] border p-3 text-left cursor-pointer hover:brightness-95"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-serif text-[14px] font-semibold text-[#24211D]">
+                              {d.weekday}, {d.day} {d.monthShort}
+                              {slot.date === todayIso && (
+                                <span className="ml-1.5 rounded-full bg-[#244B34] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-white">
+                                  Today
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-mono text-[11px] tabular-nums opacity-85">
+                              {formatTimeShort(slot.startTime)} – {formatTimeShort(slot.endTime)}
+                            </div>
+                          </div>
+
+                          <div className="flex shrink-0 items-center -space-x-1.5">
+                            {slotAsgns.slice(0, 3).map((a) => {
                               const stu = appsById[a.applicationId];
                               const girl = isGirl(stu?.gender);
                               return (
                                 <span
                                   key={a.id}
                                   title={stu?.full_name ?? `#${a.applicationId}`}
-                                  className={`size-4 rounded-full border border-white/90 grid place-items-center text-[8px] font-bold ${
+                                  className={`grid size-6 place-items-center rounded-full border border-white/95 text-[10px] font-bold ${
                                     girl ? "bg-[#F1C9D8] text-[#5E1F3A]" : "bg-[#CEDFF2] text-[#1E3A5F]"
                                   }`}
                                 >
@@ -714,260 +1180,88 @@ function TvScheduleInner() {
                                 </span>
                               );
                             })}
+                            {slotAsgns.length > 3 && (
+                              <span className="grid size-6 place-items-center rounded-full border border-white/95 bg-white font-mono text-[9px] font-semibold text-[#5C564E]">
+                                +{slotAsgns.length - 3}
+                              </span>
+                            )}
+                            {slotAsgns.length === 0 && (
+                              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-medium">
+                                0 assigned
+                              </span>
+                            )}
                           </div>
-                          <span
-                            className="rounded-full bg-white/75 border px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums"
-                            style={{ borderColor: tone.border, color: tone.ink }}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              {/* Unassigned verified applicants (assign to this slot) */}
+              <section className="space-y-2.5">
+                <header className="flex items-baseline justify-between gap-2 border-b border-[rgba(38,33,27,0.08)] pb-2">
+                  <h3 className="font-serif text-[18px] font-semibold leading-none text-[#24211D]">
+                    Assign verified
+                  </h3>
+                  <span className="font-mono text-[11px] font-medium text-[#6B655D] tabular-nums">
+                    {unassignedApps.length} ready
+                  </span>
+                </header>
+
+                {unassignedApps.length === 0 ? (
+                  <div className="flex items-center gap-2 rounded-[16px] bg-[#EEF7F1] border border-[#B2CCB9] px-3.5 py-2.5 text-xs font-medium text-[#1F4430]">
+                    <UserCheck size={14} />
+                    All verified applicants are assigned!
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {unassignedApps.slice(0, 6).map((app) => {
+                      const gender = classifyGender(app.gender);
+                      return (
+                        <div
+                          key={app.id}
+                          draggable
+                          onDragStart={(e) => e.dataTransfer.setData("text/plain", app.id)}
+                          className={`flex items-center justify-between gap-2 rounded-[16px] border p-2.5 cursor-grab active:cursor-grabbing ${
+                            gender === "girl"
+                              ? "border-[#E7C5D3] bg-[#FCF1F5]"
+                              : gender === "boy"
+                                ? "border-[#C8D8EB] bg-[#F2F7FD]"
+                                : "border-[#D8CEBE] bg-[#F7F4EE]"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <StudentAvatar gender={gender} className="h-9 w-8 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="truncate font-serif text-[14px] font-semibold text-[#24211D]">
+                                {app.full_name ?? "Unnamed"}
+                              </div>
+                              <div className="font-mono text-[10px] text-[#5C564E] tabular-nums">
+                                {app.mobile ?? "No phone"}
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void handleAssign(app.id, selectedSlot.id)}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer"
                           >
-                            {slotAssignments.length}/{capacity}
-                          </span>
+                            <Plus size={12} />
+                            Assign
+                          </button>
                         </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          </aside>
         </div>
-      </div>
-
-      {/* Single-Volunteer Side Assignment Drawer (editorial SurfacePanel + pastel applicant cards) */}
-      {selectedSlot && (
-          <div
-            className="fixed inset-0 z-50 flex justify-end bg-[#24211D]/20 backdrop-blur-[2px]"
-            onClick={() => setSelectedSlotId(null)}
-          >
-            <aside
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Assign students to ${selectedSlot.volunteerName}`}
-              onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-full max-w-[440px] flex-col border-l border-[rgba(38,33,27,0.12)] bg-[#FDFCF9]"
-            >
-              {/* Warm Cream Editorial Header */}
-              <div className="flex items-start justify-between gap-3 border-b border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] px-6 py-5 shrink-0">
-                <div className="min-w-0 space-y-1.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      aria-hidden="true"
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: slotTone.dot }}
-                    />
-                    <h2 className="font-serif text-[26px] font-semibold leading-none tracking-tight text-[#24211D] truncate">
-                      {selectedSlot.volunteerName}
-                    </h2>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    <span
-                      className="rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums"
-                      style={{
-                        backgroundColor: slotTone.bg,
-                        borderColor: slotTone.border,
-                        color: slotTone.ink,
-                      }}
-                    >
-                      {formatShortDay(selectedSlot.date).day} {formatShortDay(selectedSlot.date).monthShort} ·{" "}
-                      {formatTimeShort(selectedSlot.startTime)} – {formatTimeShort(selectedSlot.endTime)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(38,33,27,0.09)] bg-white/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#24211D] tabular-nums">
-                      <Phone size={11} aria-hidden="true" className="text-[#5C564E]" />
-                      {selectedSlot.phone}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close assignment drawer"
-                  onClick={() => setSelectedSlotId(null)}
-                  className="grid size-9 shrink-0 place-items-center rounded-full border border-[rgba(38,33,27,0.12)] bg-white/80 text-[#24211D] hover:bg-white cursor-pointer motion-safe:transition-colors"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-5 space-y-5">
-                {/* Capacity Inner SurfacePanel */}
-                <section className="rounded-[20px] border border-[rgba(38,33,27,0.08)] bg-[#FAF8F3] p-4 space-y-3">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-serif text-[18px] font-semibold leading-none text-[#24211D]">
-                      Slot capacity
-                    </h3>
-                    <span
-                      className="rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums"
-                      style={
-                        pct >= 100
-                          ? { backgroundColor: "#FDF1EB", borderColor: "#E4B6A4", color: "#6E2E1C" }
-                          : { backgroundColor: slotTone.bg, borderColor: slotTone.border, color: slotTone.ink }
-                      }
-                    >
-                      {assignedList.length} / {cap} calls
-                    </span>
-                  </div>
-                  <div className="relative h-2.5 w-full overflow-hidden rounded-full border border-[rgba(38,33,27,0.07)] bg-[#FDFCF9]">
-                    <div
-                      className="h-full rounded-full motion-safe:transition-all duration-300 ease-out"
-                      style={{
-                        width: `${pct}%`,
-                        backgroundColor: pct >= 100 ? "#CF7D63" : slotTone.dot,
-                      }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-[#6B655D]">
-                    {pct >= 100
-                      ? "This window is full. Remove a call or assign to another volunteer."
-                      : `${cap - assignedList.length} call slot${cap - assignedList.length === 1 ? "" : "s"} remaining (~${avgCallMinutes} min each).`}
-                  </p>
-                </section>
-
-                {/* Assigned Students */}
-                <section className="space-y-2.5">
-                  <header className="flex items-baseline justify-between gap-2 border-b border-[rgba(38,33,27,0.08)] pb-2">
-                    <h3 className="font-serif text-[20px] font-semibold leading-none text-[#24211D]">
-                      Assigned
-                    </h3>
-                    <span className="font-mono text-[11px] font-medium text-[#6B655D] tabular-nums">
-                      {assignedList.length} scheduled
-                    </span>
-                  </header>
-
-                  {assignedList.length === 0 ? (
-                    <div className="rounded-[20px] border border-dashed border-[rgba(38,33,27,0.16)] bg-[#FAF8F3]/60 px-4 py-5 text-center text-xs text-[#6B655D]">
-                      No students assigned yet. Click or drag an applicant below.
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {assignedList.map((a) => {
-                        const stu = appsById[a.applicationId];
-                        const gender = classifyGender(stu?.gender);
-                        const cardTone =
-                          gender === "girl"
-                            ? { bg: "#FCF1F5", fill: "#F1C9D8", border: "#E7C5D3", ink: "#5E1F3A" }
-                            : gender === "boy"
-                              ? { bg: "#F2F7FD", fill: "#CEDFF2", border: "#C8D8EB", ink: "#1E3A5F" }
-                              : { bg: "#F7F4EE", fill: "#E2D9C9", border: "#D8CEBE", ink: "#4A3F31" };
-                        return (
-                          <div
-                            key={a.id}
-                            style={{
-                              background: `linear-gradient(155deg, ${cardTone.bg} 0%, ${cardTone.fill} 100%)`,
-                              borderColor: cardTone.border,
-                              color: cardTone.ink,
-                            }}
-                            className="flex items-center justify-between gap-3 rounded-[18px] border p-3"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <StudentAvatar gender={gender} className="h-11 w-9 shrink-0" />
-                              <div className="min-w-0 space-y-0.5">
-                                <div className="font-serif text-[15px] font-semibold leading-tight text-[#24211D] truncate">
-                                  {stu?.full_name ?? `Applicant #${a.applicationId}`}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium">
-                                  <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#24211D] tabular-nums whitespace-nowrap">
-                                    <Phone size={10} aria-hidden="true" className="opacity-75" />
-                                    {stu?.mobile ?? "No phone"}
-                                  </span>
-                                  {stu?.district && (
-                                    <span className="inline-flex items-center gap-0.5 opacity-80 truncate max-w-[120px]">
-                                      <MapPin size={10} aria-hidden="true" className="shrink-0" />
-                                      <span className="truncate">{stu.district}</span>
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              aria-label={`Remove ${stu?.full_name ?? a.applicationId}`}
-                              onClick={() => void handleUnassign(a.id)}
-                              className="grid size-8 shrink-0 place-items-center rounded-full border border-white/80 bg-white/75 text-[#6E2E1C] hover:bg-white cursor-pointer motion-safe:transition-colors"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
-
-                {/* Unassigned OCR-Verified Applicants (Click OR Drag onto Calendar) */}
-                <section className="space-y-2.5">
-                  <header className="flex items-baseline justify-between gap-2 border-b border-[rgba(38,33,27,0.08)] pb-2">
-                    <h3 className="font-serif text-[20px] font-semibold leading-none text-[#24211D]">
-                      Unassigned verified
-                    </h3>
-                    <span className="font-mono text-[11px] font-medium text-[#6B655D] tabular-nums">
-                      {unassignedApps.length} ready
-                    </span>
-                  </header>
-
-                  {unassignedApps.length === 0 ? (
-                    <div className="flex items-center gap-2 rounded-[18px] bg-[#EEF7F1] border border-[#B2CCB9] px-4 py-3.5 text-xs font-medium text-[#1F4430]">
-                      <UserCheck size={15} />
-                      All verified applicants are assigned!
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {unassignedApps.map((app) => {
-                        const gender = classifyGender(app.gender);
-                        const cardTone =
-                          gender === "girl"
-                            ? { bg: "#FCF1F5", border: "#E7C5D3", ink: "#5E1F3A", btnBorder: "#D9A8BC" }
-                            : gender === "boy"
-                              ? { bg: "#F2F7FD", border: "#C8D8EB", ink: "#1E3A5F", btnBorder: "#B3C9E3" }
-                              : { bg: "#F7F4EE", border: "#D8CEBE", ink: "#4A3F31", btnBorder: "#C7BBA6" };
-                        return (
-                          <div
-                            key={app.id}
-                            draggable
-                            onDragStart={(e) => e.dataTransfer.setData("text/plain", app.id)}
-                            style={{
-                              backgroundColor: cardTone.bg,
-                              borderColor: cardTone.border,
-                              color: cardTone.ink,
-                            }}
-                            className="flex items-center justify-between gap-3 rounded-[18px] border p-3 cursor-grab active:cursor-grabbing hover:border-[rgba(38,33,27,0.22)] motion-safe:transition-colors"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <StudentAvatar gender={gender} className="h-11 w-9 shrink-0" />
-                              <div className="min-w-0 space-y-0.5">
-                                <div className="font-serif text-[15px] font-semibold leading-tight text-[#24211D] truncate">
-                                  {app.full_name ?? "Unnamed"}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium">
-                                  <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#24211D] tabular-nums whitespace-nowrap">
-                                    <Phone size={10} aria-hidden="true" className="opacity-75" />
-                                    {app.mobile ?? "No phone"}
-                                  </span>
-                                  <span className="inline-flex items-center gap-0.5 opacity-80 truncate max-w-[120px]">
-                                    <MapPin size={10} aria-hidden="true" className="shrink-0" />
-                                    <span className="truncate">{app.district}</span>
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => void handleAssign(app.id, selectedSlot.id)}
-                              style={{ borderColor: cardTone.btnBorder, color: cardTone.ink }}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-full border bg-white/85 px-3 py-1.5 text-[11px] font-semibold hover:bg-white cursor-pointer motion-safe:transition-colors"
-                            >
-                              <Plus size={12} strokeWidth={2.4} />
-                              Assign
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
-              </div>
-            </aside>
-          </div>
       )}
 
-      {/* Edit Availability Form Modal */}
+      {/* Edit Availability Form Modal (Avg call / capacity field removed) */}
       {editModalOpen && payload?.form && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#24211D]/25 p-4 backdrop-blur-[2px]"
@@ -986,14 +1280,14 @@ function TvScheduleInner() {
                   Availability Form
                 </h2>
                 <p className="mt-1 text-xs text-[#6B655D]">
-                  Configure dates, call duration, and the shareable link.
+                  Configure dates and the shareable link.
                 </p>
               </div>
               <button
                 type="button"
                 aria-label="Close form settings"
                 onClick={() => setEditModalOpen(false)}
-                className="grid size-8 place-items-center rounded-full border border-[rgba(38,33,27,0.12)] bg-white/80 text-[#24211D] hover:bg-white cursor-pointer motion-safe:transition-colors"
+                className="grid size-8 place-items-center rounded-full border border-[rgba(38,33,27,0.12)] bg-white/80 text-[#24211D] hover:bg-white cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1020,7 +1314,7 @@ function TvScheduleInner() {
                 />
               </label>
 
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
                 <label className="block space-y-1 font-medium text-[#5C564E]">
                   From date
                   <input
@@ -1037,19 +1331,6 @@ function TvScheduleInner() {
                     value={formDraft.dateTo ?? ""}
                     onChange={(e) => setFormDraft((d) => ({ ...d, dateTo: e.target.value }))}
                     className="w-full rounded-[12px] border border-[rgba(38,33,27,0.12)] bg-white px-2.5 py-2 text-xs text-[#24211D]"
-                  />
-                </label>
-                <label className="block space-y-1 font-medium text-[#5C564E]">
-                  Avg call (min)
-                  <input
-                    type="number"
-                    min={5}
-                    max={60}
-                    value={formDraft.avgCallMinutes ?? 10}
-                    onChange={(e) =>
-                      setFormDraft((d) => ({ ...d, avgCallMinutes: Number(e.target.value) }))
-                    }
-                    className="w-full rounded-[12px] border border-[rgba(38,33,27,0.12)] bg-white px-2.5 py-2 font-mono text-xs tabular-nums text-[#24211D]"
                   />
                 </label>
               </div>
@@ -1073,7 +1354,7 @@ function TvScheduleInner() {
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(38,33,27,0.12)] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer motion-safe:transition-colors"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(38,33,27,0.12)] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer"
                   >
                     {copied ? <Check size={12} /> : <Copy size={12} />}
                     {copied ? "Copied" : "Copy"}
@@ -1094,7 +1375,7 @@ function TvScheduleInner() {
               <button
                 type="button"
                 onClick={() => setEditModalOpen(false)}
-                className="rounded-full border border-[rgba(38,33,27,0.12)] bg-white/80 px-4 py-2 text-xs font-medium text-[#24211D] hover:bg-white cursor-pointer motion-safe:transition-colors"
+                className="rounded-full border border-[rgba(38,33,27,0.12)] bg-white/80 px-4 py-2 text-xs font-medium text-[#24211D] hover:bg-white cursor-pointer"
               >
                 Cancel
               </button>
@@ -1102,13 +1383,25 @@ function TvScheduleInner() {
                 type="button"
                 disabled={savingForm}
                 onClick={() => void saveFormChanges(false)}
-                className="rounded-full bg-[#FFC20E] px-5 py-2 text-xs font-semibold text-[#24211D] hover:bg-[#EAB000] cursor-pointer disabled:opacity-55 motion-safe:transition-colors"
+                className="rounded-full bg-[#FFC20E] px-5 py-2 text-xs font-semibold text-[#24211D] hover:bg-[#EAB000] cursor-pointer disabled:opacity-55"
               >
                 {savingForm ? "Saving…" : "Save changes"}
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {activeChecklistId && (
+        <VerifiedChecklistModal
+          key={activeChecklistId}
+          applicationId={activeChecklistId}
+          headers={checklistHeaders}
+          onClose={() => {
+            setActiveChecklistId(null);
+            if (creds.secret) void loadSchedule(creds.secret, creds.email);
+          }}
+        />
       )}
     </AppShell>
   );

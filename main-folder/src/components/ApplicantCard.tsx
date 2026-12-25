@@ -11,11 +11,13 @@ export function classifyGender(gender?: string | null): "boy" | "girl" | "neutra
 }
 
 export default function ApplicantCard({
-  app, status, detail, completed, isSelected, onOpen,
+  app, status, detail, badge, state, completed, isSelected, onOpen,
 }: {
   app: Pick<Application, "full_name" | "mobile" | "gender" | "district">;
   status: ReactNode;
   detail?: string;
+  badge?: ReactNode;
+  state?: "pending" | "assigned" | "completed";
   completed?: boolean;
   isSelected?: boolean;
   onOpen: () => void;
@@ -24,17 +26,26 @@ export default function ApplicantCard({
   const gender = classifyGender(app.gender);
   const isBoy = gender === "boy";
   const isGirl = gender === "girl";
+  const effectiveState = state ?? (completed ? "completed" : "pending");
+  const isDone = effectiveState === "completed";
+  const isAssigned = effectiveState === "assigned";
 
-  // Blue for boys, Pink for girls, warm sand fallback
+  // Blue for boys, Pink for girls, warm sand fallback; distinct border/strip for assigned vs completed
   const cardStyle = isGirl
-    ? completed
-      ? { background: "linear-gradient(155deg, #FBEFF3 0%, #F1C9D8 100%)", borderColor: "#E4B2C5", color: "#5E1F3A" }
-      : { background: "#FCF1F5", borderColor: "#E7C5D3", color: "#5E1F3A" }
+    ? isDone
+      ? { background: "linear-gradient(155deg, #FBEFF3 0%, #F1C9D8 100%)", borderColor: "#D99AB3", color: "#5E1F3A" }
+      : isAssigned
+        ? { background: "#FCF1F5", borderColor: "#D4A12A", color: "#5E1F3A" }
+        : { background: "#FCF1F5", borderColor: "#E7C5D3", color: "#5E1F3A" }
     : isBoy
-      ? completed
-        ? { background: "linear-gradient(155deg, #F2F7FD 0%, #CEDFF2 100%)", borderColor: "#B3C9E3", color: "#1E3A5F" }
-        : { background: "#F2F7FD", borderColor: "#C8D8EB", color: "#1E3A5F" }
-      : { background: "#F7F4EE", borderColor: "#D8CEBE", color: "#4A3F31" };
+      ? isDone
+        ? { background: "linear-gradient(155deg, #F2F7FD 0%, #CEDFF2 100%)", borderColor: "#9AB9DC", color: "#1E3A5F" }
+        : isAssigned
+          ? { background: "#F2F7FD", borderColor: "#D4A12A", color: "#1E3A5F" }
+          : { background: "#F2F7FD", borderColor: "#C8D8EB", color: "#1E3A5F" }
+      : isAssigned
+        ? { background: "#FDF7E3", borderColor: "#D4A12A", color: "#4F3700" }
+        : { background: "#F7F4EE", borderColor: "#D8CEBE", color: "#4A3F31" };
 
   async function copyContact() {
     if (!app.mobile) return;
@@ -50,8 +61,11 @@ export default function ApplicantCard({
   return (
     <div
       style={cardStyle}
-      className={`group relative overflow-hidden rounded-[20px] border p-4 min-h-[178px] flex flex-col justify-between hover:shadow-md motion-safe:transition-shadow ${isSelected ? "ring-2 ring-[#24211D]/25" : ""}`}
+      className={`group relative overflow-hidden rounded-[20px] border ${isAssigned ? "border-dashed border-2" : ""} p-4 min-h-[178px] flex flex-col justify-between hover:shadow-md motion-safe:transition-shadow ${isSelected ? "ring-2 ring-[#24211D]/25" : ""}`}
     >
+      {isAssigned && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#FFC20E]" />
+      )}
       <button
         type="button"
         onClick={onOpen}
@@ -90,16 +104,19 @@ export default function ApplicantCard({
             </button>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] font-medium opacity-85">
-          <span className="inline-flex items-center gap-0.5 min-w-0 truncate max-w-[160px]">
-            <MapPin size={11} aria-hidden="true" className="shrink-0" />
-            <span className="truncate">{app.district}</span>
-          </span>
-          {detail && (
-            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#24211D]">
-              {detail}
+        <div className="flex items-center justify-between gap-1.5 pt-0.5 text-[11px] font-medium opacity-90">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-0.5 min-w-0 truncate max-w-[140px]">
+              <MapPin size={11} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">{app.district}</span>
             </span>
-          )}
+            {detail && (
+              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#24211D]">
+                {detail}
+              </span>
+            )}
+          </div>
+          {badge && <div className="shrink-0">{badge}</div>}
         </div>
       </div>
     </div>

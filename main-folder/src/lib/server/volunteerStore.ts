@@ -30,12 +30,11 @@ async function readRawVolunteerData() {
       assignments: [] as TvScheduleAssignment[],
       comments: [] as VolunteerComment[],
       applications: [] as VolunteerApplicantRef[],
-      avgCallMinutes: 10,
     };
   }
   const client = await pool.connect();
   try {
-    const [volRes, slotRes, asgnRes, cmtRes, appRes, formRes] = await Promise.all([
+    const [volRes, slotRes, asgnRes, cmtRes, appRes] = await Promise.all([
       client.query(
         `SELECT id::text, name, phone, email, color, active, joined_at
          FROM volunteers ORDER BY name ASC`
@@ -65,9 +64,6 @@ async function readRawVolunteerData() {
          FROM verification_queue q
          JOIN applications a ON a.id = q.id
          WHERE q.queue = 'all_clear'`
-      ),
-      client.query(
-        `SELECT avg_call_minutes FROM availability_forms ORDER BY date_from DESC, id DESC LIMIT 1`
       ),
     ]);
 
@@ -116,7 +112,6 @@ async function readRawVolunteerData() {
         district: a.district ? String(a.district) : null,
         gender: a.gender ? String(a.gender) : null,
       })),
-      avgCallMinutes: Number(formRes.rows[0]?.avg_call_minutes ?? 10),
     };
   } finally {
     client.release();
@@ -136,7 +131,6 @@ export async function listVolunteers(params: {
     comments: raw.comments,
     todayIso,
     weekEndIso,
-    avgCallMinutes: raw.avgCallMinutes,
   });
   return {
     volunteers: filterVolunteerSummaries(volunteers, params.query ?? "", params.filter ?? "all"),
@@ -157,7 +151,6 @@ export async function getVolunteerDossier(volunteerId: string): Promise<Voluntee
     applications: raw.applications,
     todayIso,
     weekEndIso,
-    avgCallMinutes: raw.avgCallMinutes,
   });
 }
 

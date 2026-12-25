@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkDashboardReadAuth } from "@/lib/server/adminDb";
+import { checkDashboardReadAuth, getAdminActor } from "@/lib/server/adminDb";
 import { getTvVerificationDetail, saveTvVerification, updateVerificationComments } from "@/lib/server/verificationStore";
 import { buildPvHandoffItems, validateChecklistSubmission } from "@/lib/tv/checklist";
 
@@ -34,8 +34,8 @@ export async function GET(
 ) {
   const auth = checkDashboardReadAuth(request, { requireExplicitRoleMatch: false });
   if (auth instanceof Response) return auth;
-  if (auth.role !== "tv_admin" && auth.role !== "super_admin") {
-    return Response.json({ error: "Tele-Verification Admin access required." }, { status: 403 });
+  if (auth.role !== "tv_admin" && auth.role !== "super_admin" && auth.role !== "pv_admin") {
+    return Response.json({ error: "Verification access required." }, { status: 403 });
   }
   const { id } = await context.params;
   const detail = await getTvVerificationDetail(decodeURIComponent(id));
@@ -96,7 +96,12 @@ export async function PATCH(
     comments: z.string().max(10000),
   }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid comments or version." }, { status: 400 });
-  const verification = await updateVerificationComments(id, parsed.data.version, parsed.data.comments);
+  const verification = await updateVerificationComments(
+    id,
+    parsed.data.version,
+    parsed.data.comments,
+    getAdminActor(request)
+  );
   if (!verification) {
     return Response.json({ error: "This record changed. Copy your edits and reopen it before saving." }, { status: 409 });
   }

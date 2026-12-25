@@ -43,22 +43,16 @@ export async function getTvDashboardData(
 
   const client = await pool.connect();
   try {
-    const [countsRes, itemsRes, volsRes] = await Promise.all([
+    const [countsRes, itemsRes, volsRes, availRes] = await Promise.all([
       client.query(`
         SELECT
           now() AS as_of,
+          (now() AT TIME ZONE 'Asia/Kolkata')::date::text AS today_ist,
+          ((now() AT TIME ZONE 'Asia/Kolkata')::date + 1)::text AS tomorrow_ist,
           count(*)::int AS total,
           count(*) FILTER (WHERE tv_stage = 'unassigned')::int AS unassigned,
           count(*) FILTER (WHERE tv_stage = 'assigned')::int AS assigned,
-          count(*) FILTER (WHERE tv_stage = 'completed')::int AS completed,
-          count(*) FILTER (
-            WHERE assigned_at IS NOT NULL
-              AND (assigned_at AT TIME ZONE 'Asia/Kolkata')::date = (now() AT TIME ZONE 'Asia/Kolkata')::date
-          )::int AS assigned_today,
-          count(*) FILTER (
-            WHERE completed_at IS NOT NULL
-              AND (completed_at AT TIME ZONE 'Asia/Kolkata')::date = (now() AT TIME ZONE 'Asia/Kolkata')::date
-          )::int AS completed_today
+          count(*) FILTER (WHERE tv_stage = 'completed')::int AS completed
         FROM tv_queue_v2
       `),
       client.query(
@@ -85,26 +79,44 @@ export async function getTvDashboardData(
         LEFT JOIN tv_assignments ta ON ta.volunteer_id = v.id
         WHERE v.active = true
         GROUP BY v.id
-        ORDER BY assigned_count ASC, v.name ASC
+        ORDER BY completed_count DESC, assigned_count DESC, v.name ASC
+      `),
+      client.query(`
+        SELECT s.id::text, s.volunteer_id::text, v.name AS volunteer_name,
+               v.phone, v.color,
+               s.slot_date::text AS date,
+               to_char(s.start_time, 'HH24:MI') AS start_time,
+               to_char(s.end_time, 'HH24:MI') AS end_time
+        FROM volunteer_slots s
+        JOIN volunteers v ON v.id = s.volunteer_id
+        WHERE s.is_active = true
+          AND v.active = true
+          AND s.slot_date IN (
+            (now() AT TIME ZONE 'Asia/Kolkata')::date,
+            (now() AT TIME ZONE 'Asia/Kolkata')::date + 1
+          )
+        ORDER BY s.slot_date ASC, s.start_time ASC, v.name ASC
       `),
     ]);
 
     const c = countsRes.rows[0] ?? {};
+    const fallbackToday = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(new Date());
+    const fallbackTomorrow = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(
+      new Date(Date.now() + 86_400_000)
+    );
     return {
       ok: true as const,
       data: {
         as_of: c.as_of ?? new Date().toISOString(),
+        today: String(c.today_ist ?? fallbackToday),
+        tomorrow: String(c.tomorrow_ist ?? fallbackTomorrow),
         counts: {
           total: Number(c.total ?? 0),
           unassigned: Number(c.unassigned ?? 0),
           assigned: Number(c.assigned ?? 0),
           completed: Number(c.completed ?? 0),
         },
-        progress_today: {
-          timezone: "Asia/Kolkata",
-          assigned_today: Number(c.assigned_today ?? 0),
-          completed_today: Number(c.completed_today ?? 0),
-        },
+        availability: availRes.rows,
         items: itemsRes.rows,
         volunteers: volsRes.rows,
       },

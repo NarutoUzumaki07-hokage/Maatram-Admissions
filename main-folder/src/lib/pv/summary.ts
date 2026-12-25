@@ -1,4 +1,4 @@
-export type PvStatus = "pending" | "assigned" | "completed";
+export type PvStatus = "pending" | "assigned" | "completed" | "selected";
 export type DistrictSort = "urgent" | "most" | "az";
 
 export interface PvApplicantInput {
@@ -24,6 +24,7 @@ export interface DistrictRollup {
   pending: number;
   assigned: number;
   completed: number;
+  selected: number;
   volunteerCount: number;
   flaggedCount: number;
   completionPct: number;
@@ -53,6 +54,7 @@ export function buildDistrictRollups(
       pending: 0,
       assigned: 0,
       completed: 0,
+      selected: 0,
       volunteerCount: 0,
       flaggedCount: 0,
       completionPct: 0,
@@ -68,7 +70,8 @@ export function buildDistrictRollups(
   for (const app of applicants) {
     const row = ensure(app.district);
     row.total += 1;
-    if (app.pvStatus === "completed") row.completed += 1;
+    if (app.pvStatus === "selected") row.selected += 1;
+    else if (app.pvStatus === "completed") row.completed += 1;
     else if (app.pvStatus === "assigned") row.assigned += 1;
     else row.pending += 1;
     if ((app.flagCount ?? 0) > 0) row.flaggedCount += 1;
@@ -79,7 +82,8 @@ export function buildDistrictRollups(
   }
 
   for (const row of map.values()) {
-    row.completionPct = row.total > 0 ? Math.round((row.completed / row.total) * 100) : 0;
+    row.completionPct =
+      row.total > 0 ? Math.round(((row.completed + row.selected) / row.total) * 100) : 0;
     if (row.total === 0) row.urgency = "empty";
     else if (row.pending > 0 && row.volunteerCount === 0) row.urgency = "no_volunteers";
     else if (row.pending > 0) row.urgency = "pending";

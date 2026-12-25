@@ -7,7 +7,6 @@ export interface AvailabilityFormConfig {
   dateFrom: string;
   dateTo: string;
   isOpen: boolean;
-  avgCallMinutes: number;
   updatedAt?: string;
 }
 
@@ -148,12 +147,6 @@ export function computeDayWeight(peakConcurrent: number): number {
   return 1.9;
 }
 
-export function computeSlotCapacity(slot: Pick<VolunteerSlot, "startTime" | "endTime">, avgCallMinutes: number): number {
-  const duration = Math.max(15, toMinutes(slot.endTime) - toMinutes(slot.startTime));
-  const avg = Math.max(5, avgCallMinutes || 10);
-  return Math.max(1, Math.floor(duration / avg));
-}
-
 export function getWeekDates(anchorIso: string): string[] {
   const [y, m, d] = anchorIso.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
@@ -196,27 +189,4 @@ export function volunteerSchedule(
   const mine = slots.filter(s => s.volunteerId === volunteerId);
   const ids = new Set(mine.map(slot => slot.id));
   return { slots: mine, assignments: assignments.filter(a => ids.has(a.slotId)) };
-}
-
-interface PersonalActivity {
-  today: string;
-  calls: { date: string; status: string }[];
-}
-
-export function volunteerActivityWeeks({ today, calls }: PersonalActivity) {
-  const end = addDaysIso(today, 6 - new Date(today).getUTCDay());
-  const start = addDaysIso(end, 1 - 18 * 7);
-  return Array.from({ length: 18 }, (_, week) =>
-    Array.from({ length: 7 }, (_, weekday) => {
-      const key = addDaysIso(start, week * 7 + weekday);
-      const day = calls.filter(c => c.date === key);
-      const verified = day.filter(c => c.status === "completed").length;
-      const followUp = day.filter(c => c.status === "pending").length;
-      return {
-        key, label: new Date(key).toLocaleDateString("en-IN", { timeZone: "UTC", dateStyle: "medium" }),
-        calls: verified + followUp, verified, followUp,
-        level: Math.min(4, verified + followUp),
-      };
-    })
-  );
 }

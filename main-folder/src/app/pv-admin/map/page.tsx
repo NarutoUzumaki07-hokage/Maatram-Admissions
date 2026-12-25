@@ -130,7 +130,12 @@ function PvMapInner() {
     };
   }, [availModalOpen]);
 
-  async function loadMap(secret: string, targetDistrict = district, email = emailRef.current) {
+  async function loadMap(
+    secret: string,
+    targetDistrict = district,
+    email = emailRef.current,
+    signal?: AbortSignal,
+  ) {
     setLoading(true);
     setError("");
     try {
@@ -138,9 +143,11 @@ function PvMapInner() {
       if (email) headers["X-Admin-Email"] = email;
 
       const [mapRes, dashRes] = await Promise.all([
-        fetch(`/api/pv/map?district=${encodeURIComponent(targetDistrict)}`, { headers, cache: "no-store" }),
-        fetch("/api/pv/dashboard", { headers, cache: "no-store" }),
+        fetch(`/api/pv/map?district=${encodeURIComponent(targetDistrict)}`, { headers, cache: "no-store", signal }),
+        fetch("/api/pv/dashboard", { headers, cache: "no-store", signal }),
       ]);
+
+      if (signal?.aborted) return;
 
       if ([400, 401, 403, 503].includes(mapRes.status)) {
         clearAdminSession();
@@ -152,29 +159,32 @@ function PvMapInner() {
       if (!mapRes.ok) throw new Error();
 
       const mapPayload: PvMapPayload = await mapRes.json();
-      if (dashRes.ok) {
+      if (dashRes.ok && !signal?.aborted) {
         setSummary((await dashRes.json()) as PvDashboardSummary);
       }
 
+      if (signal?.aborted) return;
       codeRef.current = secret;
       emailRef.current = email;
       setSessionCreds({ code: secret, email });
       saveAdminSession({ email, secret, role: mapPayload.role ?? "pv_admin" });
       setData(mapPayload);
     } catch {
-      setError("Could not load map data for this district.");
+      if (!signal?.aborted) setError("Could not load map data for this district.");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }
 
   useEffect(() => {
+    const controller = new AbortController();
     const saved = readAdminSession();
     queueMicrotask(() => {
-      if (saved && (saved.role === "pv_admin" || saved.role === "super_admin")) {
-        void loadMap(saved.secret, district, saved.email);
+      if (!controller.signal.aborted && saved && (saved.role === "pv_admin" || saved.role === "super_admin")) {
+        void loadMap(saved.secret, district, saved.email, controller.signal);
       }
     });
+    return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [district]);
 
@@ -303,12 +313,42 @@ function PvMapInner() {
     let assigned = 0;
     let completed = 0;
     for (const s of mapStudents) {
-      if (s.status === "completed") completed += 1;
+      if (s.status === "completed" || s.status === "selected") completed += 1;
       else if (s.status === "assigned") assigned += 1;
       else pending += 1;
     }
     return { all: mapStudents.length, pending, assigned, completed, volunteers: mapVolunteers.length };
   }, [mapStudents, mapVolunteers]);
+
+  async function toggleSelectedStatus(appId: string) {
+    if (!codeRef.current) return;
+    const cur = metaById[appId];
+    if (!cur) return;
+    const nextStatus: PvStatus = cur.status === "selected" ? "completed" : "selected";
+    const headers: Record<string, string> = {
+      Authorization: "Bearer " + codeRef.current,
+      "Content-Type": "application/json",
+    };
+    if (emailRef.current) headers["X-Admin-Email"] = emailRef.current;
+
+    const res = await fetch("/api/pv/assignments", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        applicationId: appId,
+        status: nextStatus,
+        volunteerId: cur.volunteerId,
+        volunteerName: cur.volunteerName,
+      }),
+    });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Could not update selection.");
+      return;
+    }
+    setError("");
+    await loadMap(codeRef.current, district, emailRef.current);
+  }
 
   async function assignVolunteer(appId: string, volunteerId: string) {
     if (!codeRef.current) return;
@@ -452,6 +492,7 @@ function PvMapInner() {
               }
             }}
             onOpenStudentDetails={(id) => setPopupAppId(id)}
+            onToggleSelectedStatus={(id) => void toggleSelectedStatus(id)}
             onClearSelection={() => {
               setSelectedStudentId(null);
               setSelectedVolunteerId(null);

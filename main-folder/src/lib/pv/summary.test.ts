@@ -17,7 +17,7 @@ test("buildDistrictRollups aggregates counts case-insensitively and flags zero-v
   const rows = buildDistrictRollups(
     ["Chennai", "Madurai", "Coimbatore", "Erode"],
     [
-      { id: "a1", district: "chennai", pvStatus: "completed" },
+      { id: "a1", district: "chennai", pvStatus: "selected" },
       { id: "a2", district: "Chennai", pvStatus: "pending", flagCount: 2 },
       { id: "a3", district: "Madurai", pvStatus: "pending" },
       { id: "a4", district: "Coimbatore", pvStatus: "assigned" },
@@ -27,6 +27,7 @@ test("buildDistrictRollups aggregates counts case-insensitively and flags zero-v
 
   const byName = new Map(rows.map((r) => [r.district, r]));
   assert.equal(byName.get("Chennai")?.total, 2);
+  assert.equal(byName.get("Chennai")?.selected, 1);
   assert.equal(byName.get("Chennai")?.volunteerCount, 2);
   assert.equal(byName.get("Chennai")?.completionPct, 50);
   assert.equal(byName.get("Chennai")?.flaggedCount, 1);

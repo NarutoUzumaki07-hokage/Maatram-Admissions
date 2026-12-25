@@ -15,11 +15,15 @@ import { seedPvMeta, type PvMeta } from "@/lib/pv/mockData";
 import { PV_NAV } from "./nav";
 import DistrictFilterRail, { DistrictBadge } from "./DistrictFilterRail";
 import VolunteerLeaderboard from "./VolunteerLeaderboard";
-import PvAvailabilityCalendar, { type PvAvailabilitySlot } from "./PvAvailabilityCalendar";
+import PvAvailabilityCalendar, {
+  type PvAvailabilitySlot,
+  type PvVerifiedTimelineItem,
+} from "./PvAvailabilityCalendar";
 import PvResultDialog from "./PvResultDialog";
+import VerifiedChecklistModal from "@/app/tv-admin/VerifiedChecklistModal";
 
 type FilterTab = "all" | PvStatus;
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 9; // 3 cols × 3 rows
 
 interface PvAssignmentRow {
   applicationId: string;
@@ -31,7 +35,10 @@ interface PvAssignmentRow {
 interface TvVerificationRaw {
   applicationId: string;
   volunteerName?: string;
+  volunteerPhone?: string;
   comments?: string;
+  completedAt?: string;
+  updatedAt?: string;
   items?: Array<{ key: string; state: "verified" | "doubtful" | "mismatch"; note?: string }>;
 }
 
@@ -65,6 +72,7 @@ function PvAdminInner() {
   const [tab, setTab] = useState<FilterTab>("all");
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [activeAppId, setActiveAppId] = useState<string | null>(null);
+  const [checklistAppId, setChecklistAppId] = useState<string | null>(null);
   const [sessionCreds, setSessionCreds] = useState<{ code: string; email: string }>({ code: "", email: "" });
   const codeRef = useRef("");
   const emailRef = useRef("");
@@ -192,6 +200,27 @@ function PvAdminInner() {
   const shownCards = filtered.slice(0, visibleLimit);
   const activeApp = activeAppId ? pvApps.find((a) => a.id === activeAppId) ?? null : null;
 
+  const verifiedTimelineItems = useMemo<PvVerifiedTimelineItem[]>(() => {
+    const appById = new Map(pvApps.map((a) => [String(a.id), a]));
+    const out: PvVerifiedTimelineItem[] = [];
+    for (const tv of data?.teleVerifications ?? []) {
+      const ts = tv.completedAt || tv.updatedAt;
+      if (!ts) continue;
+      const app = appById.get(String(tv.applicationId));
+      if (!app) continue;
+      out.push({
+        applicationId: String(tv.applicationId),
+        fullName: app.full_name || `Applicant #${tv.applicationId}`,
+        mobile: app.mobile || "",
+        district: app.district || "",
+        volunteerName: tv.volunteerName || "TV Volunteer",
+        volunteerPhone: tv.volunteerPhone,
+        completedAt: ts,
+      });
+    }
+    return out;
+  }, [data, pvApps]);
+
   const meadowItems: MeadowItem[] = useMemo(() => {
     const source = districtApps.slice(0, 14);
     if (source.length === 0) {
@@ -239,6 +268,40 @@ function PvAdminInner() {
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
       setError(body?.error ?? "Could not save PV status.");
+      return;
+    }
+    setError("");
+    await load(codeRef.current, emailRef.current);
+  }
+
+  async function assignVolunteer(appId: string, volunteerId: string) {
+    const cur = metaById[appId];
+    if (!cur || !codeRef.current) return;
+    const vol = volunteerId ? volunteers.find((v) => v.id === volunteerId) : undefined;
+    const nextStatus: PvStatus = volunteerId
+      ? cur.status === "completed" || cur.status === "selected"
+        ? cur.status
+        : "assigned"
+      : "pending";
+    const headers: Record<string, string> = {
+      Authorization: "Bearer " + codeRef.current,
+      "Content-Type": "application/json",
+    };
+    if (emailRef.current) headers["X-Admin-Email"] = emailRef.current;
+
+    const res = await fetch("/api/pv/assignments", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        applicationId: appId,
+        status: nextStatus,
+        volunteerId,
+        volunteerName: vol?.name ?? "",
+      }),
+    });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Could not update assignment.");
       return;
     }
     setError("");
@@ -304,7 +367,7 @@ function PvAdminInner() {
 
           <div className="order-2 xl:order-1">
             <SurfacePanel
-              title={selectedDistrict ? "Applicants" : "All Districts"}
+              title={selectedDistrict ? "Applicants" : "All Students"}
               subtitle={
                 <span className="inline-flex flex-wrap items-center gap-2">
                   {selectedDistrict && <DistrictBadge name={selectedDistrict} />}
@@ -393,10 +456,22 @@ function PvAdminInner() {
                         <ApplicantCard
                           key={app.id}
                           app={app}
+                          state={meta.status === "selected" ? "completed" : meta.status}
                           completed={meta.status === "completed"}
                           isSelected={activeAppId === app.id}
                           detail={meta.volunteerName}
                           onOpen={() => setActiveAppId(app.id)}
+                          badge={
+                            meta.tvFlags.length > 0 ? (
+                              <span
+                                title={`${meta.tvFlags.length} TV flag${meta.tvFlags.length === 1 ? "" : "s"}`}
+                                className="inline-flex items-center gap-0.5 rounded-full border border-[#E5CD84] bg-[#FDF7E3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4F3700] tabular-nums"
+                              >
+                                <Flag size={9} aria-hidden="true" />
+                                {meta.tvFlags.length}
+                              </span>
+                            ) : undefined
+                          }
                           status={
                             <>
                               <button
@@ -417,15 +492,17 @@ function PvAdminInner() {
                                   <Clock3 size={14} />
                                 )}
                               </button>
-                              <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold capitalize text-[#24211D]">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold capitalize ${
+                                  meta.status === "assigned"
+                                    ? "bg-[#FFC20E]/85 text-[#24211D]"
+                                    : meta.status === "completed"
+                                      ? "bg-[#244B34]/12 text-[#1F4430]"
+                                      : "bg-white/75 text-[#24211D]"
+                                }`}
+                              >
                                 {meta.status}
                               </span>
-                              {meta.tvFlags.length > 0 && (
-                                <span className="inline-flex items-center gap-0.5 rounded-full border border-[#E5CD84] bg-[#FDF7E3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4F3700] tabular-nums">
-                                  <Flag size={9} aria-hidden="true" />
-                                  {meta.tvFlags.length}
-                                </span>
-                              )}
                             </>
                           }
                         />
@@ -433,15 +510,26 @@ function PvAdminInner() {
                     })}
                   </div>
 
-                  {filtered.length > shownCards.length && (
-                    <div className="mt-4 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={() => setVisibleLimit((n) => n + PAGE_SIZE)}
-                        className="rounded-full border border-[rgba(38,33,27,0.14)] bg-white px-5 py-2 text-xs font-semibold text-[#24211D] hover:bg-[#FAF4DF] cursor-pointer"
-                      >
-                        Show {Math.min(PAGE_SIZE, filtered.length - shownCards.length)} more ({filtered.length - shownCards.length} left)
-                      </button>
+                  {(filtered.length > shownCards.length || visibleLimit > PAGE_SIZE) && (
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      {filtered.length > shownCards.length && (
+                        <button
+                          type="button"
+                          onClick={() => setVisibleLimit((n) => n + PAGE_SIZE)}
+                          className="rounded-full border border-[rgba(38,33,27,0.14)] bg-white px-5 py-2 text-xs font-semibold text-[#24211D] hover:bg-[#FAF4DF] cursor-pointer"
+                        >
+                          Show {Math.min(PAGE_SIZE, filtered.length - shownCards.length)} more ({filtered.length - shownCards.length} left)
+                        </button>
+                      )}
+                      {visibleLimit > PAGE_SIZE && (
+                        <button
+                          type="button"
+                          onClick={() => setVisibleLimit(PAGE_SIZE)}
+                          className="rounded-full border border-[rgba(38,33,27,0.14)] bg-white px-5 py-2 text-xs font-medium text-[#5C564E] hover:bg-[#F7F4EE] cursor-pointer"
+                        >
+                          Show fewer
+                        </button>
+                      )}
                     </div>
                   )}
                 </>
@@ -455,6 +543,13 @@ function PvAdminInner() {
           <PvAvailabilityCalendar
             slots={availabilitySlots}
             selectedDistrict={selectedDistrict}
+            verifiedItems={verifiedTimelineItems}
+            applications={pvApps}
+            metaById={metaById}
+            volunteers={volunteers}
+            onAssign={assignVolunteer}
+            onOpenStudent={(id) => setActiveAppId(id)}
+            onOpenVerifiedStudent={(id) => setChecklistAppId(id)}
           />
           <VolunteerLeaderboard volunteers={volunteers} selectedDistrict={selectedDistrict} />
         </div>
@@ -462,11 +557,26 @@ function PvAdminInner() {
 
       {activeApp && metaById[activeApp.id] && (
         <PvResultDialog
+          key={activeApp.id}
           app={activeApp}
           meta={metaById[activeApp.id]}
           accessCode={sessionCreds.code || undefined}
           adminEmail={sessionCreds.email || undefined}
           onClose={() => setActiveAppId(null)}
+        />
+      )}
+
+      {checklistAppId && (
+        <VerifiedChecklistModal
+          key={checklistAppId}
+          applicationId={checklistAppId}
+          headers={{
+            Authorization: "Bearer " + sessionCreds.code,
+            ...(sessionCreds.email ? { "X-Admin-Email": sessionCreds.email } : {}),
+          }}
+          commentsAtTop
+          readOnly
+          onClose={() => setChecklistAppId(null)}
         />
       )}
     </AppShell>

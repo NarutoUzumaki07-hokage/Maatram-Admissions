@@ -10,6 +10,9 @@ const assignSchema = z.object({
 export async function POST(request: Request) {
   const auth = checkDashboardReadAuth(request, { requireExplicitRoleMatch: false });
   if (auth instanceof Response) return auth;
+  if (auth.role !== "tv_admin" && auth.role !== "super_admin") {
+    return Response.json({ error: "Tele-Verification Admin access required." }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => null);
   const parsed = assignSchema.safeParse(body);

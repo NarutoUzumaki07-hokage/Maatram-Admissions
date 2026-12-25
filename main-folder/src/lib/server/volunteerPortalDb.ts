@@ -133,13 +133,11 @@ export async function updateVolunteerSlotDb(
     await client.query("BEGIN");
     const slotRes = await client.query(
       `SELECT s.id::text, s.slot_date::text AS date, s.form_id,
-              count(ta.id)::int AS booked,
-              coalesce(f.avg_call_minutes, 10)::int AS avg_call_minutes
+              count(ta.id)::int AS booked
        FROM volunteer_slots s
        LEFT JOIN tv_assignments ta ON ta.slot_id = s.id
-       LEFT JOIN availability_forms f ON f.id = s.form_id
        WHERE s.id = $1 AND s.volunteer_id = $2 AND s.is_active = true
-       GROUP BY s.id, f.avg_call_minutes`,
+       GROUP BY s.id`,
       [slotId, volunteerId]
     );
     const cur = slotRes.rows[0];
@@ -155,12 +153,6 @@ export async function updateVolunteerSlotDb(
     if (booked > 0 && String(cur.date) !== times.date) {
       await client.query("ROLLBACK");
       return { ok: false as const, status: 409, error: "Booked calls must stay on their assigned day." };
-    }
-    const avg = Math.max(5, Number(cur.avg_call_minutes ?? 10));
-    const capacity = Math.max(1, Math.floor(newDuration / avg));
-    if (booked > capacity) {
-      await client.query("ROLLBACK");
-      return { ok: false as const, status: 409, error: "CAPACITY_EXCEEDED" };
     }
 
     const updated = await client.query(

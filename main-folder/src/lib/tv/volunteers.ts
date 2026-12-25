@@ -44,7 +44,6 @@ export interface VolunteerSummary {
   totalHandled: number;
   commentCount: number;
   upcomingHours: number;
-  estimatedCapacity: number;
   isFreeToday: boolean;
   isFreeThisWeek: boolean;
   nextSlot: Pick<VolunteerSlot, "id" | "date" | "startTime" | "endTime"> | null;
@@ -57,7 +56,6 @@ export interface VolunteerTeamStats {
   totalHours: number;
   assigned: number;
   completed: number;
-  totalCapacity: number;
 }
 
 export interface VolunteerDossier {
@@ -72,7 +70,7 @@ export interface VolunteerDossier {
     slot: VolunteerSlot | null;
     applicant: VolunteerApplicantRef | null;
   }>;
-  slots: Array<VolunteerSlot & { assignedCount: number; capacity: number }>;
+  slots: Array<VolunteerSlot & { assignedCount: number }>;
   comments: Array<VolunteerComment & { applicantName: string | null }>;
   availableApplicants: VolunteerApplicantRef[];
 }
@@ -162,10 +160,8 @@ export function buildVolunteerSummaries(params: {
   comments: readonly VolunteerComment[];
   todayIso: string;
   weekEndIso: string;
-  avgCallMinutes: number;
 }): { volunteers: VolunteerSummary[]; teamStats: VolunteerTeamStats } {
-  const { volunteers, slots, assignments, comments, todayIso, weekEndIso, avgCallMinutes } = params;
-  const avg = Math.max(5, avgCallMinutes || 10);
+  const { volunteers, slots, assignments, comments, todayIso, weekEndIso } = params;
 
   const slotsById = new Map<string, VolunteerSlot>();
   for (const s of slots) slotsById.set(s.id, s);
@@ -196,10 +192,6 @@ export function buildVolunteerSummaries(params: {
     const upcomingHours = Math.round(
       upcomingSlots.reduce((sum, s) => sum + slotDurationHours(s), 0) * 10
     ) / 10;
-    const estimatedCapacity = upcomingSlots.reduce((sum, s) => {
-      const mins = Math.max(15, toMinutes(s.endTime) - toMinutes(s.startTime));
-      return sum + Math.max(1, Math.floor(mins / avg));
-    }, 0);
 
     const isFreeToday = mySlots.some((s) => s.date === todayIso);
     const isFreeThisWeek = mySlots.some((s) => s.date >= todayIso && s.date <= weekEndIso);
@@ -228,7 +220,6 @@ export function buildVolunteerSummaries(params: {
       totalHandled: assignedCount + completedCount + followUpCount,
       commentCount,
       upcomingHours,
-      estimatedCapacity,
       isFreeToday,
       isFreeThisWeek,
       nextSlot,
@@ -249,7 +240,6 @@ export function buildVolunteerSummaries(params: {
     totalHours: Math.round(summaries.reduce((sum, s) => sum + s.upcomingHours, 0) * 10) / 10,
     assigned: summaries.reduce((sum, s) => sum + s.assignedCount, 0),
     completed: summaries.reduce((sum, s) => sum + s.completedCount, 0),
-    totalCapacity: summaries.reduce((sum, s) => sum + s.estimatedCapacity, 0),
   };
 
   return { volunteers: summaries, teamStats };
@@ -285,9 +275,8 @@ export function buildVolunteerDossier(params: {
   applications: readonly VolunteerApplicantRef[];
   todayIso: string;
   weekEndIso: string;
-  avgCallMinutes: number;
 }): VolunteerDossier | null {
-  const { volunteerId, volunteers, slots, assignments, comments, applications, todayIso, weekEndIso, avgCallMinutes } = params;
+  const { volunteerId, volunteers, slots, assignments, comments, applications, todayIso, weekEndIso } = params;
   const record = volunteers.find((v) => v.id === volunteerId);
   if (!record) return null;
 
@@ -298,10 +287,8 @@ export function buildVolunteerDossier(params: {
     comments,
     todayIso,
     weekEndIso,
-    avgCallMinutes,
   });
   const summary = summaries[0];
-  const avg = Math.max(5, avgCallMinutes || 10);
 
   const slotsById = new Map<string, VolunteerSlot>();
   for (const s of slots) slotsById.set(s.id, s);
@@ -314,9 +301,7 @@ export function buildVolunteerDossier(params: {
     .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
     .map((s) => {
       const assignedCount = assignments.filter((a) => a.slotId === s.id).length;
-      const mins = Math.max(15, toMinutes(s.endTime) - toMinutes(s.startTime));
-      const capacity = Math.max(1, Math.floor(mins / avg));
-      return { ...s, assignedCount, capacity };
+      return { ...s, assignedCount };
     });
 
   const mySlotIds = new Set(mySlots.map((s) => s.id));

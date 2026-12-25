@@ -41,6 +41,7 @@ export interface TeleVerificationRecord {
   comments?: string;
   commentsEditedAt?: string;
   decidedBy: string;
+  completedAt?: string | null;
   updatedAt: string;
   version: number;
 }
@@ -247,6 +248,7 @@ export interface ResultRowSummary {
   answeredCount: number;
   verifiedCount: number;
   pvFlags: PvHandoffItem[];
+  completedAt?: string | null;
   updatedAt: string;
 }
 

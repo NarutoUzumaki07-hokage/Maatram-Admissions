@@ -24,13 +24,18 @@ function makePool(
   };
 }
 
-test("getTvDashboardData returns stage counts, daily IST progress, items, and volunteers", async () => {
+test("getTvDashboardData returns stage counts, availability, items, and ranked volunteers", async () => {
   const res = await getTvDashboardData(
     { stage: "all", query: "" },
     makePool((sql) => {
-      if (sql.includes("AS assigned_today")) {
+      if (sql.includes("AS today_ist")) {
         return {
-          rows: [{ as_of: "2026-12-23T15:00:00Z", total: 10, unassigned: 4, assigned: 4, completed: 2, assigned_today: 3, completed_today: 1 }],
+          rows: [{ as_of: "2026-12-23T15:00:00Z", today_ist: "2026-12-23", tomorrow_ist: "2026-12-24", total: 10, unassigned: 4, assigned: 4, completed: 2 }],
+        };
+      }
+      if (sql.includes("FROM volunteer_slots")) {
+        return {
+          rows: [{ id: "11", volunteer_id: "3", volunteer_name: "Priya R.", phone: "9876500001", color: "sage", date: "2026-12-23", start_time: "10:00", end_time: "12:00" }],
         };
       }
       if (sql.includes("FROM volunteers")) {
@@ -42,8 +47,9 @@ test("getTvDashboardData returns stage counts, daily IST progress, items, and vo
   assert.equal(res.ok, true);
   if (!res.ok) return;
   assert.equal(res.data.counts.unassigned, 4);
-  assert.equal(res.data.progress_today.assigned_today, 3);
-  assert.equal(res.data.progress_today.completed_today, 1);
+  assert.equal(res.data.today, "2026-12-23");
+  assert.equal(res.data.tomorrow, "2026-12-24");
+  assert.equal(res.data.availability.length, 1);
   assert.equal(res.data.volunteers.length, 1);
 });
 

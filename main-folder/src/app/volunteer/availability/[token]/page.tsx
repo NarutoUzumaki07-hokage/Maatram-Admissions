@@ -11,7 +11,6 @@ interface PublicForm {
   dateFrom: string;
   dateTo: string;
   isOpen: boolean;
-  avgCallMinutes: number;
 }
 
 interface SlotDraft {

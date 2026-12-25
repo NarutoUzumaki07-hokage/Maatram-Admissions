@@ -18,7 +18,6 @@ export interface CreateFormInput {
   dateFrom: string;
   dateTo: string;
   timezone?: string;
-  avgCallMinutes?: number;
   fields?: FormFieldInput[];
   createdBy: string;
 }
@@ -47,10 +46,10 @@ export async function createAvailabilityForm(
     await client.query("BEGIN");
     const formRes = await client.query(
       `INSERT INTO availability_forms (
-         slug_token, title, description, date_from, date_to, timezone, avg_call_minutes, created_by
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         slug_token, title, description, date_from, date_to, timezone, created_by
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id::text, slug_token, title, description, date_from::text, date_to::text,
-                 timezone, is_open, avg_call_minutes, version::text`,
+                 timezone, is_open, version::text`,
       [
         slugToken,
         input.title,
@@ -58,7 +57,6 @@ export async function createAvailabilityForm(
         input.dateFrom,
         input.dateTo,
         input.timezone ?? "Asia/Kolkata",
-        input.avgCallMinutes ?? 10,
         input.createdBy,
       ]
     );
@@ -103,7 +101,6 @@ export async function updateAvailabilityFormDb(
     title?: string;
     description?: string;
     isOpen?: boolean;
-    avgCallMinutes?: number;
     rotateToken?: boolean;
   },
   pool: DbPool | null = getWritePool()
@@ -116,18 +113,16 @@ export async function updateAvailabilityFormDb(
        SET title = coalesce($1, title),
            description = coalesce($2, description),
            is_open = coalesce($3, is_open),
-           avg_call_minutes = coalesce($4, avg_call_minutes),
-           slug_token = CASE WHEN $5::boolean THEN $6 ELSE slug_token END,
+           slug_token = CASE WHEN $4::boolean THEN $5 ELSE slug_token END,
            updated_at = now(),
            version = version + 1
-       WHERE id = $7 AND version = $8
+       WHERE id = $6 AND version = $7
        RETURNING id::text, slug_token, title, description, date_from::text, date_to::text,
-                 timezone, is_open, avg_call_minutes, version::text`,
+                 timezone, is_open, version::text`,
       [
         patch.title ?? null,
         patch.description ?? null,
         patch.isOpen ?? null,
-        patch.avgCallMinutes ?? null,
         Boolean(patch.rotateToken),
         patch.rotateToken ? randomBytes(8).toString("hex") : null,
         formId,
@@ -263,7 +258,7 @@ export async function getFormScheduleDb(
   try {
     const formRes = await client.query(
       `SELECT id::text, slug_token, title, description, date_from::text, date_to::text,
-              timezone, is_open, avg_call_minutes, version::text
+              timezone, is_open, version::text
        FROM availability_forms WHERE id = $1 LIMIT 1`,
       [formId]
     );
@@ -292,11 +287,7 @@ export async function getFormScheduleDb(
         [formId]
       ),
     ]);
-    const avg = Number(form.avg_call_minutes ?? 10);
-    const slots = slotsRes.rows.map((s) => {
-      const dur = Math.max(30, toMinutes(String(s.end_time)) - toMinutes(String(s.start_time)));
-      return { ...s, capacity: Math.max(1, Math.floor(dur / Math.max(5, avg))) };
-    });
+    const slots = slotsRes.rows;
     const vols = volsRes.rows;
     return {
       ok: true as const,

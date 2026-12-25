@@ -303,7 +303,10 @@ const server = createServer(async (req, res) => {
       db.pvAssignments = db.pvAssignments ?? [];
       const volunteers = db.pvVolunteers ?? [];
       const vol = body.volunteerId ? volunteers.find((v) => v.id === body.volunteerId) : null;
-      const status = body.status === "completed" || body.status === "assigned" ? body.status : "pending";
+      const status =
+        body.status === "selected" || body.status === "completed" || body.status === "assigned"
+          ? body.status
+          : "pending";
       const record = {
         applicationId: appId,
         status,

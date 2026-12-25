@@ -61,7 +61,6 @@ test("buildVolunteerSummaries and buildVolunteerDossier derive counts from assig
     comments,
     todayIso: "2026-12-22",
     weekEndIso: "2026-12-27",
-    avgCallMinutes: 10,
   });
 
   assert.equal(teamStats.total, 2);
@@ -81,7 +80,6 @@ test("buildVolunteerSummaries and buildVolunteerDossier derive counts from assig
     applications: apps,
     todayIso: "2026-12-22",
     weekEndIso: "2026-12-27",
-    avgCallMinutes: 10,
   });
   assert.ok(dossier);
   assert.equal(dossier.handledApps.length, 1);

@@ -9,6 +9,7 @@ import {
   type DistrictRollup,
   type DistrictSort,
 } from "@/lib/pv/summary";
+import { getDistrictTheme } from "@/lib/pv/districtThemes";
 
 export function DistrictBadge({ name }: { name: string }) {
   return (
@@ -19,14 +20,9 @@ export function DistrictBadge({ name }: { name: string }) {
   );
 }
 
-const URGENCY_DOT: Record<DistrictRollup["urgency"], { color: string; label: string }> = {
-  no_volunteers: { color: "#CF7D63", label: "No volunteers" },
-  pending: { color: "#CC9B28", label: "Pending assignment" },
-  done: { color: "#609571", label: "All assigned" },
-  empty: { color: "#C7BBA6", label: "No students" },
-};
+const INITIAL_DISTRICT_CARDS = 8; // 2 cols × 4 rows (matches Applicants height)
 
-function DistrictRow({
+function DistrictCard({
   row,
   active,
   onSelect,
@@ -39,83 +35,67 @@ function DistrictRow({
   onDoubleClick?: () => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
 }) {
-  const dot = URGENCY_DOT[row.urgency];
   const isNoVol = row.urgency === "no_volunteers";
+  const theme = getDistrictTheme(row.district);
+  const RowIcon = theme.icon;
 
   return (
     <button
       type="button"
       data-district-row={row.district}
       aria-pressed={active}
-      title={active ? "Click again or double-click to show all districts" : `Filter by ${row.district}`}
+      title={active ? "Click again or double-click to show all districts" : `Filter by ${row.district} · ${theme.label}`}
       onClick={onSelect}
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
-      className={`relative w-full overflow-hidden rounded-[12px] border px-3 py-2 text-left cursor-pointer motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1F4430] ${
-        active
-          ? "border-[#6FA37E] bg-[#DCEEE2] text-[#1F4430]"
-          : isNoVol
-            ? "border-[#E4B6A4] bg-[#FDF1EB]/60 hover:bg-[#FDF1EB]"
-            : "border-[rgba(38,33,27,0.08)] bg-white hover:border-[rgba(38,33,27,0.2)] hover:bg-[#FAF8F3]"
-      }`}
+      style={{
+        backgroundColor: active ? theme.bg : isNoVol ? "#FDF1EB" : "#FFFFFF",
+        borderColor: active ? theme.border : isNoVol ? "#E4B6A4" : "rgba(38,33,27,0.09)",
+        color: active ? theme.ink : "#24211D",
+      }}
+      className="relative flex min-h-[100px] w-full flex-col justify-between gap-2 overflow-hidden rounded-[16px] border p-3 text-left cursor-pointer motion-safe:transition-colors hover:border-[rgba(38,33,27,0.26)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1F4430]"
     >
       {active && (
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[4px] bg-[#24211D]" />
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: theme.ink }} />
       )}
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2">
-          <span
-            title={dot.label}
-            aria-label={dot.label}
-            className="size-2 shrink-0 rounded-full"
-            style={{ backgroundColor: active ? "#1F4430" : dot.color }}
-          />
-          <span
-            className={`truncate font-serif text-[14px] font-semibold ${
-              active ? "text-[#1F4430]" : "text-[#24211D]"
-            }`}
-          >
-            {row.district}
-          </span>
+      <div className="flex items-start justify-between gap-1.5">
+        <span
+          className="grid size-7 shrink-0 place-items-center rounded-full border bg-white/85"
+          style={{ borderColor: theme.border, color: theme.ink }}
+        >
+          <RowIcon size={13} aria-hidden="true" />
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] tabular-nums">
-          <span className={`font-semibold ${active ? "text-[#1F4430]" : "text-[#24211D]"}`} title={`${row.total} students`}>
-            {row.total}
-          </span>
+        {isNoVol && !active ? (
+          <AlertTriangle size={12} className="shrink-0 text-[#6E2E1C]" aria-hidden="true" />
+        ) : (
           <span
-            title={`${row.volunteerCount} volunteers`}
-            className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-              active
-                ? "bg-white/85 text-[#1F4430]"
-                : isNoVol
-                  ? "bg-[#F3CFC1] text-[#6E2E1C]"
-                  : row.volunteerCount === 0
-                    ? "bg-[#F7F4EE] text-[#6B655D]"
-                    : "bg-[#F3F0FA] text-[#3A2F63]"
-            }`}
+            className="rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-semibold tabular-nums"
+            style={{
+              backgroundColor: active ? "rgba(255,255,255,0.85)" : theme.bg,
+              color: theme.ink,
+            }}
           >
             {row.volunteerCount}v
           </span>
-        </span>
+        )}
       </div>
-      <div className={`mt-1.5 flex items-center justify-between gap-2 text-[10px] ${active ? "text-[#1F4430]/80" : "text-[#6B655D]"}`}>
-        <span className="truncate">
-          {row.total === 0
-            ? "No applicants"
-            : isNoVol
-              ? `${row.pending} left · Needs volunteer`
-              : row.pending > 0
-                ? `${row.pending} left · ${row.completionPct}% done`
-                : `${row.completionPct}% done`}
-        </span>
-        {isNoVol && !active && <AlertTriangle size={11} className="shrink-0 text-[#6E2E1C]" aria-hidden="true" />}
+
+      <div className="min-w-0 space-y-0.5">
+        <div className="truncate font-serif text-[13.5px] font-semibold leading-tight">
+          {row.district}
+        </div>
+        <div className="flex items-center justify-between gap-1 font-mono text-[10px] opacity-80 tabular-nums">
+          <span>{row.total} stu</span>
+          <span>{row.completionPct}%</span>
+        </div>
       </div>
-      <div className={`mt-1 h-[3px] w-full overflow-hidden rounded-full ${active ? "bg-white/75" : "bg-[#F7F4EE]"}`}>
+
+      <div className="h-[3px] w-full overflow-hidden rounded-full bg-black/[0.06]">
         <div
           className="h-full rounded-full motion-safe:transition-[width]"
           style={{
             width: `${row.completionPct}%`,
-            backgroundColor: active ? "#1F4430" : isNoVol ? "#CF7D63" : row.completionPct === 100 ? "#609571" : "#5A8F6B",
+            backgroundColor: active ? theme.ink : isNoVol ? "#CF7D63" : theme.border,
           }}
         />
       </div>
@@ -136,12 +116,15 @@ export default function DistrictFilterRail({
   const [sort, setSort] = useState<DistrictSort>("urgent");
   const [activeOnly, setActiveOnly] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const visible = useMemo(
     () => sortAndFilterDistricts(rows, { query, sort, activeOnly }),
     [rows, query, sort, activeOnly],
   );
+  const extraDistricts = Math.max(0, visible.length - INITIAL_DISTRICT_CARDS);
+  const shown = showAll ? visible : visible.slice(0, INITIAL_DISTRICT_CARDS);
 
   const pinned = rows.find(
     (r) => r.district.toLowerCase() === selectedDistrict.trim().toLowerCase(),
@@ -249,40 +232,49 @@ export default function DistrictFilterRail({
       </div>
 
       <div className="relative">
-        <div className="max-h-[456px] space-y-1.5 overflow-y-auto overscroll-contain pr-1 pb-5">
-          {visible.length === 0 ? (
-            <div className="rounded-[14px] border border-[rgba(38,33,27,0.08)] bg-white px-3 py-5 text-center text-xs text-[#6B655D]">
-              <p className="font-medium text-[#24211D]">No district matches &ldquo;{query}&rdquo;</p>
-              <p className="mt-1">Try searching &ldquo;Chennai&rdquo; or clear the filter.</p>
+        {visible.length === 0 ? (
+          <div className="rounded-[14px] border border-[rgba(38,33,27,0.08)] bg-white px-3 py-5 text-center text-xs text-[#6B655D]">
+            <p className="font-medium text-[#24211D]">No district matches &ldquo;{query}&rdquo;</p>
+            <p className="mt-1">Try searching &ldquo;Chennai&rdquo; or clear the filter.</p>
+          </div>
+        ) : (
+          <>
+            <div className={`grid grid-cols-2 gap-2 ${showAll ? "max-h-[420px] overflow-y-auto overscroll-contain pr-1" : ""}`}>
+              {shown.map((row, index) => (
+                <DistrictCard
+                  key={row.district}
+                  row={row}
+                  active={row.district.toLowerCase() === selectedDistrict.trim().toLowerCase()}
+                  onSelect={() => handleSelect(row.district)}
+                  onDoubleClick={() => {
+                    onSelectDistrict("");
+                    setDrawerOpen(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      moveFocus(index, 2);
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      moveFocus(index, -2);
+                    }
+                  }}
+                />
+              ))}
             </div>
-          ) : (
-            visible.map((row, index) => (
-              <DistrictRow
-                key={row.district}
-                row={row}
-                active={row.district.toLowerCase() === selectedDistrict.trim().toLowerCase()}
-                onSelect={() => handleSelect(row.district)}
-                onDoubleClick={() => {
-                  onSelectDistrict("");
-                  setDrawerOpen(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    moveFocus(index, 1);
-                  } else if (e.key === "ArrowUp") {
-                    e.preventDefault();
-                    moveFocus(index, -1);
-                  }
-                }}
-              />
-            ))
-          )}
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-[#FAF8F3] to-transparent"
-        />
+            {extraDistricts > 0 && (
+              <div className="mt-2.5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAll((v) => !v)}
+                  className="rounded-full border border-[rgba(38,33,27,0.14)] bg-white px-3.5 py-1 text-[11px] font-semibold text-[#24211D] hover:bg-[#FDF7E3] cursor-pointer"
+                >
+                  {showAll ? "Show less" : `+${extraDistricts} more`}
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-[rgba(38,33,27,0.08)] pt-2.5 text-[11px]">
